@@ -173,7 +173,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 /* Fenêtre d’administration */
 .mod>h2{margin-top:6px}.ad{margin:12px 0 18px;flex-wrap:wrap}.ad .in{width:150px;margin:0}.bt{display:flex;gap:8px;flex-wrap:wrap}
 /* Joueurs : sélecteur de compte et voyant de présence */
-#pl:empty{display:none}.pc{display:inline-flex;align-items:center}
+#pl:empty{display:none}.pc{display:inline-flex;align-items:center;max-width:100%;min-width:0}
 .sd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:#8b93ad;box-shadow:0 0 0 2px rgba(255,255,255,.18);transition:background .4s,box-shadow .4s}
 .sd.on{background:var(--ok);box-shadow:0 0 0 3px rgba(74,222,128,.25),0 0 12px var(--ok)}
 
@@ -225,15 +225,58 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
  header.glass{border-radius:26px}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-.pkt0{position:relative;margin:8px auto;max-width:760px;padding:14px 12px;border-radius:120px/90px;background:radial-gradient(ellipse at center,#1f8a54,#0d4a2c 78%);border:9px solid #5a3a1d;box-shadow:inset 0 0 40px rgba(0,0,0,.5),0 12px 40px rgba(0,0,0,.4);color:#fff;text-align:center}
-.pkh{display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.9;padding:0 14px}.pkh .chip{color:#fff}
-.pks{display:flex;flex-direction:column;align-items:center;gap:3px;margin:4px 0}.pkc{display:flex;gap:6px;justify-content:center;align-items:center;min-height:64px;margin:4px 0}
-.pc{width:44px;height:62px;border-radius:7px;background:#fff;color:#111;font-weight:800;font-size:17px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.45)}
-.pc.r{color:#d11}.pc.b{background:repeating-linear-gradient(45deg,#2b4aa8,#2b4aa8 5px,#223a86 5px,#223a86 10px)}.pc.e{background:rgba(255,255,255,.1);box-shadow:none;border:1px dashed rgba(255,255,255,.35)}
-.pch{width:26px;height:26px;border-radius:50%;background:linear-gradient(#e7c35c,#9a7420);color:#222;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
-.pkb{background:rgba(0,0,0,.35);padding:2px 10px;border-radius:99px;font-size:12px}.pkt{color:#ffd86b;font-size:12px;font-weight:700}
-.pkm{margin:6px 0}.pkp{font-weight:800;font-size:16px}.pkg{min-height:20px;font-size:13px;color:#ffe9a8}
-@media(max-width:520px){.pc{width:36px;height:52px;font-size:14px}}
+/* ═══ Correctifs : pastilles de joueurs et statistiques ═══ */
+#pl{gap:8px}.pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(46vw,190px)}.pc small{margin-left:6px}
+.tile{display:grid;gap:3px;align-content:start;min-width:0}.tile b{font-size:clamp(17px,2vw,21px);line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+/* ═══ POKER : table ovale horizontale en verre liquide (tout est dimensionné en cqw : proportions toujours cohérentes) ═══ */
+.kw{container-type:inline-size;width:100%;max-width:1040px;margin:0 auto}
+.kh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 4px}.kh span{color:var(--mu);font-weight:700}
+.kt{--cw:6.6cqw;position:relative;aspect-ratio:2/1;margin:7cqw 0 8cqw;border-radius:50%;border:1px solid var(--bd);background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.14),inset 0 0 5cqw rgba(255,255,255,.07),0 3cqw 7cqw var(--sh);animation:up .8s cubic-bezier(.2,.8,.2,1) both}
+.kf{position:absolute;inset:2.4cqw;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,rgba(52,211,153,.55),rgba(5,120,100,.5) 55%,rgba(4,60,70,.62));box-shadow:inset 0 .8cqw 2.4cqw rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.3)}
+.kf::before{content:'';position:absolute;inset:-30% -10%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.22) 50%,transparent 60%);transform:translateX(-60%);animation:ksw 9s ease-in-out infinite}
+.kf::after{content:'';position:absolute;inset:7%;border-radius:50%;border:1px dashed rgba(255,255,255,.2)}
+@keyframes ksw{50%,100%{transform:translateX(60%)}}
+.km{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3cqw;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.kcm{display:flex;gap:1.2cqw;perspective:90cqw}
+.kp{padding:.5cqw 2cqw;border-radius:99px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 1px rgba(255,255,255,.35);font-size:max(13px,1.7cqw);font-variant-numeric:tabular-nums}.kp b{font-size:1.18em}
+.kg{min-height:1.4em;max-width:62cqw;font-size:max(12px,1.5cqw);font-weight:700;line-height:1.3;color:#ffe9a8}.kg.an{animation:fi .5s}
+/* Cartes : face, dos, emplacement vide, meilleure main en surbrillance */
+.kc{--w:var(--cw);flex:none;width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.14);display:grid;place-items:center;align-content:center;font-weight:800;line-height:1;color:#12182e;background:linear-gradient(160deg,#fff,#e9eefb);box-shadow:inset 0 1px 1px #fff,0 .5cqw 1.4cqw rgba(0,0,0,.4);backface-visibility:hidden;transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .4s,filter .4s,box-shadow .4s}
+.kc b{font-size:calc(var(--w)*.42)}.kc i{font-style:normal;font-size:calc(var(--w)*.46)}.kc.r{color:#d6203a}
+.kc.bk{background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 .5cqw,transparent .5cqw 1cqw),linear-gradient(145deg,var(--o1),var(--o3));border:calc(var(--w)*.07) solid rgba(255,255,255,.85)}
+.kc.em{background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.35);box-shadow:none}
+.kc.hi{transform:translateY(-1.2cqw);box-shadow:0 0 0 .35cqw #ffd45e,0 0 3cqw #ffd45e}.kc.dim{opacity:.4;filter:saturate(.5)}
+.kdl{animation:kdl .6s cubic-bezier(.2,.9,.25,1) backwards}.kfl{animation:kfl .55s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes kdl{from{opacity:0;transform:translateY(-14cqw) rotate(-14deg) scale(.55)}}@keyframes kfl{from{transform:rotateY(90deg) scale(.9)}}
+/* Sièges : plaque de verre (avatar, pseudo, rôle, jetons), cartes, pastille donneur */
+.ks{position:absolute;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:1cqw}
+.ks.t{top:-5.5cqw}.ks.b{bottom:-5.5cqw;flex-direction:column-reverse}
+.kcs{display:flex;gap:.8cqw;perspective:60cqw;transition:opacity .5s,filter .5s}.kcs .kc{--w:calc(var(--cw)*.84)}.ks.lose .kcs{opacity:.35;filter:grayscale(.6)}
+.kn{display:flex;align-items:center;gap:1.1cqw;max-width:46cqw;padding:.7cqw 1.6cqw .7cqw .8cqw;border-radius:99px;border:1px solid var(--bd);font-size:max(12px,1.55cqw);background:linear-gradient(135deg,var(--g1),var(--g2)),var(--mb);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 1cqw 2.6cqw var(--sh);transition:box-shadow .4s}
+.kav{position:relative;flex:none;width:3.6cqw;height:3.6cqw;min-width:30px;min-height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.7),transparent 45%),linear-gradient(145deg,var(--o2),var(--o1));box-shadow:inset 0 1px 1px rgba(255,255,255,.7)}
+.kav .sd{position:absolute;right:-2px;bottom:-2px;margin:0;width:10px;height:10px}
+.kin{display:grid;min-width:0;line-height:1.2}.kin b,.kin small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ks.win .krl{color:#ffd45e;font-weight:700}
+.kst{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kd{display:none;flex:none;width:2.4cqw;height:2.4cqw;min-width:20px;min-height:20px;border-radius:50%;place-items:center;font-size:11px;font-weight:800;color:#3a2a00;background:radial-gradient(circle at 35% 30%,#fff,#ffd45e 70%);box-shadow:0 2px 6px rgba(0,0,0,.4)}.kd.on{display:grid;animation:kpp .5s cubic-bezier(.2,1.4,.3,1)}
+.ks.turn .kn{box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 0 2px #8ec5ff,0 0 3cqw -.3cqw #8ec5ff;animation:kpl 1.6s ease-in-out infinite}
+.ks.win .kn{box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 0 0 2px #ffd45e,0 0 4cqw #ffd45e}
+@keyframes kpl{50%{box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 0 3px #8ec5ff,0 0 4.5cqw #8ec5ff}}@keyframes kpp{from{transform:scale(0)}}
+/* Mises : pastille qui apparaît devant le joueur puis glisse vers le pot */
+.kb{position:absolute;left:calc(50% + 12cqw);z-index:2;display:flex;align-items:center;gap:.8cqw;padding:.4cqw 1.5cqw .4cqw .5cqw;border-radius:99px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:800;font-size:max(12px,1.5cqw);font-variant-numeric:tabular-nums;opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .35s,transform .55s cubic-bezier(.2,1.2,.3,1)}
+.kb::before{content:'';width:max(16px,2.2cqw);height:max(16px,2.2cqw);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd45e 55%,#b07d00);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.kb.t{top:7cqw;--m:6cqw}.kb.b{bottom:7cqw;--m:-6cqw}.kb.on{opacity:1;transform:none}.kb.sw{opacity:0;transform:translate(-12cqw,var(--m)) scale(.5)}
+/* Barre d’action sous la table */
+.ka{padding:16px 18px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:12px 22px;align-items:center;transition:box-shadow .5s}
+.ka.my{box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 0 2px #8ec5ff,0 0 44px -6px #8ec5ff,0 18px 44px var(--sh)}
+.ka [hidden]{display:none!important}.kl{display:grid;gap:2px;min-width:0}.kl b{font-size:16px}
+.kz{display:flex;gap:8px;flex-wrap:wrap}.kz .btn{flex:1;min-width:110px}
+.krz{grid-column:1/-1;display:grid;gap:10px}.krz .q4{margin:0}.krz .stp{margin:0}#kRb{width:100%}
+.kcd{grid-column:1/-1;height:4px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;display:none}.kcd.on{display:block}
+.kcd i{display:block;height:100%;background:linear-gradient(90deg,#5ee0d0,#6aa8ff);animation:kcd 6.5s linear forwards}@keyframes kcd{from{width:100%}to{width:0}}
+/* Salon (avant la partie) */
+.lbr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-top:8px;border-radius:16px;background:var(--g2);border:1px solid var(--bd)}.pc2{display:inline-flex;align-items:center;gap:4px;min-width:0}
+@container (max-width:640px){.kt{--cw:9.2cqw;aspect-ratio:1.42/1;margin:10cqw 0 11cqw}.kcs .kc{--w:calc(var(--cw)*.76)}.kn{max-width:64cqw}.km{gap:1.6cqw}.kb{left:calc(50% + 13cqw)}.kb.t{top:5cqw}.kb.b{bottom:5cqw}.ks.t{top:-6.5cqw}.ks.b{bottom:-6.5cqw}.kg{max-width:80cqw}}
+@media(max-width:700px){.ka{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -300,6 +343,7 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
   <div class="two"><div class="inv" id="inv"></div><div class="glass p" id="det"></div></div>
  </section>
 
+ <section class="v" id="v-poker"><h1>♠ Saloon de poker</h1><div id="pk"></div></section>
  <footer class="mu sm">
   <span>Monnaie 100 % virtuelle : aucun argent réel.</span>
   
@@ -308,7 +352,6 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 </div>
 <nav id="bnav" aria-label="Navigation"></nav>
 <div class="ov" id="ov"><div class="glass mod" id="mod" role="dialog" aria-modal="true"></div></div>
-<section class="v" id="v-poker"><h1>♠ Saloon de poker</h1><div id="pk"></div></section>
 <div id="toasts" aria-live="polite"></div>
 <div class="ow" id="ow"><div class="glass dr" id="dr"></div></div>
 
@@ -556,8 +599,8 @@ function chart(){
  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="ch"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6aa8ff" stop-opacity=".5"/><stop offset="1" stop-color="#6aa8ff" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${l} ${W},${H}" fill="url(#gr)"/><polyline points="${l}" fill="none" stroke="#8ec5ff" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
 }
 function rDash0(){
- const s=S.st,T=[['Solde actuel',fm(S.bal)],['Gains cumulés',fm(s.gain)],['Pertes cumulées',fm(s.loss)],['Bilan net',sg(s.gain-s.loss)+' ◆'],['Parties jouées',f(s.g)],['Taux de réussite',s.g?(s.w/s.g*100).toFixed(1).replace('.',',')+' %':'—'],['Meilleur gain',fm(s.best)],['Meilleur multiplicateur',s.bm?mx(s.bm):'—'],['Plus grosse perte',fm(s.worst)],['Meilleure série',s.ms+' victoire'+(s.ms>1?'s':'')],['Pic de solde',fm(S.max)],['Jetons utilisés',f(S.tu)+' (+'+fm(S.tg)+')']];
- $('#tiles').innerHTML=T.map(t=>`<div class="glass tile"><small class="mu">${t[0]}</small><b>${t[1]}</b></div>`).join('');
+ const s=S.st,T=[['Solde actuel',fm(S.bal)],['Gains cumulés',fm(s.gain)],['Pertes cumulées',fm(s.loss)],['Bilan net',sg(s.gain-s.loss)+' ◆','',s.gain-s.loss>0?'pos':s.gain-s.loss<0?'neg':''],['Parties jouées',f(s.g)],['Taux de réussite',s.g?(s.w/s.g*100).toFixed(1).replace('.',',')+' %':'—'],['Meilleur gain',fm(s.best)],['Meilleur multiplicateur',s.bm?mx(s.bm):'—'],['Plus grosse perte',fm(s.worst)],['Meilleure série',s.ms+' victoire'+(s.ms>1?'s':'')],['Pic de solde',fm(S.max)],['Jetons utilisés',f(S.tu),'+'+fm(S.tg)+' gagnés']];
+ $('#tiles').innerHTML=T.map(t=>`<div class="glass tile"><small class="mu">${t[0]}</small><b class="${t[3]||''}">${t[1]}</b>${t[2]?`<small class="mu">${t[2]}</small>`:''}</div>`).join('');
  $('#chart').innerHTML=chart();
  $('#cgs').innerHTML=CAT.map((c,i)=>`<span class="chip sm"><i class="dot" style="background:${c.c}"></i>${c.n} : ${S.cg[i]}</span>`).join('');
  $('#rec').innerHTML=S.h.slice(0,6).map(h=>`<div class="row tr"><span><i class="dot" style="background:${CAT[h.c].c}"></i>${CAT[h.c].n} · ${fm(h.a)}</span><span>${mx(h.m)} <b class="${h.n>0?'pos':h.n<0?'neg':''}">${sg(h.n)}</b></span></div>`).join('')||'<p class="mu">Aucun pari pour le moment. Lancez-vous !</p>';
@@ -587,7 +630,7 @@ function mvTi(first){document.querySelectorAll('nav').forEach(n=>{const t=n.quer
 function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v==v));mvTi();entry(v);scrollTo({top:0,behavior:'smooth'})}
 
 /* ═══════════════ ACTIONS (délégation d’événements : data-a="nom") ═══════════════ */
-const A={pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>{const n=$('#pkn');if(n){n.value=n.max;pkAct('raise')}},pkq:pkQuit,go,bet,spin,use,close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
+const A={pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>{const n=$('#pkn');if(n){n.value=n.max;pkAct('raise')}},pkq:pkQuit,pkq2:pkLeave,pkp:kPre,go,bet,spin,use,close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
  cat:v=>{S.cat=+v;save();rPlay();pop($('#odds'));pop($('#cn'))},
  q:v=>{const [a,b]=lim();setAmt(a+(b-a)*v)},
  sel:v=>{sel=+v;rInv()},
@@ -609,10 +652,10 @@ const A={pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(p
  dok:()=>{if(ub!=2)return;ub=3;const o=$('#ow');o.classList.add('out');setTimeout(()=>{o.classList.remove('on','out');ub=0;render()},360)}};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.v);if(e.target.id=='ov')closeM();if(e.target.id=='ow')A.dok();const sb=e.target.closest('.sb');if(sb&&e.detail===0)stepIt(sb)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){closeM();A.dok()}if(e.key=='Enter'){if(e.target.id=='pw')login();else if(e.target.dataset&&e.target.dataset.a&&e.target.tagName=='DIV')e.target.click()}});
-document.addEventListener('input',e=>{if(e.target.id=='rng')setAmt(e.target.value)});
+document.addEventListener('input',e=>{if(e.target.id=='rng')setAmt(e.target.value);if(e.target.id=='pkr'||e.target.id=='pkn')kSync(e.target)});
 /* Appui : onde lumineuse sur tout élément interactif ; boutons − / + avec répétition quand on maintient */
 let rep=0,rp2=0;
-const stepIt=b=>{const i=b.parentElement.querySelector('input'),st=+i.step||1,v=cl((+i.value||0)+(+b.dataset.s)*st,i.min===''?-1e12:+i.min,i.max===''?1e12:+i.max);i.value=v;if(i.id=='amt')setAmt(v)},stopS=()=>{clearTimeout(rep);clearTimeout(rp2)};
+const stepIt=b=>{const i=b.parentElement.querySelector('input'),st=+i.step||1,v=cl((+i.value||0)+(+b.dataset.s)*st,i.min===''?-1e12:+i.min,i.max===''?1e12:+i.max);i.value=v;if(i.id=='amt')setAmt(v);if(i.id=='pkn')kSync(i)},stopS=()=>{clearTimeout(rep);clearTimeout(rp2)};
 document.addEventListener('pointerdown',e=>{
  const t=e.target.closest&&e.target.closest('.btn,.chip,.tab,.x,.sb,.cat,.it');if(!t||t.disabled)return;
  const r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('i');
@@ -639,7 +682,7 @@ function rPl(){
  const bar=$('#pl'),ids=Object.keys(PL);
  if(!ME||!ids.length){bar.innerHTML='';$('#dst2').textContent='';return}
  const cur=dv&&PL[dv]?dv:ME,p=PL[cur];
- bar.innerHTML=[ME,...ids].map(i=>`<button class="chip pc${i===cur?' on':''}" data-a="pv" data-v="${esc(i)}"><i class="sd${i===ME||online.has(i)?' on':''}"></i>${esc(nm(i))}</button>`).join('');
+ const h=[ME,...ids].map(i=>`<button class="chip pc${i===cur?' on':''}" data-a="pv" data-v="${esc(i)}" title="${esc(i===ME?MYNAME:nm(i))}"><i class="sd${i===ME||online.has(i)?' on':''}"></i><span class="pn">${esc(i===ME?(MYNAME||'Moi'):nm(i))}</span>${i===ME?'<small class="mu">vous</small>':''}</button>`).join('');if(bar._h!==h){bar._h=h;bar.innerHTML=h}
  $('#dst2').textContent=cur===ME?'Vos statistiques':`Statistiques de ${nm(cur)} · ${online.has(cur)?'en ligne':'hors ligne'+(p.seen||p.ts?' · vu '+ago(Math.max(p.seen,p.ts)):'')}`;
 }
 const asm=()=>{const e=$('#asm');if(e){const T=admT&&PL[admT]?PL[admT].n:S;e.textContent=`Solde : ${fm(T.bal)} · Tours de roue : ${T.sp} · Jetons : ${Object.values(T.inv).reduce((a,b)=>a+b,0)}`}},
@@ -661,8 +704,8 @@ function onPlayers(snap){
   else PL[d.id]={s:v.s,n:norm(v.s),ts:v.ts||0,seen:v.seen||0,name:v.name||''}});
  Object.keys(PL).forEach(i=>{if(!ids.has(i))delete PL[i]});
  if(firstSnap){firstSnap=0;if(!mine){S.uid=ME;S.ts=S.ts||Date.now();pushCloud()}} // première visite : création du compte avec la partie locale
- resolveNames();rDash();asm()}
-function resolveNames(){const ids=Object.keys(PL),n=Date.now();ids.forEach(i=>{NM[i]=PL[i].name||''});online=new Set(ids.filter(i=>n-(PL[i].seen||0)<75000));rDash()}
+ resolveNames();asm()}
+function resolveNames(){const ids=Object.keys(PL),n=Date.now();ids.forEach(i=>{NM[i]=PL[i].name||''});online=new Set(ids.filter(i=>n-(PL[i].seen||0)<75000));rDash();pkR()}
 /* ── À REMPLIR : réglages Firebase (voir le guide) et e-mail de l’administrateur ── */
 const FB={apiKey:'AIzaSyCvjacJskITUq9sDS30PBY8J_Cyi4o_x8s',authDomain:'poker-7dbf5.firebaseapp.com',projectId:'poker-7dbf5',storageBucket:'poker-7dbf5.firebasestorage.app',messagingSenderId:'173552382822',appId:'1:173552382822:web:b39c07b0ef05d429954ea7'};
 const ADMIN_EMAIL='gosselinclement273@gmail.com';
@@ -707,7 +750,7 @@ function sc5(c){const r=c.map(x=>RK.indexOf(x[0])).sort((a,b)=>b-a),fl=c.every(x
  const g=Object.keys(n).map(Number).sort((a,b)=>n[b]-n[a]||b-a),sh=g.map(v=>n[v]).join(''),u=g.length==5?r:[];let st=0;
  if(u.length){if(u[0]-u[4]==4)st=u[0];else if(u[0]==12&&u[1]==3)st=3}
  const k=st&&fl?8:sh=='41'?7:sh=='32'?6:fl?5:st?4:sh=='311'?3:sh=='221'?2:sh=='2111'?1:0,kk=st?[st]:g;let v=k;for(let i=0;i<5;i++)v=v*13+(kk[i]||0);return v}
-function best(c){let b=-1;for(let i=0;i<7;i++)for(let j=i+1;j<7;j++){const s=sc5(c.filter((_,k)=>k!=i&&k!=j));if(s>b)b=s}return b}
+function best(c){return ev(c)[0]}
 const hn=v=>HN[Math.floor(v/371293)];
 function push(){if(!TID||!T)return;const p=Object.assign({},T);delete p.req;DB.doc('tables/'+TID).update(p).catch(cloudErr);pkR()}
 async function startHand(){
@@ -715,7 +758,7 @@ async function startHand(){
  T.comm=[];T.street=0;T.pot=0;T.show=[];T.wn=-1;T.lr=T.bb;T.acted=[0,0];T.msg='';T.ph='bet';
  const d=T.d,o=1-d,a=Math.min(T.sb,T.stk[d]),b=Math.min(T.bb,T.stk[o]);
  T.bets=[0,0];T.ct=[0,0];T.stk[d]-=a;T.bets[d]=a;T.ct[d]=a;T.stk[o]-=b;T.bets[o]=b;T.ct[o]=b;T.turn=d;
- try{await Promise.all([0,1].map(k=>DB.doc(`tables/${TID}/priv/${T.p[k]}`).set({c:H0[k],h:T.hand})))}catch(e){return cloudErr(e)}
+ try{await Promise.all([0,1].map(k=>DB.doc(`tables/${TID}/priv/${T.p[k]}`).set({c:H0[k],h:T.hand})))}catch(e){cloudErr(e);toast('⚠ Distribution impossible, nouvel essai…');[0,1].forEach(k=>T.stk[k]+=T.bets[k]);T.bets=[0,0];T.ct=[0,0];T.hand--;T.d=1-T.d;T.ph='over';nt=setTimeout(startHand,3000);return}
  push();if([0,1].some(j=>T.stk[j]==0&&T.bets[j]<=T.bets[1-j]))street()}
 function act(i,t,a){
  if(!T||T.ph!='bet'||T.turn!=i)return;const o=1-i,tc=T.bets[o]-T.bets[i];let add=0;
@@ -737,14 +780,14 @@ function street(){
  T.turn=1-T.d;push()}
 function showD(){
  const s=[0,1].map(i=>best([...H0[i],...T.comm]));T.show=[H0[0].join(' '),H0[1].join(' ')];
- if(s[0]==s[1]){const h=Math.floor(T.pot/2);T.stk[0]+=h;T.stk[1]+=T.pot-h;T.msg=`Égalité (${hn(s[0])}) : le pot est partagé`;T.pot=0;T.ct=[0,0];T.ph='over';T.n++;push();nt=setTimeout(nextH,6500);return}
- const w=s[0]>s[1]?0:1;award(w,`${hn(s[w])} contre ${hn(s[1-w])}`)}
+ if(s[0]==s[1]){const h=Math.floor(T.pot/2);T.stk[0]+=h;T.stk[1]+=T.pot-h;T.msg=`Égalité (${hd(s[0])}) : le pot est partagé`;T.pot=0;T.ct=[0,0];T.ph='over';T.n++;push();nt=setTimeout(nextH,6500);return}
+ const w=s[0]>s[1]?0:1;award(w,hd(s[w]))}
 function award(w,why){
  const g=T.pot+T.bets[0]+T.bets[1];T.stk[w]+=g;T.pot=0;T.bets=[0,0];T.ct=[0,0];T.ph='over';T.wn=w;T.n++;
  T.msg=`${T.nm[w]} remporte ${f(g)} ◆ (${why})`;push();nt=setTimeout(nextH,6500)}
 function nextH(){if(!T||T.st!='play')return;if(T.stk[0]<=0||T.stk[1]<=0){T.st='closed';push();return}startHand()}
 function leave(i){if(!T||T.st!='play')return;if(T.ph=='bet')award(1-i,`${T.nm[i]} a quitté la table`);clearTimeout(nt);T.st='closed';push()}
-function hReq(r){if(!T||T.st!='play')return;if(r.t=='leave')leave(r.s);else if(r.k==T.n)act(r.s,r.t,r.a)}
+function hReq(r){if(!T||T.st!='play')return;if(r.t=='leave')leave(1);else if(r.k==T.n)act(1,r.t,r.a)}
 function onT(s){
  const d=s.data();if(!d)return;const host=d.p[0]==ME;
  if(host&&!hs){hs=1;T=d;if(T.st=='play'){if(T.ph=='bet'){[0,1].forEach(k=>T.stk[k]+=T.ct[k]);T.pot=0;T.bets=[0,0];T.ct=[0,0];T.ph='over';T.msg='Main annulée (reconnexion), mises rendues';T.n++;push()}nt=setTimeout(nextH,3000)}}
@@ -756,8 +799,8 @@ function pkOpen(id){if(TID==id)return;TID=id;lastReq=0;
  unH=DB.doc(`tables/${id}/priv/${ME}`).onSnapshot(s=>{const d=s.data();HOLE=d?d.c:[];HOLEH=d?d.h:-1;pkR()},cloudErr);go('poker')}
 function pkEnd(){
  const i=T.p.indexOf(ME);
- if(S.pk&&S.pk.tid==TID){const k=T.stk[i],net=k-S.pk.buy;S.bal+=k;S.max=Math.max(S.max,S.bal);if(net>0)S.st.gain+=net;else S.st.loss-=net;delete S.pk;save();toast(net>0?`♠ Vous repartez avec ${fm(k)} (+${f(net)})`:`♠ Vous repartez avec ${fm(k)}`)}
- unT&&unT();unH&&unH();unT=unH=null;clearTimeout(nt);TID=null;T=null;HOLE=[];DK=[];hs=0;lastReq=0;render()}
+ if(S.pk&&S.pk.tid==TID){const k=T.stk[i],net=settle(k);toast(net>0?`♠ Vous repartez avec ${fm(k)} (+${f(net)})`:`♠ Vous repartez avec ${fm(k)}`)}
+ unT&&unT();unH&&unH();unT=unH=null;clearTimeout(nt);TID=null;T=null;HOLE=[];DK=[];hs=0;lastReq=0;kLk=-1;closeM();render()}
 function pkInvite(uid){
  if(TID||pkInv)return toast('Une invitation ou une partie est déjà en cours.');
  const buy=Math.floor(+($('#pkb')||{}).value||0);if(buy<200||buy>S.bal)return toast('Mise de départ invalide (200 minimum, votre solde maximum).');
@@ -768,12 +811,14 @@ function hostMake(id,d){
  S.bal-=d.buy;S.pk={tid:id,buy:d.buy,ts:Date.now()};save();render();pkInv=null;
  const bb=Math.max(20,Math.round(d.buy/50/10)*10);hs=1;
  T={tid:id,p:[ME,d.to],nm:[MYNAME,NM[d.to]||'Joueur'],buy:d.buy,bb,sb:bb/2,st:'play',stk:[d.buy,d.buy],bets:[0,0],ct:[0,0],pot:0,comm:[],street:0,turn:0,acted:[0,0],d:1,hand:0,ph:'over',msg:'',show:[],lr:0,wn:-1,n:0};
- DB.doc('tables/'+id).set(T).then(()=>{pkOpen(id);startHand()}).catch(cloudErr)}
+ DB.doc('tables/'+id).set(T).then(()=>{pkOpen(id);startHand()}).catch(e=>{cloudErr(e);T=null;hs=0;if(S.pk&&S.pk.tid==id){S.bal+=d.buy;delete S.pk;save();render();toast('♠ Table non créée : mise remboursée.')}})}
 function invAsk(id,d){
- if(TID)return;INV[id]=d;
+ if(TID)return;INV[id]=d;invOpen=id;
  openM(`<div class="mh"><h2>♠ Invitation au saloon</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><p style="margin-bottom:14px"><b>${esc(d.fromName||'Joueur')}</b> vous invite à une partie de poker, mise de départ <b>${fm(d.buy)}</b>.</p><div class="chips" style="margin:0"><button class="btn" data-a="pkok" data-v="${esc(id)}">Accepter</button><button class="btn" data-a="pkno" data-v="${esc(id)}">Refuser</button></div>`)}
 async function pkOk(id){
- const d=INV[id];if(!d||TID)return;if(S.bal<d.buy){toast('Solde insuffisant pour cette mise.');return}
+ const d=INV[id];if(!d||TID)return;invOpen=null;
+ try{const q=await DB.collection('invites').doc(id).get();if(!q.exists||q.data().st!='pending'){closeM();toast('Cette invitation n’est plus valable.');return}}catch(e){}
+ if(S.bal<d.buy){closeM();DB.collection('invites').doc(id).update({st:'nofunds'}).catch(cloudErr);toast('Solde insuffisant pour cette mise.');return}
  closeM();S.bal-=d.buy;S.pk={tid:id,buy:d.buy,ts:Date.now()};save();render();
  try{await DB.collection('invites').doc(id).update({st:'accepted'})}catch(e){cloudErr(e)}
  pkOpen(id);setTimeout(pkFix,60000)}
@@ -782,32 +827,79 @@ async function pkFix(){
  if(!DB||!S.pk)return;const k=S.pk;
  try{const s=await DB.doc('tables/'+k.tid).get();
   if(!s.exists){if(Date.now()-k.ts>50000){S.bal+=k.buy;delete S.pk;save();render();toast('♠ Mise remboursée (partie non démarrée).')}}
-  else{const d=s.data();if(d.st=='closed'){S.bal+=d.stk[d.p.indexOf(ME)];delete S.pk;save();render();toast('♠ Gains de la table encaissés.')}else if(!TID)pkOpen(k.tid)}}catch(e){}}
+  else{const d=s.data();if(d.st=='closed'){settle(d.stk[d.p.indexOf(ME)]);render();toast('♠ Gains de la table encaissés.')}else if(!TID)pkOpen(k.tid)}}catch(e){}}
 function pokerInit(){
- DB.collection('invites').where('to','==',ME).onSnapshot(s=>s.docChanges().forEach(c=>{const d=c.doc.data();if(c.type=='added'&&d.st=='pending'&&Date.now()-d.ts<600000)invAsk(c.doc.id,d)}),cloudErr);
+ DB.collection('invites').where('to','==',ME).onSnapshot(s=>s.docChanges().forEach(c=>{const d=c.doc.data();if(c.type=='added'&&d.st=='pending'&&Date.now()-d.ts<600000)invAsk(c.doc.id,d);else if(c.type=='modified'&&d.st=='cancel'&&invOpen==c.doc.id){invOpen=null;closeM();toast('L’invitation a été annulée.')}}),cloudErr);
  DB.collection('invites').where('from','==',ME).onSnapshot(s=>s.docChanges().forEach(c=>{const d=c.doc.data(),id=c.doc.id;if(id!=pkInv)return;
-  if(d.st=='accepted')hostMake(id,d);else if(d.st=='declined'){pkInv=null;toast(nm(d.to)+' a refusé l’invitation.');pkR()}}),cloudErr);
+  if(d.st=='accepted')hostMake(id,d);else if(d.st=='declined'){pkInv=null;toast(nm(d.to)+' a refusé l’invitation.');pkR()}else if(d.st=='nofunds'){pkInv=null;toast(nm(d.to)+' n’a pas assez de jetons.');pkR()}}),cloudErr);
  setTimeout(pkFix,1500)}
 function pkAct(t){
- if(!T||T.ph!='bet')return;const i=T.p.indexOf(ME);if(T.turn!=i)return;const a=t=='raise'?+($('#pkn')||{}).value:0;
- if(i==0)act(0,t,a);else DB.doc('tables/'+TID).update({req:{n:Date.now(),s:1,t,a,k:T.n}}).catch(cloudErr)}
-function pkQuit(){
- if(!T||!confirm('Quitter la table ? Une main en cours serait perdue.'))return;const i=T.p.indexOf(ME);
- if(i==0)leave(0);else DB.doc('tables/'+TID).update({req:{n:Date.now(),s:1,t:'leave',a:0,k:-1}}).catch(cloudErr)}
+ if(!T||T.ph!='bet'||kLk===T.n)return;const i=T.p.indexOf(ME);if(T.turn!=i)return;const a=t=='raise'?+($('#pkn')||{}).value:0,n=T.n;kLk=n;setTimeout(()=>{if(kLk===n){kLk=-1;if(T)pkUp()}},4000);
+ if(i==0)act(0,t,a);else DB.doc('tables/'+TID).update({req:{n:Date.now(),s:1,t,a,k:T.n}}).catch(cloudErr);if(T)pkUp()}
+function pkQuit(){if(!T)return;openM(`<div class="mh"><h2>Quitter la table ?</h2></div><p class="mu" style="margin-bottom:16px">${T.ph=='bet'?'La main en cours sera perdue. ':''}Vous récupérez vos jetons restants (${fm(T.stk[T.p.indexOf(ME)])}).</p><div class="row" style="justify-content:flex-end"><button class="btn s" data-a="close">Rester</button><button class="btn" style="--c:#e11d48" data-a="pkq2">Quitter</button></div>`)}
+function pkLeave(){closeM();if(!T)return;const i=T.p.indexOf(ME);if(i==0)leave(0);else DB.doc('tables/'+TID).update({req:{n:Date.now(),s:1,t:'leave',a:0,k:-1}}).catch(cloudErr)}
+/* ═══ POKER : interface (DOM persistant, mises à jour animées) ═══ */
+let kLk=-1,invOpen=null;
+const RN=['2','3','4','5','6','7','8','9','10','Valet','Dame','Roi','As'],RP=['2','3','4','5','6','7','8','9','10','Valets','Dames','Rois','As'],au=r=>r==12?'à l’As':'au '+RN[r],de=r=>r==12?'d’As':'de '+RP[r],STR=['Avant le flop','Flop','Turn','River'];
+/* Meilleure main de 5 cartes parmi 5 à 7 : [score, cartes retenues] */
+function ev(c){let b=-1,s=[];(function g(st,a){if(a.length==5){const v=sc5(a);if(v>b){b=v;s=a.slice()}return}for(let i=st;i<c.length;i++){a.push(c[i]);g(i+1,a);a.pop()}})(0,[]);return[b,s]}
+/* Nom détaillé d’une main : « Paire de Rois », « Quinte à l’As »… */
+function hd(v){const k=Math.floor(v/371293),x=[28561,2197,169,13,1].map(d=>Math.floor(v/d)%13);
+ return[`Carte haute : ${RN[x[0]]}`,`Paire ${de(x[0])}`,`Double paire (${RP[x[0]]} et ${RP[x[1]]})`,`Brelan ${de(x[0])}`,`Quinte ${au(x[0])}`,`Couleur ${au(x[0])}`,`Full (${RP[x[0]]} et ${RP[x[1]]})`,`Carré ${de(x[0])}`,x[0]==12?'Quinte flush royale':`Quinte flush ${au(x[0])}`][k]}
+const pf=c=>{const a=c.map(x=>RK.indexOf(x[0])).sort((p,q)=>q-p);return a[0]==a[1]?`Paire ${de(a[0])}`:`${RN[a[0]]} ${RN[a[1]]}${c[0][1]==c[1][1]?' assortis':''}`};
+/* Encaissement unique (fin de table, récupération après coupure) : solde + statistiques */
+function settle(k){const net=k-S.pk.buy;S.bal+=k;S.max=Math.max(S.max,S.bal);if(net>0)S.st.gain+=net;else S.st.loss-=net;delete S.pk;save();return net}
+/* Compteur animé */
+const kTw=(e,to,pre='')=>{const from=e._v===undefined?to:e._v;e._v=to;cancelAnimationFrame(e._r);if(RM||from===to){e.textContent=pre+f(to);return}const t0=performance.now();(function s(n){const p=Math.min(1,(n-t0)/600);e.textContent=pre+f(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)e._r=requestAnimationFrame(s)})(t0)};
+/* Carte : c = 'Ah' (face) · '' (dos) · null (emplacement vide) */
+const kc=(c,x='',d=0)=>`<div class="kc${c?('hd'.includes(c[1])?' r':''):c===null?' em':' bk'}${x?' '+x:''}" data-c="${c||''}"${d?` style="animation-delay:${d}s"`:''}>${c?`<b>${c[0]=='T'?'10':c[0]}</b><i>${SY[c[1]]}</i>`:''}</div>`;
+function kSet(box,cs){const sig=cs.join(','),pv=box._s;if(pv===sig)return;const nh=box._h!==T.hand;box._s=sig;box._h=T.hand;box.innerHTML=cs.map((c,j)=>kc(c,nh?'kdl':(pv&&c&&!pv.split(',')[j]?'kfl':''),j*.14)).join('')}
+function kComm(){const b=$('#kcm');let n=0;for(let i=0;i<5;i++){const c=T.comm[i]||'',s=b.children[i];if(s.dataset.c===c)continue;const t=document.createElement('div');t.innerHTML=kc(c||null,c?'kdl':'',c?n++*.13:0);s.replaceWith(t.firstChild)}}
+function kSync(s){const r=$('#pkr'),n=$('#pkn');if(!r||!n||!T)return;if(s===r)n.value=r.value;else if(s===n)r.value=n.value;const v=cl(Math.round(+n.value)||+n.min,+n.min,+n.max),o=T.p.indexOf(ME)^1;r.style.setProperty('--p',(+r.max>+r.min?(v-r.min)/(r.max-r.min)*100:100)+'%');$('#kRb').textContent=(v>=+n.max?'Tapis ':T.bets[o]?'Relancer à ':'Miser ')+f(v)+' ◆'}
+/* Préréglages de relance : minimum, ½ pot, pot, tapis */
+function kPre(v){if(!T)return;const i=T.p.indexOf(ME),o=1-i,tc=Math.max(0,T.bets[o]-T.bets[i]),tot=T.pot+T.bets[0]+T.bets[1],n=$('#pkn'),r=$('#pkr');if(!n)return;
+ n.value=r.value=cl(v=='min'?+n.min:v=='all'?+n.max:T.bets[i]+tc+Math.round((tot+tc)*(v=='half'?.5:1)),+n.min,+n.max);kSync(n)}
+function pkBuild(e){
+ const seat=p=>`<div class="ks ${p}" id="ks${p}"><div class="kn"><span class="kav"><b></b><i class="sd"></i></span><span class="kin"><b class="knm"></b><small class="krl mu"></small></span><span class="kst"></span><span class="kd">D</span></div><div class="kcs"></div></div>`;
+ e.innerHTML=`<div class="kw"><div class="kh"><span id="kHd"></span><button class="chip" data-a="pkq">Quitter la table</button></div><div class="kt"><div class="kf"></div><div class="km"><div class="kcm" id="kcm">${kc(null).repeat(5)}</div><div class="kp">Pot <b id="kPot">0</b> ◆</div><div class="kg" id="kMsg"></div></div><div class="kb t" id="kbt"></div><div class="kb b" id="kbb"></div>${seat('t')}${seat('b')}</div>
+<div class="glass ka" id="ka"><div class="kl"><b id="kLb"></b><span class="mu sm" id="kSt"></span></div><div class="kz" id="kBt"><button class="btn s" data-a="pka" data-v="fold">Se coucher</button><button class="btn" id="kCall" data-a="pka" data-v="call"></button></div><div class="krz" id="kRz"><div class="q4"><button class="btn s" data-a="pkp" data-v="min">Min</button><button class="btn s" data-a="pkp" data-v="half">½ pot</button><button class="btn s" data-a="pkp" data-v="pot">Pot</button><button class="btn s" data-a="pkp" data-v="all">Tapis</button></div><input type="range" id="pkr" aria-label="Montant de la relance"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="pkn" type="number" inputmode="numeric" aria-label="Montant de la relance"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><button class="btn" id="kRb" data-a="pka" data-v="raise"></button></div><div class="kcd" id="kCd"><i></i></div></div></div>`}
+function pkUp(){
+ const i=T.p.indexOf(ME),o=1-i,over=T.ph=='over',myT=T.turn==i&&T.ph=='bet',tc=Math.max(0,T.bets[o]-T.bets[i]),sh=T.show&&T.show.length,tot=T.pot+T.bets[0]+T.bets[1],lk=kLk===T.n,
+  mine=HOLE.length&&HOLEH==T.hand?HOLE:(T.p[0]==ME&&H0[0].length?H0[0]:[]);
+ $('#kHd').textContent=`Main n°${T.hand} · Blinds ${f(T.sb)} / ${f(T.bb)}`;
+ [['t',o,sh?T.show[o].split(' '):['','']],['b',i,mine.length?mine:['','']]].forEach(([p,k,cs])=>{
+  const el=$('#ks'+p),q=s=>el.querySelector(s),b=$('#kb'+p),amt=T.bets[k];
+  q('.knm').textContent=T.nm[k]+(k==i?' (vous)':'');q('.kav b').textContent=(T.nm[k]||'?')[0].toUpperCase();
+  kSet(q('.kcs'),cs);kTw(q('.kst'),T.stk[k],'◆ ');
+  q('.krl').textContent=sh?hd(ev([...T.show[k].split(' '),...T.comm])[0]):(T.d==k?'Petite blind':'Grosse blind');
+  q('.kd').classList.toggle('on',T.d==k);q('.sd').classList.toggle('on',k==i||online.has(T.p[k]));
+  el.classList.toggle('turn',T.turn==k&&T.ph=='bet');el.classList.toggle('win',over&&T.wn==k);el.classList.toggle('lose',over&&T.wn>=0&&T.wn!=k&&!sh);
+  if(amt){kTw(b,amt);b.classList.remove('sw');b.classList.add('on')}
+  else if(b.classList.contains('on')){b.classList.remove('on');b.classList.add('sw');b._v=undefined;clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('sw'),700)}});
+ kTw($('#kPot'),tot);kComm();
+ const m=$('#kMsg'),mt=T.msg||(T.ph=='bet'?STR[T.street]:'');if(m._t!==mt){m._t=mt;m.textContent=mt;m.classList.remove('an');void m.offsetWidth;m.classList.add('an')}
+ let set=null;if(sh&&over){const r=[0,1].map(k=>ev([...T.show[k].split(' '),...T.comm])[1]);set=new Set(T.wn>=0?r[T.wn]:[...r[0],...r[1]])}
+ document.querySelectorAll('#pk .kc').forEach(c=>{const v=c.dataset.c;c.classList.toggle('hi',!!(set&&v&&set.has(v)));c.classList.toggle('dim',!!(set&&v&&!set.has(v)))});
+ const ka=$('#ka'),mx=Math.min(T.bets[o]+T.stk[o],T.bets[i]+T.stk[i]),mn=Math.min(mx,T.bets[o]+Math.max(T.lr,T.bb)),can=myT&&mx>T.bets[o],cb2=$('#kCall');
+ ka.classList.toggle('my',myT);
+ $('#kLb').textContent=mine.length?(T.comm.length?hd(ev([...mine,...T.comm])[0]):pf(mine)):'Distribution…';
+ $('#kSt').textContent=myT?'À vous de jouer':over?'Prochaine main dans un instant…':`En attente de ${T.nm[o]}…`;
+ $('#kBt').hidden=!myT;$('#kRz').hidden=!can;
+ cb2.textContent=tc?(tc>=T.stk[i]?`Tapis ${f(T.stk[i])} ◆`:`Suivre ${f(tc)} ◆`):'Check';
+ ka.querySelectorAll('.btn,.sb,input').forEach(b=>b.disabled=lk);
+ if(can&&ka._n!==T.n){ka._n=T.n;const r=$('#pkr'),n=$('#pkn');r.min=n.min=mn;r.max=n.max=mx;n.step=T.bb;r.step=1;r.value=n.value=mn;kSync()}
+ const cd=$('#kCd');cd.classList.toggle('on',over);if(over&&ka._o!==T.n){ka._o=T.n;const bar=cd.firstChild;bar.style.animation='none';void bar.offsetWidth;bar.style.animation=''}}
+function kLobby(e){
+ const ids=Object.keys(PL),sig=JSON.stringify([ids.map(i=>[i,nm(i),online.has(i)]),!!pkInv,S.bal>=200]),was=e.dataset.m=='l';
+ if(was&&(e._s===sig||(document.activeElement&&document.activeElement.id=='pkb')))return;
+ const el=$('#pkb'),pv=was&&el&&el.value?el.value:Math.min(S.bal,1000);e.dataset.m='l';e._s=sig;
+ e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Texas Hold’em à deux</h2><p class="mu sm" style="margin-bottom:16px">Chacun apporte la même mise de départ, prélevée sur son solde. Le gagnant d’une main ramasse le pot. En quittant la table, vous récupérez vos jetons.</p><label class="mu sm" for="pkb">Mise de départ de chacun (◆)</label><div class="stp" style="margin-top:6px"><button class="sb" data-s="-1" aria-label="Diminuer la mise">−</button><input class="in" id="pkb" type="number" inputmode="numeric" min="200" max="${S.bal}" step="100" value="${esc(pv)}"><button class="sb" data-s="1" aria-label="Augmenter la mise">+</button></div>${S.bal<200?'<p class="neg sm">Il vous faut au moins 200 ◆ pour jouer.</p>':''}<h2 style="margin-top:20px">Joueurs</h2>${ids.length?ids.map(i=>`<div class="lbr"><span class="pc2"><i class="sd${online.has(i)?' on':''}"></i><b class="pn">${esc(nm(i))}</b><span class="mu sm">${online.has(i)?'en ligne':'hors ligne'}</span></span><button class="btn s" data-a="pkinv" data-v="${esc(i)}"${pkInv||S.bal<200?' disabled':''}>Inviter</button></div>`).join(''):'<p class="mu">Aucun autre joueur pour l’instant.</p>'}${pkInv?'<p class="sm" style="margin-top:14px">⏳ En attente de réponse… <button class="chip" data-a="pkcx">Annuler</button></p>':''}</div>`}
 function pkR(){
  const e=$('#pk');if(!e)return;
- if(!ME){e.innerHTML='<div class="glass tile"><p class="mu">Connectez-vous (icône 👤) pour jouer au poker à deux.</p></div>';return}
- if(!T){const pv=($('#pkb')||{}).value||Math.min(S.bal,1000),ids=Object.keys(PL);
-  e.innerHTML=`<div class="glass tile"><h2>SALOON · INVITER UN JOUEUR</h2><p class="mu sm" style="margin-bottom:10px">Texas Hold’em à deux, sans limite de mise. Chacun apporte la même mise de départ, prélevée sur son solde. Celui qui perd tout laisse l’argent à l’autre ; en quittant la table, vous récupérez vos jetons.</p><label class="mu sm">Mise de départ de chacun (◆)</label><input class="in" id="pkb" type="number" min="200" step="100" value="${esc(pv)}">${ids.length?ids.map(i=>`<div class="row" style="justify-content:space-between;align-items:center;margin:8px 0"><span><i class="sd${online.has(i)?' on':''}"></i> ${esc(nm(i))} <span class="mu sm">${online.has(i)?'en ligne':'hors ligne'}</span></span><button class="btn" data-a="pkinv" data-v="${esc(i)}"${pkInv?' disabled':''}>Inviter</button></div>`).join(''):'<p class="mu">Aucun autre joueur pour l’instant.</p>'}${pkInv?'<p style="margin-top:10px">⏳ En attente de réponse… <button class="chip" data-a="pkcx">Annuler</button></p>':''}</div>`;return}
- const i=T.p.indexOf(ME),o=1-i,my=T.turn==i&&T.ph=='bet',tc=Math.max(0,T.bets[o]-T.bets[i]);
- const card=c=>`<div class="pc${'hd'.includes(c[1])?' r':''}"><span>${c[0]=='T'?'10':c[0]}</span><span>${SY[c[1]]}</span></div>`,bk='<div class="pc b"></div>';
- const oc=T.show&&T.show.length?T.show[o].split(' ').map(card).join(''):bk+bk,mc=HOLE.length&&HOLEH==T.hand?HOLE.map(card).join(''):bk+bk;
- const comm=T.comm.map(card).join('')+'<div class="pc e"></div>'.repeat(5-T.comm.length);
- const seat=(k,c)=>`<div class="pks"><div class="pkc">${c}</div><b>${esc(T.nm[k])}${k==i?' (vous)':''}</b><span>${fm(T.stk[k])}</span>${T.bets[k]?`<span class="pkb">mise ${f(T.bets[k])} ◆</span>`:''}${T.d==k?'<span class="pch">D</span>':''}${T.turn==k&&T.ph=='bet'?'<span class="pkt">⏳ à jouer</span>':''}</div>`;
- const mx=Math.min(T.bets[o]+T.stk[o],T.bets[i]+T.stk[i]),mn=Math.min(mx,T.bets[o]+Math.max(T.lr,T.bb)),pn=($('#pkn')||{}).value,pv=pn&&+pn>=mn&&+pn<=mx?pn:mn;
- const ctl=my?`<div class="chips" style="justify-content:center;margin:10px 0"><button class="btn" data-a="pka" data-v="fold">Se coucher</button><button class="btn" data-a="pka" data-v="call">${tc?`Suivre ${f(Math.min(tc,T.stk[i]))} ◆`:'Check'}</button></div>${mx>T.bets[o]?`<div class="stp"><input type="range" id="pkr" min="${mn}" max="${mx}" value="${pv}" oninput="$('#pkn').value=this.value"><input class="in" id="pkn" type="number" min="${mn}" max="${mx}" value="${pv}" oninput="$('#pkr').value=this.value"><button class="btn" data-a="pka" data-v="raise">${T.bets[o]?'Relancer':'Miser'}</button><button class="btn" data-a="pkall">Tout-miser</button></div>`:''}`:`<p class="mu" style="text-align:center;margin:10px 0">${T.ph=='bet'?'En attente de '+esc(T.nm[o])+'…':'Prochaine main dans un instant…'}</p>`;
- e.innerHTML=`<div class="pkt0"><div class="pkh"><span>Main n°${T.hand} · blinds ${f(T.sb)}/${f(T.bb)}</span><button class="chip" data-a="pkq">Quitter la table</button></div>${seat(o,oc)}<div class="pkm"><div class="pkc">${comm}</div><div class="pkp">Pot : ${f(T.pot+T.bets[0]+T.bets[1])} ◆</div><div class="pkg">${esc(T.msg||'')}</div></div>${seat(i,mc)}</div>${ctl}`}
-
+ if(!ME){e.dataset.m='';e.innerHTML='<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Saloon de poker</h2><p class="mu">Connectez-vous (icône 👤) pour jouer au poker à deux.</p></div>';return}
+ if(!T){kLobby(e);return}
+ if(e.dataset.m!='t'){e.dataset.m='t';pkBuild(e)}
+ pkUp()}
 /* ═══════════════ DÉMARRAGE ═══════════════ */
 if(S.theme)document.documentElement.dataset.theme=S.theme;
 const navH='<i class="ti"></i>'+V.map((v,i)=>`<button class="tab${i?'':' on'}" data-a="go" data-v="${v[0]}"><b>${v[2]}</b><span>${v[1]}</span></button>`).join('');
