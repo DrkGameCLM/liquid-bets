@@ -221,7 +221,7 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 @media(max-width:860px){.two{grid-template-columns:1fr}}
 @media(max-width:760px){
  #nav{display:none}#bnav{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20;justify-content:space-around;padding:6px;border-radius:26px;border:1px solid var(--bd);background:var(--mb);-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:0 10px 30px var(--sh)}
- .tab{flex-direction:column;gap:0;padding:6px 8px;font-size:10px}.tab b{font-size:17px}
+ .tab{flex:1;min-width:0;flex-direction:column;gap:0;padding:6px 2px;font-size:9.5px;white-space:nowrap}.tab.nw::before{right:calc(50% - 20px);top:3px}.tab b{font-size:17px}
  header.glass{border-radius:26px}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
@@ -277,6 +277,23 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 .lbr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-top:8px;border-radius:16px;background:var(--g2);border:1px solid var(--bd)}.pc2{display:inline-flex;align-items:center;gap:4px;min-width:0}
 @container (max-width:640px){.kt{--cw:9.2cqw;aspect-ratio:1.42/1;margin:10cqw 0 11cqw}.kcs .kc{--w:calc(var(--cw)*.76)}.kn{max-width:64cqw}.km{gap:1.6cqw}.kb{left:calc(50% + 13cqw)}.kb.t{top:5cqw}.kb.b{bottom:5cqw}.ks.t{top:-6.5cqw}.ks.b{bottom:-6.5cqw}.kg{max-width:80cqw}}
 @media(max-width:700px){.ka{grid-template-columns:1fr}}
+/* ═══ MISES À JOUR : journal en frise verticale, verre liquide ═══ */
+.ul{position:relative;display:grid;gap:16px;padding-left:36px;margin-top:16px}
+.ul::before{content:'';position:absolute;left:12px;top:10px;bottom:10px;width:2px;border-radius:2px;background:linear-gradient(var(--o2),var(--o3) 60%,transparent);opacity:.7}
+.uw{position:relative}.ud{position:absolute;left:-31px;top:24px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 70%);box-shadow:0 0 0 4px rgba(255,255,255,.18),0 0 18px var(--c)}
+.uw:first-child .ud{animation:udp 2.4s ease-in-out infinite}@keyframes udp{50%{box-shadow:0 0 0 7px rgba(255,255,255,.1),0 0 28px var(--c)}}@keyframes udp2{50%{transform:scale(1.4)}}
+.ue{padding:20px 22px 20px 26px;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),box-shadow .35s}.uw:hover .ue{transform:translateY(-3px)}
+.ue::after{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--c),transparent);pointer-events:none}
+.uh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ub{display:inline-flex;align-items:center;gap:7px;padding:4px 13px 4px 5px;border-radius:99px;font-weight:700;font-size:13px;border:1px solid var(--c);background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,.04)),color-mix(in srgb,var(--c) 22%,transparent)}
+.ub i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff;background:linear-gradient(145deg,var(--c),transparent 160%);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 3px 10px -2px var(--c)}
+.ue h3{font-size:19px;line-height:1.3;margin-bottom:6px}.ue p{opacity:.86;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.ue .bt{margin-top:14px}
+.ue0{text-align:center;padding:36px 20px}.fr{animation:up .8s cubic-bezier(.2,.8,.2,1)}.ent .uw{animation:up .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0)*45ms)}
+.us{font-size:16px;font-weight:600}textarea.in{display:block;resize:vertical;min-height:110px;line-height:1.5;font-weight:500}
+.tab.nw::before{content:'';position:absolute;top:6px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--ko);box-shadow:0 0 10px var(--ko);animation:udp2 1.6s ease-in-out infinite}
+/* Navigation à 6 onglets : tient sur une seule ligne (bureau) et sans libellé rogné (mobile) */
+@media(min-width:761px){.tab{padding:8px 9px;gap:4px;font-size:14px}header.glass{gap:8px;padding:10px 14px}nav{gap:1px}.logo{font-size:17px}}
+@media(max-width:760px){#bnav{left:6px;right:6px;padding:6px 2px}.tab{font-size:clamp(7.5px,2.1vw,8.8px);letter-spacing:-.02em;overflow:visible}}
 </style>
 </head>
 <body>
@@ -344,6 +361,20 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
  </section>
 
  <section class="v" id="v-poker"><h1>♠ Saloon de poker</h1><div id="pk"></div></section>
+ <section class="v" id="v-upd">
+  <h1>Mises à jour</h1>
+  <p class="mu" style="margin:-8px 4px 16px">Nouveautés, améliorations et problèmes connus du site.</p>
+  <div class="glass p" id="uc" hidden>
+   <h2 id="uh2">Nouvelle publication</h2>
+   <div class="chips" id="uty" style="margin:0 0 12px"></div>
+   <input class="in us" id="ut" maxlength="80" placeholder="Titre" aria-label="Titre" autocomplete="off">
+   <textarea class="in us" id="ux" maxlength="1500" rows="4" placeholder="Détails (facultatif)" aria-label="Détails"></textarea>
+   <div class="bt"><button class="btn" id="up" data-a="upub">Publier</button><button class="btn s" id="uca" data-a="ucan" hidden>Annuler</button></div>
+  </div>
+  <div class="chips" id="uf"></div>
+  <div class="ul" id="ul"></div>
+ </section>
+
  <footer class="mu sm">
   <span>Monnaie 100 % virtuelle : aucun argent réel.</span>
   
@@ -622,15 +653,15 @@ function rInv(){
  if(sw){pop($('#dtk'));pop($('#dif'),{delay:60});pop($('#dtb'),{delay:120})}
 }
 function render(){rTop();rPlay();rDash();rRew();rInv();pkR()}
-const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠']];
+const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠'],['upd','Mise à jour','↻']];
 let entT=0;
 /* Entrée d’une page : les cartes arrivent en cascade ; le pavé de navigation glisse vers l’onglet actif */
 function entry(v){const e=$('#v-'+v);e.querySelectorAll('.cat,.tile,.it,.ob,.p').forEach((x,i)=>x.style.setProperty('--k',i));e.classList.add('ent');clearTimeout(entT);entT=setTimeout(()=>e.classList.remove('ent'),1500)}
 function mvTi(first){document.querySelectorAll('nav').forEach(n=>{const t=n.querySelector('.tab.on'),i=n.querySelector('.ti');if(!t||!i)return;if(first)i.style.transition='none';i.style.left=t.offsetLeft+'px';i.style.top=t.offsetTop+'px';i.style.width=t.offsetWidth+'px';i.style.height=t.offsetHeight+'px';if(first){void i.offsetWidth;i.style.transition=''}})}
-function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v==v));mvTi();entry(v);scrollTo({top:0,behavior:'smooth'})}
+function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v==v));mvTi();entry(v);if(v=='upd')uSeen();scrollTo({top:0,behavior:'smooth'})}
 
 /* ═══════════════ ACTIONS (délégation d’événements : data-a="nom") ═══════════════ */
-const A={pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>{const n=$('#pkn');if(n){n.value=n.max;pkAct('raise')}},pkq:pkQuit,pkq2:pkLeave,pkp:kPre,go,bet,spin,use,close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
+const A={pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>{const n=$('#pkn');if(n){n.value=n.max;pkAct('raise')}},pkq:pkQuit,pkq2:pkLeave,pkp:kPre,uf:v=>{uF=v;rUpd()},ut:v=>{uT=v;uSel()},upub:uSave,ucan:uReset,uedit:uEdit,udel:uDel,udel2:uDel2,go,bet,spin,use,close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
  cat:v=>{S.cat=+v;save();rPlay();pop($('#odds'));pop($('#cn'))},
  q:v=>{const [a,b]=lim();setAmt(a+(b-a)*v)},
  sel:v=>{sel=+v;rInv()},
@@ -729,7 +760,7 @@ function cloudStart(u){
  ME=u.uid;MYNAME=u.displayName||(u.email||'').split('@')[0];
  OWN=!!ADMIN_EMAIL&&(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();
  DB=firebase.firestore();firstSnap=1;RO=0;
- DB.collection('players').onSnapshot(onPlayers,cloudErr);pokerInit();
+ DB.collection('players').onSnapshot(onPlayers,cloudErr);pokerInit();uStart();
  setInterval(()=>{if(!document.hidden){markSeen();resolveNames()}},25000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)markSeen()});
  toast('☁ Compte synchronisé : '+MYNAME,400)}
@@ -900,13 +931,47 @@ function pkR(){
  if(!T){kLobby(e);return}
  if(e.dataset.m!='t'){e.dataset.m='t';pkBuild(e)}
  pkUp()}
+/* ═══════════════ MISES À JOUR : journal publié par l’administrateur, lu par tous (collection Firestore « updates ») ═══════════════
+   Lecture : tout joueur connecté. Écriture : uniquement l’administrateur (règle Firestore, voir le guide). Copie locale pour l’affichage instantané. */
+const UK='liquid-bets-upd',UK2='liquid-bets-upd-seen',UT={new:{n:'Nouveauté',ic:'✦',c:'#5ee0d0'},imp:{n:'Amélioration',ic:'↑',c:'#6aa8ff'},fix:{n:'Correction',ic:'✓',c:'#4ade80'},bug:{n:'Problème',ic:'!',c:'#ff9f5a'}};
+let UL=[],uF='all',uT='new',uE=null,uD=null,uErr=0,uFresh=0,uBusy=0;
+try{UL=JSON.parse(localStorage.getItem(UK))||[]}catch(e){}
+const uMax=()=>UL.reduce((m,u)=>Math.max(m,u.ts||0),0);
+function uBadge(){let s=0;try{s=+localStorage.getItem(UK2)||0}catch(e){}const on=uMax()>s&&!$('#v-upd').classList.contains('on');document.querySelectorAll('.tab[data-v=upd]').forEach(t=>t.classList.toggle('nw',on))}
+function uSeen(){try{localStorage.setItem(UK2,uMax())}catch(e){}uBadge()}
+function uSel(){$('#uty').innerHTML=Object.keys(UT).map(k=>`<button class="chip${k==uT?' on':''}" data-a="ut" data-v="${k}"><i class="dot" style="background:${UT[k].c}"></i>${UT[k].n}</button>`).join('')}
+function rUpd(){
+ const own=!!OWN,c=k=>UL.filter(u=>u.type==k).length,L=UL.filter(u=>uF=='all'||u.type==uF),fr=uFresh;uFresh=0;
+ $('#uc').hidden=!own;if(own&&!$('#uty').firstChild)uSel();
+ $('#uf').innerHTML=[['all','Tout',UL.length],...Object.keys(UT).map(k=>[k,UT[k].n+'s',c(k)])].map(([k,t,n])=>`<button class="chip${k==uF?' on':''}" data-a="uf" data-v="${k}">${t} <span class="mu">${n}</span></button>`).join('');
+ $('#ul').innerHTML=L.length?L.map((u,i)=>{const t=UT[u.type]||UT.new,d=new Date(u.ts||Date.now());
+  return `<div class="uw${fr&&i==0?' fr':''}" style="--k:${i};--c:${t.c}"><i class="ud"></i><article class="glass ue"><div class="uh"><span class="ub"><i>${t.ic}</i>${t.n}</span><time class="mu sm">${d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})} · ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}${u.edited?' · modifié':''}</time></div><h3>${esc(u.title||'')}</h3>${u.text?`<p>${esc(u.text)}</p>`:''}${own?`<div class="bt"><button class="btn s" data-a="uedit" data-v="${esc(u.id)}">Modifier</button><button class="btn s" data-a="udel" data-v="${esc(u.id)}" style="color:var(--ko)">Supprimer</button></div>`:''}</article></div>`}).join('')
+  :`<div class="glass p ue0"><p class="mu">${uErr&&!UL.length?'Impossible de charger les mises à jour pour le moment.'+(own?' Vérifiez la règle Firestore « updates ».':''):UL.length?'Aucune entrée dans cette catégorie.':'Aucune mise à jour pour le moment.'+(own?' Publiez la première ci-dessus.':'')}</p></div>`;
+ if($('#v-upd').classList.contains('on'))uSeen();else uBadge()}
+function uStart(){DB.collection('updates').orderBy('ts','desc').limit(100).onSnapshot(q=>{UL=q.docs.map(d=>Object.assign({id:d.id},d.data()));try{localStorage.setItem(UK,JSON.stringify(UL))}catch(e){}uErr=0;rUpd()},e=>{uErr=1;rUpd()})}
+const updErr=e=>toast(e&&e.code=='permission-denied'?'⚠ Refusé par Firebase : ajoutez la règle « updates » (voir le guide).':'⚠ Échec de l’enregistrement, réessayez.');
+function uReset(){uE=null;$('#ut').value=$('#ux').value='';$('#uh2').textContent='Nouvelle publication';$('#up').textContent='Publier';$('#uca').hidden=true;uSel()}
+async function uSave(){
+ if(!OWN||!DB||uBusy)return;const t=$('#ut').value.trim(),x=$('#ux').value.trim();
+ if(!t){toast('Ajoutez un titre.');$('#ut').focus();return}
+ uBusy=1;$('#up').disabled=true;
+ try{const d={type:uT,title:t,text:x};
+  if(uE)await DB.collection('updates').doc(uE).update(Object.assign(d,{edited:Date.now()}));
+  else{await DB.collection('updates').add(Object.assign(d,{ts:Date.now(),by:MYNAME}));uFresh=1}
+  toast(uE?'✔ Publication modifiée':'✔ Publié pour tous les joueurs');uReset()}
+ catch(e){updErr(e)}
+ uBusy=0;$('#up').disabled=false}
+function uEdit(id){const u=UL.find(x=>x.id==id);if(!u||!OWN)return;uE=id;uT=UT[u.type]?u.type:'new';$('#ut').value=u.title||'';$('#ux').value=u.text||'';$('#uh2').textContent='Modifier la publication';$('#up').textContent='Enregistrer';$('#uca').hidden=false;uSel();$('#uc').scrollIntoView({behavior:'smooth',block:'center'});$('#ut').focus({preventScroll:true})}
+function uDel(id){if(!OWN)return;uD=id;openM(`<div class="mh"><h2>Supprimer cette publication ?</h2></div><p class="mu" style="margin-bottom:16px">Elle disparaîtra aussi pour les autres joueurs.</p><div class="row" style="justify-content:flex-end"><button class="btn s" data-a="close">Annuler</button><button class="btn" style="--c:#e11d48" data-a="udel2">Supprimer</button></div>`)}
+async function uDel2(){closeM();if(!OWN||!uD)return;try{await DB.collection('updates').doc(uD).delete();if(uE==uD)uReset();toast('✔ Publication supprimée')}catch(e){updErr(e)}uD=null}
+
 /* ═══════════════ DÉMARRAGE ═══════════════ */
 if(S.theme)document.documentElement.dataset.theme=S.theme;
 const navH='<i class="ti"></i>'+V.map((v,i)=>`<button class="tab${i?'':' on'}" data-a="go" data-v="${v[0]}"><b>${v[2]}</b><span>${v[1]}</span></button>`).join('');
 $('#nav').innerHTML=navH;$('#bnav').innerHTML=navH;mvTi(1);setTimeout(mvTi,200);
 buildWheel();
 $('#lg').innerHTML=R.map(r=>`<span class="chip sm"><i class="dot" style="background:${r.g}"></i>${r.n} ${r.w} %</span>`).join('');
-chk();render();saveLocal();entry('play');cloudInit();
+chk();render();rUpd();saveLocal();entry('play');cloudInit();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 </script>
 </body>
