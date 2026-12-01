@@ -313,7 +313,7 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 .tab.nw::before{content:'';position:absolute;top:6px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--ko);box-shadow:0 0 10px var(--ko);animation:udp2 1.6s ease-in-out infinite}
 /* Navigation à 6 onglets : tient sur une seule ligne (bureau) et sans libellé rogné (mobile) */
 @media(min-width:761px){.tab{padding:8px 8px;gap:3px;font-size:13px}header.glass{gap:8px;padding:10px 14px}nav{gap:1px}.logo{font-size:17px}}
-@media(max-width:760px){#bnav{left:6px;right:6px;padding:6px 4px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}#bnav::-webkit-scrollbar{display:none}.tab{flex:0 0 66px;font-size:9.5px;letter-spacing:0;overflow:visible}}
+@media(max-width:760px){#bnav{left:6px;right:6px;padding:6px 2px}.tab{font-size:clamp(6.5px,1.95vw,8.2px);letter-spacing:-.03em;overflow:visible}}
 .od{padding:8px 4px;font-size:11px;line-height:1.3}.od b{font-size:15px}
 /* ═══ Publication à rubriques, banque, notification, cadeau ═══ */
 .uh{margin-bottom:12px}.uh h3{margin:0}
@@ -348,51 +348,10 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 .it.em{--g:#8b90a0!important}.it.em .tk,.it.em:hover .tk,.it.em.on .tk,.it.em:active .tk{filter:grayscale(1) brightness(.6);opacity:.5}
 .it.em.on{box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 0 0 2px rgba(140,146,165,.7),0 0 26px -6px rgba(140,146,165,.6)}
 #det.em{--g:#8b90a0!important}#det.em .tk{filter:grayscale(1) brightness(.62);opacity:.55}#det.em .btn{--c:#8b90a0!important}
-/* ═══ TRAD : échange entre deux joueurs ═══ */
-.xr{display:grid;gap:16px}
-.xh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 4px}.xh h2{margin:2px 0 0;font-size:22px;letter-spacing:0;text-transform:none;color:var(--tx)}
-.xg{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:16px;align-items:start}.xl2{display:grid;gap:16px}
-.xo{padding:18px 20px}.xoh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.xoh b{font-size:16px}
-.xs{padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;color:var(--mu);border:1px solid var(--bd);background:var(--g2);transition:color .5s,background .5s,border-color .5s}
-.xs.ok{color:#16a34a;border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.14)}
-.xit{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:52px}
-.xi{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:16px;border:1px solid var(--bd);background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:inset 0 1px 1px rgba(255,255,255,.5);animation:xin .6s cubic-bezier(.2,.9,.3,1.2) both}.xi b{font-size:17px;font-variant-numeric:tabular-nums}
-.xic{font-style:normal;font-size:22px;width:30px;text-align:center}
-@keyframes xin{from{opacity:0;transform:translateY(8px) scale(.9)}}
-.xw{padding:16px;position:sticky;top:90px}
-.xbs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
-.xb{height:54px;border-radius:18px;border:1px solid var(--bd);font-size:26px;font-weight:700;color:var(--tx);cursor:pointer;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:inset 0 1px 1px rgba(255,255,255,.55);transition:transform .3s cubic-bezier(.2,.9,.3,1.2),background .4s,color .4s,box-shadow .4s}
-.xb[data-v="+"]{--c:#16a34a}.xb[data-v="="]{--c:#5b6cff}.xb[data-v="-"]{--c:#e11d48}
-.xb:hover{transform:translateY(-2px)}.xb:active{transform:scale(.95)}
-.xb.on{color:#fff;border-color:rgba(255,255,255,.55);background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.04) 60%),var(--c);box-shadow:0 8px 20px -8px var(--c)}
-.xc{display:grid;gap:12px}.xc.xa{animation:xwin .5s cubic-bezier(.2,.9,.3,1.1)}@keyframes xwin{from{opacity:0;transform:translateX(14px)}}
-.xtg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.xt{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:14px;border:1px solid var(--bd);background:var(--g2);color:var(--tx);cursor:pointer;transition:transform .3s cubic-bezier(.2,.9,.3,1.2),box-shadow .3s,opacity .3s}
-.xt:hover:not(:disabled){transform:translateY(-2px)}.xt.on{box-shadow:0 0 0 2px #6aa8ff,0 8px 20px -8px #6aa8ff}.xt:disabled{opacity:.35;filter:grayscale(.8);cursor:default}
-.xt b{font-size:12px}.xt small{font-size:11px;color:var(--mu)}
-.xsum{display:grid;gap:8px;padding:12px;border-radius:16px;background:var(--g2);border:1px solid var(--bd)}
-@media(max-width:900px){.xg{grid-template-columns:1fr}.xw{position:static}}
-/* 8 onglets : sur bureau, seul l’onglet actif affiche son icône (l’en-tête reste sur une ligne) */
-@media(min-width:761px){#nav .tab:not(.on) b{display:none}}
-/* Fond teinté selon l’arène (page Jouer) */
-@property --ac{syntax:'<color>';inherits:false;initial-value:#5ee0d0}
-.bg u{position:absolute;inset:-10%;--ac:#5ee0d0;opacity:0;pointer-events:none;transition:opacity 1.2s ease,--ac 1.4s ease;background:radial-gradient(60vmax 50vmax at 15% 10%,color-mix(in srgb,var(--ac) 28%,transparent),transparent 70%),radial-gradient(55vmax 50vmax at 90% 95%,color-mix(in srgb,var(--ac) 24%,transparent),transparent 70%),radial-gradient(40vmax 30vmax at 70% 30%,color-mix(in srgb,var(--ac) 10%,transparent),transparent 70%)}
-body.arena .bg u{opacity:1}
-/* Boosts : inventaire et animation du gain multiplié */
-.bsx{display:grid;gap:8px;margin:12px 0;padding:12px;border-radius:16px;border:1px solid rgba(255,212,94,.55);background:linear-gradient(135deg,rgba(255,212,94,.2),var(--g2))}
-.bsh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.bsc{display:flex;flex-wrap:wrap;gap:8px}
-.bsk{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:99px;font-weight:800;color:#3a2a00;cursor:pointer;border:1px solid rgba(255,212,94,.9);background:linear-gradient(180deg,#fff3b8,#ffd45e);box-shadow:0 6px 16px -6px rgba(255,200,60,.8),inset 0 1px 1px #fff;transition:transform .3s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
-.bsk small{font-size:11px;opacity:.7}.bsk:hover:not(:disabled){transform:translateY(-2px)}.bsk:active:not(:disabled){transform:scale(.95)}.bsk:disabled{opacity:.4;filter:grayscale(.6);cursor:default}
-.bsb{color:#b07d00;font-weight:700}
-.bx{position:relative;display:grid;justify-items:center;gap:20px;padding:10px 0 14px}
-.bxb{opacity:0;transform:scale(.4) translateY(8px);padding:5px 16px;border-radius:99px;font-weight:800;letter-spacing:.06em;color:#3a2a00;background:linear-gradient(180deg,#fff3b8,#ffd45e);box-shadow:0 6px 22px -4px rgba(255,200,60,.8),inset 0 1px 1px #fff;transition:opacity .5s ease,transform .8s cubic-bezier(.2,1.4,.3,1)}.bxb.on{opacity:1;transform:none}
-.bxn{display:inline-block;transform-origin:center;will-change:transform;--p:0;color:color-mix(in srgb,#d99a00 calc(var(--p)*100%),var(--tx));text-shadow:0 0 calc(var(--p)*26px) rgba(255,205,70,.85)}
-.bxr{position:absolute;left:50%;top:62%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2px solid rgba(255,212,94,.9);pointer-events:none;animation:bxr 1.4s cubic-bezier(.2,.7,.3,1) forwards}
-@keyframes bxr{from{opacity:.9;transform:scale(.4)}to{opacity:0;transform:scale(7)}}
 </style>
 </head>
 <body>
-<div class="bg"><i></i><i></i><i></i><u id="bga"></u></div>
+<div class="bg"><i></i><i></i><i></i></div>
 <div class="wrap">
  <header class="glass">
   <div class="logo">◐ Liquid Bets</div>
@@ -456,11 +415,6 @@ body.arena .bg u{opacity:1}
  </section>
 
  <section class="v" id="v-poker"><h1>♠ Saloon de poker</h1><div id="pk"></div></section>
- <section class="v" id="v-trad">
-  <h1>Trad</h1>
-  <p class="mu" style="margin:-8px 4px 16px">Échangez de l’argent, des tours de roue et des jetons avec un autre joueur, en toute sécurité.</p>
-  <div id="xt"></div>
- </section>
  <section class="v" id="v-bank">
   <h1>Banque</h1>
   <p class="mu" style="margin:-8px 4px 16px">Placez des jetons en banque : ils rapportent 10 % de leur valeur actuelle chaque heure, même quand le site est fermé.</p>
@@ -562,7 +516,7 @@ let qSl=qSlot();
 function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick()}
 
 /* ═══════════════ ÉTAT + PERSISTANCE (localStorage, sauvegarde à chaque action) ═══════════════ */
-const def=()=>({v:1,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:[0,0,0,0,0],inv:{},done:{},cv:null,tr:null,trD:[],bst:{},tb:{},q:null,rsT:0,us:null,gift:null,bk:{a:0,t:0,e:0},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
+const def=()=>({v:1,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:[0,0,0,0,0],inv:{},done:{},cv:null,q:null,rsT:0,us:null,gift:null,bk:{a:0,t:0,e:0},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
 function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.st=Object.assign(def().st,o.st)}}catch(e){}return d}
 let S=load(),busy=0,wb=0,am=0,sel=0,admSel=0,adminOK=0;
 const saveLocal=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}};
@@ -683,25 +637,10 @@ let ub=0; // 0 libre · 1 roue en cours · 2 résultat affiché
 const rollV=r=>{const t=pick(r.pay,x=>x[0]);return Math.round((t[1]+Math.random()*(t[2]-t[1]))/10)*10};
 function use(){
  if(ub||!(S.inv[sel]>0))return;ub=1;S.inv[sel]--;
- const g=rollV(R[sel]),ap=S.tb&&S.tb[sel],bq=ap&&ap.length?ap.shift():1;if(ap&&!ap.length)delete S.tb[sel];
- const tot=g*bq;
- S.bal+=tot;S.max=Math.max(S.max,S.bal);S.tu++;S.tg+=tot;qAdd('g',tot);cvSync();chk(5800);save(); // gain (boost inclus) enregistré immédiatement
- drum(sel,g,bq);
+ const g=rollV(R[sel]);
+ S.bal+=g;S.max=Math.max(S.max,S.bal);S.tu++;S.tg+=g;qAdd('g',g);cvSync();chk(5800);save(); // gain enregistré immédiatement
+ drum(sel,g);
 }
-/* Fin du tirage : sans boost le gain s’affiche directement ; avec boost, le gain de base se pose, le badge ⚡ apparaît, puis le montant grossit et grimpe progressivement jusqu’au gain multiplié */
-function drumEnd(r,g,m,d){
- const B=$('#dres'),fin=()=>{ub=2;rTop();B.insertAdjacentHTML('beforeend',`<button class="btn" style="--c:${r.c}" data-a="dok">Continuer</button>`)};
- if(m<2){B.innerHTML=`<div class="rr">+${fm(g)}</div>`;fin();burst(d,34);celebrate(r.g);return}
- const tot=g*m;
- if(RM){B.innerHTML=`<div class="rr">+${fm(tot)}</div>`;$('#dst').textContent=`Gain obtenu · ⚡ Boost ×${m}`;fin();celebrate('#ffd45e');return}
- B.innerHTML=`<div class="bx"><span class="bxb">⚡ BOOST ×${m}</span><div class="rr bxn" id="bxn">+${fm(g)}</div></div>`;
- const n=$('#bxn'),bd=B.querySelector('.bxb'),bx=B.querySelector('.bx'),t0=performance.now()+1500,D=2800;
- setTimeout(()=>{bd.classList.add('on');bx.insertAdjacentHTML('beforeend','<i class="bxr"></i>');burst(d,18)},600);
- (function fr(now){if(now<t0)return requestAnimationFrame(fr);
-  const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3),sc=1+.55*e+.05*Math.sin(p*Math.PI*5)*(1-p);
-  n.textContent='+'+fm(Math.round(g+(tot-g)*e));n.style.transform=`scale(${sc.toFixed(3)})`;n.style.setProperty('--p',e.toFixed(3));
-  if(p<1)return requestAnimationFrame(fr);
-  $('#dst').textContent=`Gain obtenu · ⚡ Boost ×${m}`;bx.insertAdjacentHTML('beforeend','<i class="bxr"></i>');burst(d,50);celebrate('#ffd45e');fin()})(t0)}
 /* Célébration : confettis réalistes (gravité, frottement, retournement), étincelles, 3 secondes */
 function celebrate(col){
  if(RM)return;const cv=document.createElement('canvas'),x=cv.getContext('2d'),dp=Math.min(2,devicePixelRatio||1);
@@ -718,11 +657,11 @@ function celebrate(col){
   K.forEach(k=>{const l=(t-k.t)/k.d;if(l<0||l>1)return;const z=Math.sin(Math.PI*l)*k.s;x.save();x.globalAlpha=fd*Math.sin(Math.PI*l);x.translate(k.x,k.y);x.rotate(l*1.2);x.fillStyle='#fff';x.shadowColor='#ffd45e';x.shadowBlur=14*dp;x.beginPath();for(let i=0;i<8;i++){const r=i%2?z*.22:z;x.lineTo(Math.cos(i*Math.PI/4)*r,Math.sin(i*Math.PI/4)*r)}x.closePath();x.fill();x.restore()});
   if(t<3000)requestAnimationFrame(fr);else cv.remove()})(T0)}
 /* Roue verticale : tambour 3D, 5 s de rotation avec décélération progressive, flou de vitesse, puis pose sur le gain */
-function drum(i,g,m){m=m||1;
+function drum(i,g){
  const r=R[i],H=64,Rd=170,N=40,WI=34,T=matchMedia('(prefers-reduced-motion:reduce)').matches?1500:5800,y0=3*H,tg=WI*H,
   v=Array.from({length:N},(_,k)=>k==WI?g:rollV(r)),d=$('#dr');
  d.style.setProperty('--g',r.g);
- d.innerHTML=`<div class="dh">${tk(i,84)}<h2>Jeton ${r.n}</h2><p class="mu sm" id="dst">Tirage en cours…${m>1?' · ⚡ Boost ×'+m+' actif':''}</p></div><div class="dw"><div class="db"></div><ul class="dl" id="dl">${v.map(x=>`<li>${f(x)} ◆</li>`).join('')}</ul><i class="ar l"></i><i class="ar r"></i></div><div id="dres" style="min-height:92px"></div>`;
+ d.innerHTML=`<div class="dh">${tk(i,84)}<h2>Jeton ${r.n}</h2><p class="mu sm" id="dst">Tirage en cours…</p></div><div class="dw"><div class="db"></div><ul class="dl" id="dl">${v.map(x=>`<li>${f(x)} ◆</li>`).join('')}</ul><i class="ar l"></i><i class="ar r"></i></div><div id="dres" style="min-height:92px"></div>`;
  $('#ow').classList.add('on');
  const L=$('#dl'),els=[...L.children],t0=performance.now();
  (function fr(now){
@@ -732,7 +671,8 @@ function drum(i,g,m){m=m||1;
    e.style.opacity=Math.pow(Math.cos(th),1.8).toFixed(3);
    e.style.transform=`translateY(${(Rd*Math.sin(th)).toFixed(1)}px) translateZ(${(Rd*(Math.cos(th)-1)).toFixed(1)}px) rotateX(${(-th).toFixed(3)}rad) scale(${(1+.14*Math.max(0,1-Math.abs(th)*2.4)).toFixed(3)})`});
   if(p<1)return requestAnimationFrame(fr);
-  els[WI].classList.add('win');$('#dst').textContent='Gain obtenu';drumEnd(r,g,m,d);
+  els[WI].classList.add('win');ub=2;rTop();$('#dst').textContent='Gain obtenu';
+  $('#dres').innerHTML=`<div class="rr">+${fm(g)}</div><button class="btn" style="--c:${r.c}" data-a="dok">Continuer</button>`;burst(d,34);celebrate(r.g);
  })(t0);
 }
 
@@ -746,7 +686,7 @@ function login(){
  if(++a.f>=5){a.u=Date.now()+60000;a.f=0}save();pe.textContent='Mot de passe incorrect.';
 }
 /* Panneau complet, accessible uniquement après saisie du mot de passe */
-function admPanel(){adminOK=1;openM(`<div class="mh"><h2>⚙ Administration</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div>${admTargets()}<p class="mu sm" id="asm" style="margin:-6px 0 12px"></p><h2>Jetons</h2><div class="inv sm4">${R.map((r,i)=>`<div class="glass it${i==admSel?' on':''}" style="--g:${r.g}" data-a="ar" data-v="${i}">${tk(i,52)}<span class="sm">${r.n}</span></div>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="aq" type="number" min="1" max="999" value="1" aria-label="Quantité"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="ag">Attribuer</button><button class="btn s" data-a="ar2">Retirer</button></span></div><h2>Tours de roue</h2><div class="bt ad"><button class="btn s" data-a="as" data-v="1">+1</button><button class="btn s" data-a="as" data-v="5">+5</button><button class="btn s" data-a="as" data-v="-1">−1</button></div><h2>Boosts</h2><div class="bt ad"><button class="btn s" data-a="abo" data-v="2">+ ×2</button><button class="btn s" data-a="abo" data-v="4">+ ×4</button><button class="btn s" data-a="abo" data-v="8">+ ×8</button><button class="btn s" data-a="abo" data-v="16">+ ×16</button><button class="btn s" data-a="abx">Vider</button></div><p class="mu sm" style="margin:6px 0 0">Le joueur applique un boost sur un jeton depuis son inventaire : à l’utilisation de ce jeton, le gain est multiplié.</p><h2>Solde</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="ab" type="number" min="0" step="10000" value="100000" aria-label="Montant"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn s" data-a="ab" data-v="+">Ajouter</button><button class="btn s" data-a="ab" data-v="-">Retirer</button><button class="btn s" data-a="ab" data-v="=">Définir</button></span></div><h2>Données</h2><div class="bt"><button class="btn s" data-a="hc">Vider l’historique</button><button class="btn s" data-a="rs" style="color:var(--ko)">Réinitialiser la partie</button></div>`);asm()}
+function admPanel(){adminOK=1;openM(`<div class="mh"><h2>⚙ Administration</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div>${admTargets()}<p class="mu sm" id="asm" style="margin:-6px 0 12px"></p><h2>Jetons</h2><div class="inv sm4">${R.map((r,i)=>`<div class="glass it${i==admSel?' on':''}" style="--g:${r.g}" data-a="ar" data-v="${i}">${tk(i,52)}<span class="sm">${r.n}</span></div>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="aq" type="number" min="1" max="999" value="1" aria-label="Quantité"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="ag">Attribuer</button><button class="btn s" data-a="ar2">Retirer</button></span></div><h2>Tours de roue</h2><div class="bt ad"><button class="btn s" data-a="as" data-v="1">+1</button><button class="btn s" data-a="as" data-v="5">+5</button><button class="btn s" data-a="as" data-v="-1">−1</button></div><h2>Solde</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="ab" type="number" min="0" step="10000" value="100000" aria-label="Montant"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn s" data-a="ab" data-v="+">Ajouter</button><button class="btn s" data-a="ab" data-v="-">Retirer</button><button class="btn s" data-a="ab" data-v="=">Définir</button></span></div><h2>Données</h2><div class="bt"><button class="btn s" data-a="hc">Vider l’historique</button><button class="btn s" data-a="rs" style="color:var(--ko)">Réinitialiser la partie</button></div>`);asm()}
 const adm2=async fn=>{
  if(!adminOK)return;
  if(!admT||!PL[admT]){fn();save();render();asm();return}
@@ -783,7 +723,6 @@ function rPlay(){
  [...G.children].forEach((e,i)=>{const c=CAT[i],lk=S.bal<c.need;e.classList.toggle('on',i==S.cat);e.classList.toggle('lk',lk);e.lastChild.textContent=lk?`🔒 Il vous manque ${fm(c.need-S.bal)}`:c.d});
  if(S.bal<CAT[S.cat].need){S.cat=CAT.reduce((h,k,i)=>S.bal>=k.need?i:h,0);save()}
  const c=CAT[S.cat],[a,b]=lim();
- $('#bga').style.setProperty('--ac',c.c);document.body.classList.toggle('arena',$('#v-play').classList.contains('on'));
  $('#bet').style.setProperty('--c',c.c);$('#cn').textContent=c.n;$('#cn').style.color=c.c;
  const r=$('#rng');r.min=a;r.max=b;r.step=c.st;$('#amt').step=c.st;$('#amt').min=a;$('#amt').max=b;setAmt(am||a);
  $('#odds').innerHTML=MUL.map((x,i)=>`<div class="od"><b>${mx(x[0])}</b>${OUT[i]}<br>${(x[1]/MS*100).toFixed(1).replace('.',',')} %</div>`).join('');
@@ -798,7 +737,7 @@ function chart(){
  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="ch"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6aa8ff" stop-opacity=".5"/><stop offset="1" stop-color="#6aa8ff" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${l} ${W},${H}" fill="url(#gr)"/><polyline points="${l}" fill="none" stroke="#8ec5ff" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
 }
 function rDash0(){
- const s=S.st,bq=bqVal(S.bk),be=Math.floor((S.bk?S.bk.e:0)+(S.bk&&S.bk.a>0?bq-S.bk.a:0)),T=[['Solde actuel',fm(S.bal)],['En banque',fm(Math.floor(bq)),'+'+fm(be)+' d’intérêts'],['Fortune totale',fm(S.bal+Math.floor(bq))],['Gains cumulés',fm(s.gain)],['Pertes cumulées',fm(s.loss)],['Bilan net',sg(s.gain-s.loss)+' ◆','',s.gain-s.loss>0?'pos':s.gain-s.loss<0?'neg':''],['Parties jouées',f(s.g)],['Taux de réussite',s.g?(s.w/s.g*100).toFixed(1).replace('.',',')+' %':'—'],['Meilleur gain',fm(s.best)],['Meilleur multiplicateur',s.bm?mx(s.bm):'—'],['Plus grosse perte',fm(s.worst)],['Meilleure série',s.ms+' victoire'+(s.ms>1?'s':'')],['Pic de solde',fm(S.max)],['Jetons utilisés',f(S.tu),'+'+fm(S.tg)+' gagnés']];
+ const s=S.st,T=[['Solde actuel',fm(S.bal)],['Gains cumulés',fm(s.gain)],['Pertes cumulées',fm(s.loss)],['Bilan net',sg(s.gain-s.loss)+' ◆','',s.gain-s.loss>0?'pos':s.gain-s.loss<0?'neg':''],['Parties jouées',f(s.g)],['Taux de réussite',s.g?(s.w/s.g*100).toFixed(1).replace('.',',')+' %':'—'],['Meilleur gain',fm(s.best)],['Meilleur multiplicateur',s.bm?mx(s.bm):'—'],['Plus grosse perte',fm(s.worst)],['Meilleure série',s.ms+' victoire'+(s.ms>1?'s':'')],['Pic de solde',fm(S.max)],['Jetons utilisés',f(S.tu),'+'+fm(S.tg)+' gagnés']];
  $('#tiles').innerHTML=T.map(t=>`<div class="glass tile"><small class="mu">${t[0]}</small><b class="${t[3]||''}">${t[1]}</b>${t[2]?`<small class="mu">${t[2]}</small>`:''}</div>`).join('');
  $('#chart').innerHTML=chart();
  $('#cgs').innerHTML=CAT.map((c,i)=>`<span class="chip sm"><i class="dot" style="background:${c.c}"></i>${c.n} : ${S.cg[i]}</span>`).join('');
@@ -810,28 +749,26 @@ function rRew(){
 }
 function rInv(){
  const G=$('#inv'),D=$('#det'),r=R[sel],q=S.inv[sel]||0,T=r.pay.reduce((s,x)=>s+x[0],0),ev=r.pay.reduce((s,x)=>s+x[0]/T*(x[1]+x[2])/2,0);
- const ap=(S.tb&&S.tb[sel])||[],bs=S.bst||{},nb=Object.keys(bs).filter(m=>bs[m]>0),can=q>ap.length,
-  bsBlock=(nb.length||ap.length)?`<div class="bsx"><div class="bsh"><b>⚡ Boost</b><small class="mu">${ap.length?ap.map(m=>'×'+m).join(' · ')+' appliqué'+(ap.length>1?'s':''):'Multiplie le gain à l’utilisation'}</small></div>${nb.length?`<div class="bsc">${nb.map(m=>`<button class="bsk" data-a="bsa" data-v="${m}"${can?'':' disabled'}>×${m}<small>${bs[m]}</small></button>`).join('')}</div>`:''}${nb.length&&!can?`<small class="mu">${q?'Chaque jeton ne peut recevoir qu’un seul boost.':'Il faut un jeton pour appliquer un boost.'}</small>`:''}</div>`:'';
  /* Grille et jeton détaillé construits une seule fois : on ne change que classes et textes, les reflets ne sont donc jamais relancés */
  if(!G.children.length)G.innerHTML=R.map((r,i)=>`<div class="glass it" style="--g:${r.g}" data-a="sel" data-v="${i}" role="button" tabindex="0">${tk(i,76)}<b>${r.n}</b><span class="mu sm"></span></div>`).join('');
- [...G.children].forEach((e,i)=>{const n=S.inv[i]||0;e.classList.toggle('on',i==sel);e.classList.toggle('em',!n);e.lastChild.textContent=n?'×'+n+((S.tb&&S.tb[i]&&S.tb[i].length)?' · ⚡'+S.tb[i].length:''):'Non obtenu'});
+ [...G.children].forEach((e,i)=>{const n=S.inv[i]||0;e.classList.toggle('on',i==sel);e.classList.toggle('em',!n);e.lastChild.textContent=n?'×'+n:'Non obtenu'});
  if(!D.firstChild)D.innerHTML='<div class="dt"><div id="dtk"></div><div id="dif"></div></div><div id="dtb"></div>';
  D.style.setProperty('--g',r.g);D.classList.toggle('em',!q);
  const sw=D.dataset.s!=sel;if(sw){D.dataset.s=sel;$('#dtk').innerHTML=tk(sel,120)}
- $('#dif').innerHTML=`<h2 style="color:${q?r.g:'#8b90a0'}">Jeton ${r.n}</h2><p class="mu sm">Rareté ${sel+1} sur 7 · ${wp(sel)} % sur la roue</p><p>Possédés : <b>${q}</b></p>${ap.length?`<p class="bsb">⚡ ${ap.map(m=>'×'+m).join(' · ')} appliqué${ap.length>1?'s':''}</p>`:''}`;
- $('#dtb').innerHTML=`<h2>Table des gains</h2>${r.pay.map(x=>`<div class="row tr"><span>${(x[0]/T*100).toFixed(0)} % de chances</span><b>${f(x[1])} – ${f(x[2])} ◆</b></div>`).join('')}<p class="mu sm" style="margin:10px 0">Gain moyen : environ ${fm(ev)}</p>${bsBlock}<button class="btn" style="--c:${r.c}" ${q?'':'disabled'} data-a="use">Utiliser un jeton</button>`;
+ $('#dif').innerHTML=`<h2 style="color:${q?r.g:'#8b90a0'}">Jeton ${r.n}</h2><p class="mu sm">Rareté ${sel+1} sur 7 · ${wp(sel)} % sur la roue</p><p>Possédés : <b>${q}</b></p>`;
+ $('#dtb').innerHTML=`<h2>Table des gains</h2>${r.pay.map(x=>`<div class="row tr"><span>${(x[0]/T*100).toFixed(0)} % de chances</span><b>${f(x[1])} – ${f(x[2])} ◆</b></div>`).join('')}<p class="mu sm" style="margin:10px 0">Gain moyen : environ ${fm(ev)}</p><button class="btn" style="--c:${r.c}" ${q?'':'disabled'} data-a="use">Utiliser un jeton</button>`;
  if(sw){pop($('#dtk'));pop($('#dif'),{delay:60});pop($('#dtb'),{delay:120})}
 }
-function render(){rTop();rPlay();rDash();rRew();rInv();pkR();rBank();rTrad()}
-const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠'],['trad','Trad','⇄'],['bank','Banque','⌂'],['upd','Mise à jour','↻']];
+function render(){rTop();rPlay();rDash();rRew();rInv();pkR();rBank()}
+const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠'],['bank','Banque','⌂'],['upd','Mise à jour','↻']];
 let entT=0;
 /* Entrée d’une page : les cartes arrivent en cascade ; le pavé de navigation glisse vers l’onglet actif */
 function entry(v){const e=$('#v-'+v);e.querySelectorAll('.cat,.tile,.it,.ob,.p').forEach((x,i)=>x.style.setProperty('--k',i));e.classList.add('ent');clearTimeout(entT);entT=setTimeout(()=>e.classList.remove('ent'),1500)}
 function mvTi(first){document.querySelectorAll('nav').forEach(n=>{const t=n.querySelector('.tab.on'),i=n.querySelector('.ti');if(!t||!i)return;if(first)i.style.transition='none';i.style.left=t.offsetLeft+'px';i.style.top=t.offsetTop+'px';i.style.width=t.offsetWidth+'px';i.style.height=t.offsetHeight+'px';if(first){void i.offsetWidth;i.style.transition=''}})}
-function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.body.classList.toggle('arena',v=='play');document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v==v));mvTi();xNavScroll();entry(v);if(v=='upd')uSeen();scrollTo({top:0,behavior:'smooth'})}
+function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v==v));mvTi();entry(v);if(v=='upd')uSeen();scrollTo({top:0,behavior:'smooth'})}
 
 /* ═══════════════ ACTIONS (délégation d’événements : data-a="nom") ═══════════════ */
-const A={pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,xm:v=>{trM=v;rTrad()},xt:v=>{trT=v;rTrad()},xq:v=>{const i=$('#xq');if(i)i.value=Math.max(1,Math.floor(+i.max*v))},xop:v=>trOp(v=='+'?1:-1),xcf:v=>trConfirm(v!='0'),xcan:trCancelAsk,xcan2:trCancel,xinv:trInvite,xok:trAccept,xno:trDecline,xdone:xDoneClose,upub:uSave,ucan:uReset,uedit:uEdit,udel:uDel,udel2:uDel2,unv:()=>go('upd'),unx:uSeen,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,gok:giftClose,go,bet,spin,use,close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
+const A={pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,upub:uSave,ucan:uReset,uedit:uEdit,udel:uDel,udel2:uDel2,unv:()=>go('upd'),unx:uSeen,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,gok:giftClose,go,bet,spin,use,close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
  cat:v=>{S.cat=+v;save();rPlay();pop($('#odds'));pop($('#cn'))},
  q:v=>{const [a,b]=lim();setAmt(a+(b-a)*v)},
  sel:v=>{sel=+v;rInv()},
@@ -841,7 +778,7 @@ const A={pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(p
  ar:v=>{admSel=+v;document.querySelectorAll('#mod .it').forEach((e,i)=>e.classList.toggle('on',i==admSel))},
  ag:()=>adm2(()=>{const n=aqv();S.inv[admSel]=(S.inv[admSel]||0)+n;toast(`✔ ${n} jeton${n>1?'s':''} ${R[admSel].n} attribué${n>1?'s':''}`)}),
  ar2:()=>adm2(()=>{const n=Math.min(aqv(),S.inv[admSel]||0);S.inv[admSel]=(S.inv[admSel]||0)-n;toast(`✔ ${n} jeton${n>1?'s':''} ${R[admSel].n} retiré${n>1?'s':''}`)}),
- as:v=>adm2(()=>{S.sp=Math.max(0,S.sp+ +v);toast(`✔ Tours de roue : ${S.sp}`)}),abo:v=>adm2(()=>{S.bst=S.bst||{};S.bst[v]=(S.bst[v]||0)+1;toast(`✔ Boost ×${v} attribué`)}),abx:()=>adm2(()=>{S.bst={};S.tb={};toast('✔ Boosts retirés')}),bsa:v=>{const m=+v,i=sel;if(!(S.bst&&S.bst[m]>0))return;const q=S.inv[i]||0,ap=S.tb[i]||(S.tb[i]=[]);if(!q||ap.length>=q)return toast('Chaque jeton ne peut recevoir qu’un seul boost.');S.bst[m]--;if(!S.bst[m])delete S.bst[m];ap.push(m);save();render();toast(`⚡ Boost ×${m} appliqué sur un jeton ${R[i].n}`)},
+ as:v=>adm2(()=>{S.sp=Math.max(0,S.sp+ +v);toast(`✔ Tours de roue : ${S.sp}`)}),
  ab:v=>adm2(()=>{const n=Math.max(0,Math.round(+$('#ab').value||0));S.bal=v=='+'?S.bal+n:v=='-'?Math.max(0,S.bal-n):n;S.max=Math.max(S.max,S.bal);chk();toast(`✔ Solde : ${fm(S.bal)}`)}),
  hc:()=>adm2(()=>{S.h=[];toast('✔ Historique vidé')}),
  admb:()=>adminOK&&admPanel(),
@@ -886,7 +823,7 @@ function rPl(){
  const h=[ME,...ids].map(i=>`<button class="chip pc${i===cur?' on':''}" data-a="pv" data-v="${esc(i)}" title="${esc(i===ME?MYNAME:nm(i))}"><i class="sd${i===ME||online.has(i)?' on':''}"></i><span class="pn">${esc(i===ME?(MYNAME||'Moi'):nm(i))}</span>${i===ME?'<small class="mu">vous</small>':''}</button>`).join('');if(bar._h!==h){bar._h=h;bar.innerHTML=h}
  $('#dst2').textContent=cur===ME?'Vos statistiques':`Statistiques de ${nm(cur)} · ${online.has(cur)?'en ligne':'hors ligne'+(p.seen||p.ts?' · vu '+ago(Math.max(p.seen,p.ts)):'')}`;
 }
-const asm=()=>{const e=$('#asm');if(e){const T=admT&&PL[admT]?PL[admT].n:S;e.textContent=`Solde : ${fm(T.bal)} · Tours de roue : ${T.sp} · Jetons : ${Object.values(T.inv).reduce((a,b)=>a+b,0)} · Boosts : ${Object.values(T.bst||{}).reduce((a,b)=>a+b,0)}`}},
+const asm=()=>{const e=$('#asm');if(e){const T=admT&&PL[admT]?PL[admT].n:S;e.textContent=`Solde : ${fm(T.bal)} · Tours de roue : ${T.sp} · Jetons : ${Object.values(T.inv).reduce((a,b)=>a+b,0)}`}},
  admTargets=()=>!OWN||!Object.keys(PL).length?'':`<h2>Compte à modifier</h2><div class="chips" style="margin:0 0 14px">${[null,...Object.keys(PL)].map(i=>`<button class="chip${(i||null)===admT?' on':''}" data-a="at" data-v="${i?esc(i):''}">${i?esc(nm(i)):'Mon compte'}</button>`).join('')}</div>`;
 function cloudSave(){if(!DB||!ME||RO)return;clearTimeout(cw);cw=setTimeout(pushCloud,700)}
 async function pushCloud(){
@@ -894,7 +831,7 @@ async function pushCloud(){
  cb=1;try{await DB.doc('players/'+ME).set({s:JSON.parse(JSON.stringify(S)),ts:S.ts||(S.ts=Date.now()),seen:Date.now(),name:MYNAME})}catch(e){cloudErr(e)}cb=0}
 function markSeen(){if(DB&&ME&&!RO&&!cb)DB.doc('players/'+ME).update({seen:Date.now()}).catch(()=>{})}
 function cloudErr(e){if(RO||!e)return;if(['invalid_argument','revoked','permission-denied'].includes(e.code)){RO=1;toast('⚠ Enregistrement partagé refusé : votre e-mail n’est pas autorisé dans les règles Firebase. Votre partie reste sauvegardée sur cet appareil.')}}
-function adopt(v){S=norm(JSON.parse(JSON.stringify(v.s)));S.ts=v.ts;S.uid=ME;saveLocal();if(S.theme)document.documentElement.dataset.theme=S.theme;render();uNoteSoon();giftCheck();trAttach()}
+function adopt(v){S=norm(JSON.parse(JSON.stringify(v.s)));S.ts=v.ts;S.uid=ME;saveLocal();if(S.theme)document.documentElement.dataset.theme=S.theme;render();uNoteSoon();giftCheck()}
 function onPlayers(snap){
  if(firstSnap&&snap.metadata.fromCache)return; // on attend la première réponse définitive du serveur
  let mine=0;const ids=new Set();
@@ -930,7 +867,7 @@ function cloudStart(u){
  ME=u.uid;MYNAME=u.displayName||(u.email||'').split('@')[0];
  OWN=!!ADMIN_EMAIL&&(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();
  DB=firebase.firestore();firstSnap=1;RO=0;
- DB.collection('players').onSnapshot(onPlayers,cloudErr);pokerInit();uStart();rUpd();trListen();
+ DB.collection('players').onSnapshot(onPlayers,cloudErr);pokerInit();uStart();rUpd();
  setInterval(()=>{if(!document.hidden){markSeen();resolveNames()}},25000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)markSeen()});
  toast('☁ Compte synchronisé : '+MYNAME,400)}
@@ -1167,8 +1104,6 @@ async function uDel2(){closeM();if(!OWN||!uD)return;try{await DB.collection('upd
 /* ═══════════════ BANQUE : 10 % d’intérêts composés par heure, calculés d’après l’horloge (actifs même site fermé) ═══════════════
    S.bk = {a : montant placé, t : date du dernier intérêt versé, e : total des intérêts}. Au retour, toutes les heures écoulées sont versées d’un coup. */
 const BQ={r:.1,h:36e5,cap:1e15};let bqM='d';
-/* Valeur d’une banque, intérêts déjà dus inclus (sert aussi à afficher la banque des autres joueurs) */
-const bqVal=b=>{if(!b||!(b.a>0))return 0;const n=Math.max(0,Math.floor((Date.now()-b.t)/BQ.h));return Math.min(b.a*Math.pow(1+BQ.r,n),BQ.cap)};
 const bqMax=()=>bqM=='d'?S.bal:Math.floor(S.bk.a);
 function bqAccrue(){const b=S.bk;if(!(b.a>0)){b.a=0;return 0}const n=Math.floor((Date.now()-b.t)/BQ.h);if(n<1)return 0;const a0=b.a,a1=Math.min(a0*Math.pow(1+BQ.r,n),BQ.cap);b.e+=a1-a0;b.a=a1;b.t+=n*BQ.h;return Math.floor(a1)-Math.floor(a0)}
 function bqRing(){const c=$('#bqc'),t=$('#bqt');if(!c)return;const b=S.bk;if(b.a>0){const el=Math.max(0,Date.now()-b.t);c.style.strokeDashoffset=(326.7*(1-cl(el/BQ.h,0,1))).toFixed(1)+'px';t.textContent=mmss(Math.max(0,BQ.h-el))}else{c.style.strokeDashoffset='326.7px';t.textContent='—'}}
@@ -1195,133 +1130,21 @@ function bqTick(){const b=S.bk;if(!b)return;
 /* ═══════════════ CADEAUX : fenêtre centrale (3 s) quand l’administrateur crédite ce compte ═══════════════ */
 let gSh=0,gT=0;
 /* Côté administrateur : compare le compte avant/après et mémorise ce qui a été ajouté (cumulé tant que le joueur ne l’a pas vu) */
-function admGift(b0){const g={bal:Math.max(0,S.bal-b0.bal),sp:Math.max(0,S.sp-b0.sp),inv:{},bo:{}};
+function admGift(b0){const g={bal:Math.max(0,S.bal-b0.bal),sp:Math.max(0,S.sp-b0.sp),inv:{}};
  R.forEach((_,i)=>{const d=(S.inv[i]||0)-(b0.inv[i]||0);if(d>0)g.inv[i]=d});
- [2,4,8,16].forEach(m=>{const d=((S.bst||{})[m]||0)-((b0.bst||{})[m]||0);if(d>0)g.bo[m]=d});
- if(!g.bal&&!g.sp&&!Object.keys(g.inv).length&&!Object.keys(g.bo).length)return;
- const o=b0.gift;if(o){g.bal+=o.bal||0;g.sp+=o.sp||0;Object.keys(o.inv||{}).forEach(k=>g.inv[k]=(g.inv[k]||0)+o.inv[k]);Object.keys(o.bo||{}).forEach(k=>g.bo[k]=(g.bo[k]||0)+o.bo[k])}
+ if(!g.bal&&!g.sp&&!Object.keys(g.inv).length)return;
+ const o=b0.gift;if(o){g.bal+=o.bal||0;g.sp+=o.sp||0;Object.keys(o.inv||{}).forEach(k=>g.inv[k]=(g.inv[k]||0)+o.inv[k])}
  g.id=Date.now();S.gift=g}
 function giftCheck(){const g=S.gift;if(!g||g.id===gSh)return;
  const L=[];if(g.bal)L.push(`<div class="gfl"><i>◆</i><b>+${f(g.bal)}</b><span>de solde</span></div>`);
  if(g.sp)L.push(`<div class="gfl"><i>🎡</i><b>+${g.sp}</b><span>tour${g.sp>1?'s':''} de roue</span></div>`);
  Object.keys(g.inv||{}).forEach(i=>L.push(`<div class="gfl">${tk(+i,34)}<b>+${g.inv[i]}</b><span>jeton${g.inv[i]>1?'s':''} ${R[i].n}</span></div>`));
- Object.keys(g.bo||{}).forEach(m=>L.push(`<div class="gfl"><i>⚡</i><b>+${g.bo[m]}</b><span>boost ×${m}</span></div>`));if(!L.length)return;gSh=g.id;const o=$('#gift');if(o)o.remove();
+ if(!L.length)return;gSh=g.id;const o=$('#gift');if(o)o.remove();
  const e=document.createElement('div');e.id='gift';e.className='gfv';
  e.innerHTML=`<div class="glass gfw" role="dialog" aria-label="Cadeau de l’administrateur"><small class="mu">Cadeau de l’administrateur</small><h2>🎁 Vous avez reçu</h2><div class="gfs">${L.join('')}</div><button class="btn" data-a="gok" style="width:100%">Continuer</button><div class="gfb"><i></i></div></div>`;
  document.body.append(e);clearTimeout(gT);gT=setTimeout(giftClose,3000)}
 function giftClose(){clearTimeout(gT);const e=$('#gift');if(e){e.id='';e.classList.add('out');setTimeout(()=>e.remove(),380)}if(S.gift){S.gift=null;save()}}
 setInterval(tick,1000);
-/* ═══════════════ TRAD : échange sécurisé d’argent ◆, de tours de roue et de jetons entre deux joueurs ═══════════════
-   La session est un document « tables/tr_… » (collection déjà autorisée par vos règles : rien à ajouter).
-   SÉQUESTRE : ce qu’un joueur place dans son offre sort aussitôt de son compte (S.tr.esc) ; il ne peut donc pas le dépenser ailleurs.
-   Quand les deux joueurs ont confirmé LA MÊME version des offres, une transaction passe la session à « done » et chacun reçoit l’offre de l’autre.
-   Si l’échange est annulé, chacun récupère exactement son séquestre. Chaque échange n’est appliqué qu’une seule fois (S.trD). */
-const ez=()=>({bal:0,sp:0,inv:{}});
-const trN=o=>{const r=ez();if(!o)return r;r.bal=Math.max(0,Math.floor(+o.bal||0));r.sp=Math.max(0,Math.floor(+o.sp||0));Object.keys(o.inv||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.inv[k]||0));if(n&&R[k])r.inv[k]=n});return r};
-const trEmpty=o=>!o.bal&&!o.sp&&!Object.keys(o.inv).length;
-const trOf=(o,k)=>k=='bal'?o.bal:k=='sp'?o.sp:(o.inv[k.slice(1)]||0);
-const trGet=k=>k=='bal'?S.bal:k=='sp'?S.sp:(S.inv[k.slice(1)]||0);
-const trPut=(o,k,q)=>{if(k=='bal')o.bal+=q;else if(k=='sp')o.sp+=q;else{const i=k.slice(1);o.inv[i]=(o.inv[i]||0)+q;if(o.inv[i]<=0)delete o.inv[i]}};
-const trSet=(k,q)=>{if(k=='bal')S.bal+=q;else if(k=='sp')S.sp+=q;else{const i=k.slice(1);S.inv[i]=(S.inv[i]||0)+q;if(S.inv[i]<=0)delete S.inv[i]}};
-const trBack=o=>{S.bal+=o.bal;S.sp+=o.sp;Object.keys(o.inv).forEach(k=>S.inv[k]=(S.inv[k]||0)+o.inv[k])};
-const trDiff=(a,b)=>{const r=ez();r.bal=Math.max(0,a.bal-b.bal);r.sp=Math.max(0,a.sp-b.sp);Object.keys(a.inv).forEach(k=>{const x=a.inv[k]-(b.inv[k]||0);if(x>0)r.inv[k]=x});return r};
-const trErr=e=>toast(e&&e.code=='permission-denied'?'⚠ Échange refusé par Firebase (règles Firestore).':'⚠ Échange impossible pour le moment, réessayez.');
-const TRT=()=>[{k:'bal',n:'Argent',h:'<i class="xic">◆</i>'},{k:'sp',n:'Roues',h:'<i class="xic">🎡</i>'},...R.map((r,i)=>({k:'i'+i,n:r.n,h:tk(i,34)}))];
-let trId=null,trD=null,trUn=null,trM='+',trT='bal',trBusy=0,trFirst=0,trAskId=null;
-const xNavScroll=()=>{const t=document.querySelector('#bnav .tab.on');if(t&&innerWidth<761)t.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})};
-const xItems=o=>trEmpty(o)?'<p class="mu sm">Rien pour l’instant</p>':[o.bal?`<div class="xi"><i class="xic">◆</i><b>${f(o.bal)}</b></div>`:'',o.sp?`<div class="xi"><i class="xic">🎡</i><b>${f(o.sp)}</b></div>`:'',...Object.keys(o.inv).map(k=>`<div class="xi">${tk(+k,30)}<b>×${f(o.inv[k])}</b><span class="mu sm">${R[k].n}</span></div>`)].join('');
-
-/* ── Invitations ── */
-function trListen(){DB.collection('tables').where('trTo','==',ME).onSnapshot(q=>q.docChanges().forEach(c=>{const d=c.doc.data();
-  if(d.st=='invite'&&c.type!='removed'&&Date.now()-d.ts<6e5&&!S.tr&&trAskId!=d.id)trAsk(d);
-  else if(d.st!='invite'&&trAskId==d.id){trAskId=null;closeM();toast('L’invitation d’échange a été annulée.')}}),trErr);
- trAttach()}
-const trAttach=()=>{if(DB&&S.tr&&S.tr.id!=trId)trOpen(S.tr.id)};
-function trAsk(d){trAskId=d.id;openM(`<div class="mh"><h2>🤝 Invitation d’échange</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><p style="margin-bottom:14px"><b>${esc(d.na||'Un joueur')}</b> vous propose un échange d’argent, de tours de roue et de jetons.</p><div class="chips" style="margin:0"><button class="btn" data-a="xok" data-v="${esc(d.id)}">Accepter</button><button class="btn s" data-a="xno" data-v="${esc(d.id)}">Refuser</button></div>`)}
-async function trAccept(id){trAskId=null;if(S.tr){closeM();return toast('Un échange est déjà en cours.')}
- try{const r=DB.doc('tables/'+id),q=await r.get();if(!q.exists||q.data().st!='invite'){closeM();return toast('Cette invitation n’est plus valable.')}
-  S.tr={id,esc:ez()};save();await r.update({st:'open'});closeM();trOpen(id);go('trad')}
- catch(e){S.tr=null;save();trErr(e)}}
-function trDecline(id){trAskId=null;closeM();DB.doc('tables/'+id).update({st:'declined'}).catch(trErr)}
-async function trInvite(uid){if(S.tr)return toast('Un échange est déjà en cours.');
- const id='tr_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
- try{S.tr={id,esc:ez()};save();await DB.doc('tables/'+id).set({id,trade:1,a:ME,b:uid,na:MYNAME,nb:nm(uid),trTo:uid,st:'invite',ts:Date.now(),ver:0,o:{},ok:{}});trOpen(id);toast('🤝 Invitation envoyée à '+nm(uid))}
- catch(e){S.tr=null;save();trErr(e)}}
-
-/* ── Session ── */
-function trOpen(id){if(trUn)trUn();trId=id;trFirst=1;trD=null;trUn=DB.doc('tables/'+id).onSnapshot(q=>trOnDoc(q,id),trErr);rTrad()}
-function trOnDoc(q,id){
- if(trId!=id)return;
- if(!q.exists){if(q.metadata&&q.metadata.fromCache)return;trReturn(id,'La session d’échange a disparu : vos éléments vous sont rendus.');return}
- const d=q.data();trD=d;
- if(d.st=='done'){trApply(d);return}
- if(d.st=='cancel'||d.st=='declined'){trReturn(id,d.st=='declined'?(d.nb||'Le joueur')+' a refusé l’échange.':'Échange annulé : chacun récupère ses éléments.');return}
- if(trFirst&&!trBusy&&S.tr&&S.tr.id==id){const su=trDiff(trN(S.tr.esc),trN(d.o&&d.o[ME]));if(!trEmpty(su)){trBack(su);S.tr.esc=trN(d.o&&d.o[ME]);balQuiet=1;save();render()}} /* reprise après coupure : on ne garde en séquestre que ce qui figure dans l’offre */
- trFirst=0;
- if(d.st=='open'&&d.ok&&d.ok[d.a]===d.ver&&d.ok[d.b]===d.ver)trFinish(id);
- rTrad()}
-async function trFinish(id){try{await DB.runTransaction(async tx=>{const r=DB.doc('tables/'+id),q=await tx.get(r);if(!q.exists)return;const d=q.data();if(d.st!='open'||!d.ok||d.ok[d.a]!==d.ver||d.ok[d.b]!==d.ver)return;tx.update(r,{st:'done',final:d.o,doneAt:Date.now()})})}catch(e){}}
-const trEnd=()=>{if(trUn){trUn();trUn=null}trId=null;trD=null};
-/* Annulation : chacun récupère exactement son séquestre (une seule fois) */
-function trReturn(id,msg){if(S.tr&&S.tr.id==id){balQuiet=1;trBack(trN(S.tr.esc));S.tr=null;S.trD=S.trD||[];S.trD.unshift(id);S.trD.length=Math.min(S.trD.length,40);save();render()}trEnd();if(msg)toast(msg);rTrad()}
-/* Fin réussie : on reçoit l’offre de l’autre ; ce qui reste de notre séquestre au-delà de notre offre finale nous est rendu ; une seule application */
-function trApply(d){
- if(!S.tr||S.tr.id!=d.id){trEnd();rTrad();return}
- const fin=d.final||{},ot=ME==d.a?d.b:d.a,give=trN(fin[ME]),rec=trN(fin[ot]);
- trBack(trDiff(trN(S.tr.esc),give));trBack(rec);S.tr=null;S.trD=S.trD||[];S.trD.unshift(d.id);S.trD.length=Math.min(S.trD.length,40);save();render();
- trEnd();rTrad();trPopup(rec,ME==d.a?d.nb:d.na)}
-function trPopup(rec,who){const L=[];if(rec.bal)L.push(`<div class="gfl"><i>◆</i><b>+${f(rec.bal)}</b><span>de solde</span></div>`);
- if(rec.sp)L.push(`<div class="gfl"><i>🎡</i><b>+${f(rec.sp)}</b><span>tour${rec.sp>1?'s':''} de roue</span></div>`);
- Object.keys(rec.inv).forEach(i=>L.push(`<div class="gfl">${tk(+i,34)}<b>+${rec.inv[i]}</b><span>jeton${rec.inv[i]>1?'s':''} ${R[i].n}</span></div>`));
- const o=$('#trp');if(o)o.remove();const e=document.createElement('div');e.id='trp';e.className='gfv';
- e.innerHTML=`<div class="glass gfw" role="dialog" aria-label="Échange terminé"><small class="mu">Échange avec ${esc(who||'l’autre joueur')}</small><h2>🤝 Échange terminé</h2><div class="gfs">${L.join('')||'<p class="mu">Vous n’avez rien reçu cette fois.</p>'}</div><button class="btn" data-a="xdone" style="width:100%">Continuer</button><div class="gfb"><i style="animation-duration:4s"></i></div></div>`;
- document.body.append(e);clearTimeout(trPopup._t);trPopup._t=setTimeout(xDoneClose,4000);if(L.length)celebrate('#5ee0d0')}
-function xDoneClose(){clearTimeout(trPopup._t);const e=$('#trp');if(e){e.id='';e.classList.add('out');setTimeout(()=>e.remove(),380)}}
-
-/* ── Actions sur l’offre : « + » dépose (séquestre d’abord), « − » retire (offre réduite d’abord) : jamais d’objet créé ni perdu ── */
-async function trOp(sign){
- if(!S.tr||!trD||trD.st!='open'||trBusy)return;const k=trT,q=Math.floor(+($('#xq')||{}).value||0),off=trN(trD.o&&trD.o[ME]),mx=sign>0?trGet(k):trOf(off,k);
- if(q<1||q>mx){toast(sign>0?'Quantité indisponible.':'Rien à retirer.');return}
- trBusy=1;const esc=trN(S.tr.esc),nx=trN(esc);trPut(nx,k,sign*q);
- const upd={['o.'+ME]:nx,['ok.'+trD.a]:false,['ok.'+trD.b]:false,ver:firebase.firestore.FieldValue.increment(1)};
- try{
-  if(sign>0){trSet(k,-q);S.tr.esc=nx;balQuiet=1;save();render();await DB.doc('tables/'+trId).update(upd)}
-  else{await DB.doc('tables/'+trId).update(upd);trSet(k,q);S.tr.esc=nx;balQuiet=1;save();render()}
- }catch(e){if(sign>0){trSet(k,q);S.tr.esc=esc;save();render()}trErr(e)}
- trBusy=0}
-async function trConfirm(on){if(!trD||trD.st!='open')return;try{await DB.doc('tables/'+trId).update({['ok.'+ME]:on?trD.ver:false})}catch(e){trErr(e)}}
-function trCancelAsk(){if(!trId)return;openM(`<div class="mh"><h2>Annuler l’échange ?</h2></div><p class="mu" style="margin-bottom:16px">Chacun récupère exactement ce qu’il avait déposé.</p><div class="row" style="justify-content:flex-end"><button class="btn s" data-a="close">Continuer l’échange</button><button class="btn" style="--c:#e11d48" data-a="xcan2">Annuler l’échange</button></div>`)}
-async function trCancel(){closeM();const id=trId;if(!id)return;try{await DB.doc('tables/'+id).update({st:'cancel'})}catch(e){trErr(e);return}trReturn(id,'Échange annulé : vos éléments vous sont rendus.')}
-
-/* ── Affichage : salon / invitation envoyée / salle d’échange (structure construite une fois, mises à jour ciblées) ── */
-function xLobby(e){const ids=Object.keys(PL),sig=JSON.stringify([ids.map(i=>[i,nm(i),online.has(i)]),!!S.tr]);if(e.dataset.m=='l'&&e._s===sig)return;e.dataset.m='l';e._s=sig;
- e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Échanger avec un joueur</h2><p class="mu sm" style="margin-bottom:6px">Invitez un joueur, placez chacun vos offres (argent, tours de roue, jetons), puis confirmez tous les deux. L’échange est instantané ; en cas d’annulation, chacun récupère exactement ce qu’il avait déposé.</p><h2 style="margin-top:20px">Joueurs</h2>${ids.length?ids.map(i=>`<div class="lbr"><span class="pc2"><i class="sd${online.has(i)?' on':''}"></i><b class="pn">${esc(nm(i))}</b><span class="mu sm">${online.has(i)?'en ligne':'hors ligne'}</span></span><button class="btn s" data-a="xinv" data-v="${esc(i)}"${S.tr?' disabled':''}>Inviter</button></div>`).join(''):'<p class="mu">Aucun autre joueur pour l’instant.</p>'}</div>`}
-function xBuild(e){e.dataset.m='r';e.dataset.id=trId;e._s='';
- e.innerHTML=`<div class="xr"><div class="xh"><div><small class="mu">Échange avec</small><h2 id="xn"></h2></div><button class="chip" data-a="xcan">Annuler l’échange</button></div><div class="xg"><div class="xl2"><div class="glass p xo"><div class="xoh"><b>Votre offre</b><span class="xs" id="xs-me"></span></div><div class="xit" id="xi-me"></div></div><div class="glass p xo"><div class="xoh"><b id="xon">Son offre</b><span class="xs" id="xs-ot"></span></div><div class="xit" id="xi-ot"></div></div></div><div class="glass p xw"><div class="xbs"><button class="xb" data-a="xm" data-v="+" aria-label="Ajouter à mon offre">+</button><button class="xb" data-a="xm" data-v="=" aria-label="Confirmer">=</button><button class="xb" data-a="xm" data-v="-" aria-label="Retirer de mon offre">−</button></div><div class="xc" id="xc"></div></div></div></div>`}
-function xFill(id,o){const e=$(id),h=xItems(o);if(e._h!==h){e._h=h;e.innerHTML=h}}
-function xcRender(mo,oo,mOk,oOk,on){
- const c=$('#xc'),T=TRT(),av=k=>trM=='-'?trOf(mo,k):trGet(k);
- document.querySelectorAll('.xb').forEach(b=>b.classList.toggle('on',b.dataset.v==trM));
- if(trM!='='&&!av(trT)){const f0=T.find(t=>av(t.k)>0);if(f0)trT=f0.k}
- const sig=trM=='='?['=',JSON.stringify(mo),JSON.stringify(oo),mOk,oOk,trD.ver,on].join('|'):[trM,trT,JSON.stringify(mo),S.bal,S.sp,JSON.stringify(S.inv)].join('|');
- if(c._s===sig)return;c._s=sig;
- if(trM=='='){const none=trEmpty(mo)&&trEmpty(oo);
-  c.innerHTML=`<div class="xsum"><small class="mu">Vous donnez</small><div class="xit">${xItems(mo)}</div></div><div class="xsum"><small class="mu">Vous recevez</small><div class="xit">${xItems(oo)}</div></div><p class="sm ${mOk?'pos':'mu'}">${mOk&&oOk?'Finalisation de l’échange…':mOk?`✓ Confirmé · en attente de ${esc(on)}`:oOk?`${esc(on)} a confirmé : à vous !`:'Vérifiez les deux offres. Toute modification annule les confirmations.'}</p><button class="btn" data-a="xcf" data-v="${mOk?0:1}"${!mOk&&none?' disabled':''} style="width:100%;--c:${mOk?'#8b90a0':'#5b6cff'}">${mOk?'Modifier ma confirmation':'Confirmer l’échange'}</button>`}
- else{const mx=av(trT),bal=trT=='bal',st=bal?Math.max(1,Math.pow(10,Math.max(0,String(mx).length-3))):1;
-  c.innerHTML=`<div class="xtg">${T.map(t=>{const n=av(t.k);return `<button class="xt${t.k==trT?' on':''}" data-a="xt" data-v="${t.k}"${n?'':' disabled'}>${t.h}<b>${t.n}</b><small>${f(n)}</small></button>`}).join('')}</div><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="xq" type="number" inputmode="numeric" min="1" max="${mx}" step="${st}" value="${Math.min(mx,bal?Math.max(1,st):1)}" aria-label="Quantité"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div>${bal?'<div class="q4" style="grid-template-columns:repeat(3,1fr)"><button class="btn s" data-a="xq" data-v=".25">25 %</button><button class="btn s" data-a="xq" data-v=".5">50 %</button><button class="btn s" data-a="xq" data-v="1">Tout</button></div>':''}<button class="btn" data-a="xop" data-v="${trM}"${mx<1?' disabled':''} style="width:100%;--c:${trM=='+'?'#16a34a':'#e11d48'}">${trM=='+'?'Ajouter à mon offre':'Retirer de mon offre'}</button>`}
- c.classList.remove('xa');void c.offsetWidth;c.classList.add('xa')}
-function rTrad(){const e=$('#xt');if(!e)return;
- if(!ME){e.dataset.m='';e.innerHTML='<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Échange</h2><p class="mu">Connectez-vous (icône 👤) pour échanger avec un autre joueur.</p></div>';return}
- if(!trId){xLobby(e);return}
- if(!trD){if(e.dataset.m!='w'){e.dataset.m='w';e.innerHTML='<div class="glass p" style="max-width:640px;margin:0 auto;text-align:center"><p class="mu">Connexion à l’échange…</p></div>'}return}
- if(trD.st=='invite'){const k='i'+trId;if(e.dataset.m!=k){e.dataset.m=k;e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto;text-align:center"><h2>Invitation envoyée</h2><p class="mu" style="margin-bottom:14px">⏳ En attente de la réponse de <b>${esc(trD.nb||'l’autre joueur')}</b>…</p><button class="btn s" data-a="xcan2">Annuler l’invitation</button></div>`}return}
- if(e.dataset.m!='r'||e.dataset.id!=trId)xBuild(e);
- const d=trD,ot=ME==d.a?d.b:d.a,on=ME==d.a?d.nb:d.na,mo=trN(d.o&&d.o[ME]),oo=trN(d.o&&d.o[ot]),mOk=!!d.ok&&d.ok[ME]===d.ver,oOk=!!d.ok&&d.ok[ot]===d.ver;
- $('#xn').textContent=on||'l’autre joueur';$('#xon').textContent='Offre de '+(on||'l’autre joueur');
- xFill('#xi-me',mo);xFill('#xi-ot',oo);
- [['me',mOk],['ot',oOk]].forEach(([k,v])=>{const p=$('#xs-'+k);p.textContent=v?'✓ Confirmé':'En réflexion…';p.classList.toggle('ok',v)});
- xcRender(mo,oo,mOk,oOk,on||'l’autre joueur')}
-
 /* ═══════════════ DÉMARRAGE ═══════════════ */
 if(S.theme)document.documentElement.dataset.theme=S.theme;
 const navH='<i class="ti"></i>'+V.map((v,i)=>`<button class="tab${i?'':' on'}" data-a="go" data-v="${v[0]}"><b>${v[2]}</b><span>${v[1]}</span></button>`).join('');
