@@ -233,9 +233,8 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 .kh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 4px}.kh span{color:var(--mu);font-weight:700}
 .kt{--cw:7.1cqw;position:relative;aspect-ratio:2/1;margin:7cqw 0 8cqw;border-radius:50%;border:1px solid var(--bd);background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.14),inset 0 0 5cqw rgba(255,255,255,.07),0 3cqw 7cqw var(--sh);animation:up .8s cubic-bezier(.2,.8,.2,1) both}
 .kf{position:absolute;inset:2.4cqw;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,rgba(52,211,153,.55),rgba(5,120,100,.5) 55%,rgba(4,60,70,.62));box-shadow:inset 0 .8cqw 2.4cqw rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.3)}
-.kf::before{content:'';position:absolute;inset:-30% -10%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.22) 50%,transparent 60%);transform:translateX(-60%);animation:ksw 9s ease-in-out infinite}
 .kf::after{content:'';position:absolute;inset:7%;border-radius:50%;border:1px dashed rgba(255,255,255,.2)}
-@keyframes ksw{50%,100%{transform:translateX(60%)}}
+
 .km{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3cqw;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .kcm{display:flex;gap:1.2cqw;perspective:90cqw}
 .kp{padding:.5cqw 2cqw;border-radius:99px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 1px rgba(255,255,255,.35);font-size:max(13px,1.7cqw);font-variant-numeric:tabular-nums}.kp b{font-size:1.18em}
@@ -389,6 +388,52 @@ body.arena .bg u{opacity:1}
 .bxn{display:inline-block;transform-origin:center;will-change:transform;--p:0;color:color-mix(in srgb,#d99a00 calc(var(--p)*100%),var(--tx));text-shadow:0 0 calc(var(--p)*26px) rgba(255,205,70,.85)}
 .bxr{position:absolute;left:50%;top:62%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2px solid rgba(255,212,94,.9);pointer-events:none;animation:bxr 1.4s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes bxr{from{opacity:.9;transform:scale(.4)}to{opacity:0;transform:scale(7)}}
+/* Poker : boutons d’action plus foncés, texte blanc et ombré */
+.kbt{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);border-color:rgba(255,255,255,.3);background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),#2a3566;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 10px 24px -10px rgba(10,16,48,.8)}
+.kfd{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 55%),#8c1d3d}
+.kbp{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),#3b49c9}.kbp.cf2{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),#12803a}
+.kbt:disabled{opacity:.55;filter:saturate(.7)}
+/* Gemmes dans « Jouer » */
+.od{position:relative}.od .odp{font-weight:700}
+.od.gm{border-color:rgba(120,200,255,.85);background:linear-gradient(135deg,rgba(120,200,255,.24),var(--g2));box-shadow:0 0 18px -8px #7ac7ff}.od.gm .odp{color:#1b8ad6}
+.odb{display:block;font-size:10px;font-weight:800;color:#1b8ad6}
+.odg{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px}
+.odg button{width:22px;height:22px;border-radius:50%;border:1px solid var(--bd);font-weight:800;line-height:1;color:var(--tx);cursor:pointer;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.25));transition:transform .25s cubic-bezier(.2,.9,.3,1.2),opacity .25s}
+.odg button:hover:not(:disabled){transform:scale(1.14)}.odg button:disabled{opacity:.35;cursor:default}.odg span{min-width:30px;font-size:11px;font-weight:800}
+.gmc{padding:3px 12px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid rgba(120,200,255,.75);background:rgba(120,200,255,.16)}
+/* Inventaire : fenêtres dédiées (boosts, mutations, jetons mutés, gemmes) */
+.iw{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:16px;align-items:start}
+.iwc{padding:18px 20px;display:grid;gap:10px}.iwc h2{margin:0}
+.iwl{display:grid;gap:8px}.iwr{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;border:1px solid var(--bd);background:var(--g2)}.iwr>b:last-child{margin-left:auto;font-size:12px;text-align:right}.iwr[data-a]{cursor:pointer}
+.mur{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;border:1px solid var(--bd);background:var(--g2)}.mui{font-style:normal;font-size:28px}.mur>div{flex:1;min-width:0}.mur p{margin:2px 0 0}
+.gmrow{display:flex;gap:28px}.gmrow>div{display:grid}.gmbig{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}.gml{display:grid;gap:2px}
+.mtb{color:#16a34a}
+/* Jeton muté : cercle vert et rouge animé, petites particules blanches, rotation fluide */
+.tkw{position:relative;display:grid;place-items:center;width:max-content}
+.mtr,.mtp{position:absolute;display:none;border-radius:50%;pointer-events:none}
+.mtr{inset:-9px;background:conic-gradient(#16a34a,#e11d48 25%,#16a34a 50%,#e11d48 75%,#16a34a);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));filter:drop-shadow(0 0 5px rgba(22,163,74,.75)) drop-shadow(0 0 5px rgba(225,29,72,.65));animation:mtrot 5s linear infinite}
+.mtp{inset:-17px;filter:drop-shadow(0 0 3px #fff);animation:mtrot 9s linear infinite reverse,mttw 2.6s ease-in-out infinite;background:radial-gradient(circle at 50% 0,#fff 0 1.6px,transparent 2.6px),radial-gradient(circle at 93% 25%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 100% 62%,#fff 0 1.8px,transparent 2.8px),radial-gradient(circle at 76% 96%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 30% 98%,#fff 0 1.6px,transparent 2.6px),radial-gradient(circle at 2% 66%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 7% 22%,#fff 0 1.8px,transparent 2.8px)}
+.mtp::after{content:'';position:absolute;inset:7px;border-radius:50%;animation:mtrot 6s linear infinite;background:radial-gradient(circle at 18% 50%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 82% 38%,#fff 0 1.3px,transparent 2.1px),radial-gradient(circle at 56% 90%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 44% 8%,#fff 0 1.3px,transparent 2.1px)}
+.mt .mtr,.mt .mtp{display:block}
+@keyframes mtrot{to{transform:rotate(360deg)}}@keyframes mttw{50%{opacity:.5}}
+/* Double roue (mutation Noël) et décor festif */
+.glass.dr.dual{width:min(720px,100%)}
+.dws{display:grid;grid-template-columns:1fr;gap:14px}.dr.dual .dws{grid-template-columns:1fr 1fr}
+.dwc{position:relative;border-radius:22px}.dr.dual .dwc{padding:30px 10px 14px}.dr.dual .dw{margin:0}
+.dwc.xm{--g:#ffd45e;overflow:hidden;background:#0a2c2c;box-shadow:inset 0 0 0 2px rgba(255,215,120,.75),0 0 46px -12px #e11d48,0 0 40px -14px #16a34a}
+.dwc.xm .dw{z-index:1;background:linear-gradient(rgba(0,20,12,.55),rgba(0,20,12,.18) 50%,rgba(0,20,12,.55))}
+.dwc.xm .dl li{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}.dwc.xm .dl li.win{color:#ffd45e;text-shadow:0 0 22px #ffb300,0 1px 6px rgba(0,0,0,.6)}
+.xml{position:absolute;top:9px;left:0;right:0;z-index:2;text-align:center;font-size:12px;font-weight:800;letter-spacing:.08em;color:#ffe9a8;text-shadow:0 0 10px rgba(255,200,60,.9)}.xml.xl0{color:var(--g)}
+.xmd{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none}.xmd svg{position:absolute;inset:0;width:100%;height:100%}
+.xmd::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 42%,rgba(0,0,0,.38))}
+.xlt circle{animation:xtwk 2.2s ease-in-out infinite}.xlt circle:nth-child(4n+1){animation-delay:.4s}.xlt circle:nth-child(4n+3){animation-delay:.9s}.xtw circle{animation:xtwk 3s ease-in-out infinite}.xtw circle:nth-child(2n){animation-delay:1.1s}
+@keyframes xtwk{50%{opacity:.35}}
+.snw{position:absolute;inset:0;pointer-events:none;z-index:2;background-repeat:repeat}
+.snw1{background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1.6px,transparent 2.4px);background-size:37px 41px;animation:xsn1 9s linear infinite}
+.snw2{opacity:.8;background-image:radial-gradient(circle,rgba(255,255,255,.85) 0 1.1px,transparent 1.9px);background-size:23px 29px;animation:xsn2 14s linear infinite}
+.snw3{background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 2.2px,transparent 3.2px);background-size:61px 67px;animation:xsn3 6.5s linear infinite}
+@keyframes xsn1{to{background-position:12px 41px}}@keyframes xsn2{to{background-position:-9px 29px}}@keyframes xsn3{to{background-position:18px 67px}}
+@media(max-width:560px){.glass.dr.dual{padding:18px 10px 16px}.dws{gap:8px}.dr.dual .dwc{padding:28px 6px 10px}.dr.dual .dl li{font-size:clamp(16px,4.6vw,24px)}}
 </style>
 </head>
 <body>
@@ -415,7 +460,7 @@ body.arena .bg u{opacity:1}
     <div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer la mise">−</button><input class="in" id="amt" type="number" inputmode="numeric" aria-label="Montant de la mise"><button class="sb" data-s="1" aria-label="Augmenter la mise">+</button></div>
     <input id="rng" type="range" aria-label="Curseur de mise">
     <p class="mu sm" id="pot" style="margin-bottom:14px"></p>
-    <h2>Issues possibles</h2><div class="odds" id="odds"></div>
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h2>Issues possibles</h2><span class="gmc" id="gmst"></span></div><div class="odds" id="odds"></div><p class="mu sm" id="gmnote" style="margin-top:8px"></p>
     <button class="btn big" id="go" data-a="bet">Miser</button>
     <p class="mu sm" id="hint" style="margin-top:10px"></p>
     <div id="rsq" style="margin-top:10px"></div>
@@ -453,6 +498,7 @@ body.arena .bg u{opacity:1}
  <section class="v" id="v-inv">
   <h1>Inventaire</h1>
   <div class="two"><div class="inv" id="inv"></div><div class="glass p" id="det"></div></div>
+   <div class="iw" id="iw"></div>
  </section>
 
  <section class="v" id="v-poker"><h1>♠ Saloon de poker</h1><div id="pk"></div></section>
@@ -559,12 +605,12 @@ function rRes(){const e=$('#rsq');if(!e)return;
  if(!w){if(e.dataset.k!='r'){e.dataset.k='r';e.innerHTML=`<button class="btn s" data-a="rescue">Recevoir un coup de pouce (+${fm(CFG.rescue)})</button>`}}
  else{if(e.dataset.k!='w'){e.dataset.k='w';e.innerHTML=`<p class="mu sm">⏳ Prochain coup de pouce de ${fm(CFG.rescue)} dans <b id="rsc"></b></p>`}$('#rsc').textContent=mmss(w)}}
 let qSl=qSlot();
-function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick()}
+function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick();xTick()}
 
 /* ═══════════════ ÉTAT + PERSISTANCE (localStorage, sauvegarde à chaque action) ═══════════════ */
-const def=()=>({v:1,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:[0,0,0,0,0],inv:{},done:{},cv:null,tr:null,trD:[],bst:{},tb:{},q:null,rsT:0,us:null,gift:null,bk:{a:0,t:0,e:0},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
+const def=()=>({v:1,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:[0,0,0,0,0],inv:{},done:{},cv:null,tr:null,trD:[],bst:{},tb:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,us:null,gift:null,bk:{a:0,t:0,e:0},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
 function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.st=Object.assign(def().st,o.st)}}catch(e){}return d}
-let S=load(),busy=0,wb=0,am=0,sel=0,admSel=0,adminOK=0;
+let S=load(),busy=0,wb=0,am=0,sel=0,admSel=0,admBo=2,admMu='noel',adminOK=0;
 const saveLocal=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}};
 /* save() = vraie modification : horodate, sauvegarde locale puis envoi (retardé) vers le compte partagé */
 const save=()=>{S.ts=Date.now();if(ME)S.uid=ME;saveLocal();cloudSave()};
@@ -595,7 +641,7 @@ const lim=()=>{const c=CAT[S.cat];return [c.min,Math.max(c.min,Math.min(c.max,Ma
 function setAmt(v){const c=CAT[S.cat],[a,b]=lim();am=cl(Math.round((+v||a)/c.st)*c.st,a,b);$('#amt').value=am;$('#rng').value=am;$('#rng').style.setProperty('--p',(b>a?(am-a)/(b-a)*100:100)+'%');$('#pot').textContent=`Gain maximal : ${fm(am*10)} (×10)`}
 function bet(){
  const c=CAT[S.cat];if(busy||S.bal<c.need||S.bal<c.min)return;
- const a=am,k=pick(MUL.map((_,i)=>i),i=>MUL[i][1]),m=MUL[k][0],net=Math.round(a*m)-a,s=S.st;
+ const a=am,W=gmW(),k=pick(MUL.map((_,i)=>i),i=>W[i]),m=MUL[k][0],net=Math.round(a*m)-a,s=S.st;
  busy=1;$('#go').disabled=true;
  S.bal+=net;S.max=Math.max(S.max,S.bal);S.cg[S.cat]++;s.g++;s.bm=Math.max(s.bm,m);qAdd('p',1);if(m==5)qAdd('m5',1);if(m==10)qAdd('m10',1);if(net>0)qAdd('g',net);
  if(net>0){s.w++;s.gain+=net;s.cs++;s.ms=Math.max(s.ms,s.cs);s.best=Math.max(s.best,net)}else{s.cs=0;if(net<0){s.loss-=net;s.worst=Math.max(s.worst,-net)}}
@@ -683,18 +729,21 @@ let ub=0; // 0 libre · 1 roue en cours · 2 résultat affiché
 const rollV=r=>{const t=pick(r.pay,x=>x[0]);return Math.round((t[1]+Math.random()*(t[2]-t[1]))/10)*10};
 function use(){
  if(ub||!(S.inv[sel]>0))return;ub=1;S.inv[sel]--;
- const g=rollV(R[sel]),ap=S.tb&&S.tb[sel],bq=ap&&ap.length?ap.shift():1;if(ap&&!ap.length)delete S.tb[sel];
- const tot=g*bq;
- S.bal+=tot;S.max=Math.max(S.max,S.bal);S.tu++;S.tg+=tot;qAdd('g',tot);cvSync();chk(5800);save(); // gain (boost inclus) enregistré immédiatement
- drum(sel,g,bq);
+ const r=R[sel],ap=S.tb&&S.tb[sel],bq=ap&&ap.length?ap.shift():1;if(ap&&!ap.length)delete S.tb[sel];
+ const mp=S.ma&&S.ma[sel],mk=mp&&mp.length?mp.shift():null;if(mp&&!mp.length)delete S.ma[sel]; /* la mutation est consommée, le jeton aussi : un seul jeton, une seule mutation */
+ const gs=[rollV(r)];if(mk=='noel')gs.push(rollV(r)); /* Noël : seconde roue, second gain */
+ const tot=gs.reduce((a,b)=>a+b,0)*bq;
+ S.bal+=tot;S.max=Math.max(S.max,S.bal);S.tu++;S.tg+=tot;qAdd('g',tot);cvSync();chk(5800);save(); // gain (boost et mutation inclus) enregistré immédiatement
+ drum(sel,gs,bq,mk);
 }
 /* Fin du tirage : sans boost le gain s’affiche directement ; avec boost, le gain de base se pose, le badge ⚡ apparaît, puis le montant grossit et grimpe progressivement jusqu’au gain multiplié */
-function drumEnd(r,g,m,d){
- const B=$('#dres'),fin=()=>{ub=2;rTop();B.insertAdjacentHTML('beforeend',`<button class="btn" style="--c:${r.c}" data-a="dok">Continuer</button>`)};
- if(m<2){B.innerHTML=`<div class="rr">+${fm(g)}</div>`;fin();burst(d,34);celebrate(r.g);return}
+function drumEnd(r,g,m,d,parts){
+ const B=$('#dres'),dual=parts&&parts.length>1,sub=dual?`<p class="mu sm" style="margin:-6px 0 10px">${f(parts[0])} + 🎄 ${f(parts[1])}</p>`:'',
+  fin=()=>{ub=2;rTop();B.insertAdjacentHTML('beforeend',`<button class="btn" style="--c:${r.c}" data-a="dok">Continuer</button>`)};
+ if(m<2){B.innerHTML=`<div class="rr">+${fm(g)}</div>${sub}`;fin();burst(d,34);celebrate(dual?'#16a34a':r.g);return}
  const tot=g*m;
- if(RM){B.innerHTML=`<div class="rr">+${fm(tot)}</div>`;$('#dst').textContent=`Gain obtenu · ⚡ Boost ×${m}`;fin();celebrate('#ffd45e');return}
- B.innerHTML=`<div class="bx"><span class="bxb">⚡ BOOST ×${m}</span><div class="rr bxn" id="bxn">+${fm(g)}</div></div>`;
+ if(RM){B.innerHTML=`<div class="rr">+${fm(tot)}</div>${sub}`;$('#dst').textContent=`Gain obtenu · ⚡ Boost ×${m}`;fin();celebrate('#ffd45e');return}
+ B.innerHTML=`<div class="bx"><span class="bxb">⚡ BOOST ×${m}</span><div class="rr bxn" id="bxn">+${fm(g)}</div>${sub}</div>`;
  const n=$('#bxn'),bd=B.querySelector('.bxb'),bx=B.querySelector('.bx'),t0=performance.now()+1500,D=2800;
  setTimeout(()=>{bd.classList.add('on');bx.insertAdjacentHTML('beforeend','<i class="bxr"></i>');burst(d,18)},600);
  (function fr(now){if(now<t0)return requestAnimationFrame(fr);
@@ -717,23 +766,43 @@ function celebrate(col){
   if(t<2300&&t>=nk){nk=t+85;K.push({x:W*(.2+Math.random()*.6),y:H*(.18+Math.random()*.5),t:t,d:650+Math.random()*500,s:(9+Math.random()*13)*dp})}
   K.forEach(k=>{const l=(t-k.t)/k.d;if(l<0||l>1)return;const z=Math.sin(Math.PI*l)*k.s;x.save();x.globalAlpha=fd*Math.sin(Math.PI*l);x.translate(k.x,k.y);x.rotate(l*1.2);x.fillStyle='#fff';x.shadowColor='#ffd45e';x.shadowBlur=14*dp;x.beginPath();for(let i=0;i<8;i++){const r=i%2?z*.22:z;x.lineTo(Math.cos(i*Math.PI/4)*r,Math.sin(i*Math.PI/4)*r)}x.closePath();x.fill();x.restore()});
   if(t<3000)requestAnimationFrame(fr);else cv.remove()})(T0)}
-/* Roue verticale : tambour 3D, 5 s de rotation avec décélération progressive, flou de vitesse, puis pose sur le gain */
-function drum(i,g,m){m=m||1;
- const r=R[i],H=64,Rd=170,N=40,WI=34,T=matchMedia('(prefers-reduced-motion:reduce)').matches?1500:5800,y0=3*H,tg=WI*H,
-  v=Array.from({length:N},(_,k)=>k==WI?g:rollV(r)),d=$('#dr');
- d.style.setProperty('--g',r.g);
- d.innerHTML=`<div class="dh">${tk(i,84)}<h2>Jeton ${r.n}</h2><p class="mu sm" id="dst">Tirage en cours…${m>1?' · ⚡ Boost ×'+m+' actif':''}</p></div><div class="dw"><div class="db"></div><ul class="dl" id="dl">${v.map(x=>`<li>${f(x)} ◆</li>`).join('')}</ul><i class="ar l"></i><i class="ar r"></i></div><div id="dres" style="min-height:92px"></div>`;
+/* Décor de la roue de Noël : dégradé émeraude → bordeaux, halo doré, guirlande lumineuse, sapins étoilés, cadeaux, sol enneigé, neige qui tombe */
+const XMAS=`<div class="xmd" aria-hidden="true"><svg viewBox="0 0 200 215" preserveAspectRatio="xMidYMid slice"><defs>
+<linearGradient id="xbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06402e"/><stop offset=".55" stop-color="#0a2c2c"/><stop offset="1" stop-color="#5a0f22"/></linearGradient>
+<radialGradient id="xgl" cx=".5" cy=".46" r=".62"><stop offset="0" stop-color="#ffd980" stop-opacity=".4"/><stop offset="1" stop-color="#ffd980" stop-opacity="0"/></radialGradient>
+<linearGradient id="xsn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#bcd5ee"/></linearGradient>
+<filter id="xgw" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+<rect width="200" height="215" fill="url(#xbg)"/><rect width="200" height="215" fill="url(#xgl)"/>
+<g fill="#fff" class="xtw"><circle cx="22" cy="44" r="1.1"/><circle cx="170" cy="52" r="1.3"/><circle cx="46" cy="82" r=".9"/><circle cx="150" cy="95" r="1.1"/><circle cx="102" cy="40" r=".9"/><circle cx="184" cy="132" r="1"/><circle cx="14" cy="126" r="1.2"/><circle cx="120" cy="74" r=".8"/><circle cx="72" cy="60" r="1"/><circle cx="160" cy="29" r="1.1"/></g>
+<path d="M0 190 Q40 172 90 188 T200 180 V215 H0Z" fill="#0b3a33" opacity=".9"/>
+<g transform="translate(42 188) scale(.72)"><polygon points="0,-78 26,-40 -26,-40" fill="#0f7a45"/><polygon points="0,-58 32,-14 -32,-14" fill="#0c6a3b"/><polygon points="0,-34 40,12 -40,12" fill="#0a5a32"/><rect x="-6" y="12" width="12" height="12" fill="#6b3d1e"/><path d="M-26 -40 L0 -78 L26 -40 L12 -45 L0 -54 L-12 -45Z" fill="#fff" opacity=".92"/><text x="0" y="-80" text-anchor="middle" font-size="17" fill="#ffd45e">★</text>
+<circle cx="-12" cy="-30" r="3.4" fill="#e11d48"/><circle cx="10" cy="-20" r="3.4" fill="#ffd45e"/><circle cx="-18" cy="-2" r="3.4" fill="#4aa8ff"/><circle cx="14" cy="4" r="3.4" fill="#e11d48"/><circle cx="-2" cy="-46" r="2.8" fill="#ffd45e"/></g>
+<g transform="translate(160 192) scale(.6)"><polygon points="0,-78 26,-40 -26,-40" fill="#0f7a45"/><polygon points="0,-58 32,-14 -32,-14" fill="#0c6a3b"/><polygon points="0,-34 40,12 -40,12" fill="#0a5a32"/><rect x="-6" y="12" width="12" height="12" fill="#6b3d1e"/><path d="M-26 -40 L0 -78 L26 -40 L12 -45 L0 -54 L-12 -45Z" fill="#fff" opacity=".92"/><text x="0" y="-80" text-anchor="middle" font-size="17" fill="#ffd45e">★</text>
+<circle cx="-10" cy="-28" r="3.4" fill="#ffd45e"/><circle cx="12" cy="-16" r="3.4" fill="#e11d48"/><circle cx="-16" cy="2" r="3.4" fill="#e11d48"/><circle cx="16" cy="6" r="3.4" fill="#4aa8ff"/></g>
+<path d="M0 199 Q30 189 70 197 T140 194 T200 191 V215 H0Z" fill="url(#xsn)"/>
+<g transform="translate(94 206) scale(.78)"><rect x="-13" y="-15" width="26" height="19" rx="2" fill="#e11d48"/><rect x="-2.5" y="-15" width="5" height="19" fill="#ffd45e"/><rect x="-13" y="-9" width="26" height="4" fill="#ffd45e"/><path d="M0 -15 q-9 -11 -11 -4 q3 5 11 4 q8 1 11 -4 q-2 -7 -11 4" fill="none" stroke="#ffd45e" stroke-width="2"/></g>
+<g transform="translate(118 209) scale(.78)"><rect x="-9" y="-11" width="18" height="14" rx="2" fill="#15803d"/><rect x="-2" y="-11" width="4" height="14" fill="#fff"/><rect x="-9" y="-6" width="18" height="3" fill="#fff"/></g>
+<path d="M-6 8 Q50 34 100 16 T206 10" fill="none" stroke="#1d7a45" stroke-width="6" stroke-linecap="round"/><path d="M-6 8 Q50 34 100 16 T206 10" fill="none" stroke="#35c27a" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+<g class="xlt"><circle cx="16" cy="19" r="7" fill="#ff3b3b" filter="url(#xgw)"/><circle cx="16" cy="19" r="3.6" fill="#ff5a5a"/><circle cx="42" cy="27" r="7" fill="#ffd45e" filter="url(#xgw)"/><circle cx="42" cy="27" r="3.6" fill="#ffe08a"/><circle cx="68" cy="26" r="7" fill="#35d07f" filter="url(#xgw)"/><circle cx="68" cy="26" r="3.6" fill="#6ee7a6"/><circle cx="94" cy="18" r="7" fill="#4aa8ff" filter="url(#xgw)"/><circle cx="94" cy="18" r="3.6" fill="#8cc8ff"/><circle cx="120" cy="17" r="7" fill="#ff3b3b" filter="url(#xgw)"/><circle cx="120" cy="17" r="3.6" fill="#ff5a5a"/><circle cx="146" cy="21" r="7" fill="#ffd45e" filter="url(#xgw)"/><circle cx="146" cy="21" r="3.6" fill="#ffe08a"/><circle cx="172" cy="19" r="7" fill="#35d07f" filter="url(#xgw)"/><circle cx="172" cy="19" r="3.6" fill="#6ee7a6"/><circle cx="194" cy="14" r="7" fill="#4aa8ff" filter="url(#xgw)"/><circle cx="194" cy="14" r="3.6" fill="#8cc8ff"/></g>
+</svg><i class="snw snw1"></i><i class="snw snw2"></i><i class="snw snw3"></i></div>`;
+/* Roue verticale : tambour 3D(s), 5,8 s de rotation avec décélération progressive, flou de vitesse, puis pose sur le gain. gs = un gain par roue (2 roues avec la mutation Noël, la seconde décorée) */
+function drum(i,gs,m,mk){m=m||1;gs=[].concat(gs);
+ const r=R[i],H=64,Rd=170,N=40,WI=34,RMo=matchMedia('(prefers-reduced-motion:reduce)').matches,dual=gs.length>1,d=$('#dr'),
+  vs=gs.map(g=>Array.from({length:N},(_,k)=>k==WI?g:rollV(r)));
+ d.style.setProperty('--g',r.g);d.classList.toggle('dual',dual);
+ d.innerHTML=`<div class="dh">${tk(i,84)}<h2>Jeton ${r.n}</h2><p class="mu sm" id="dst">Tirage en cours…${m>1?' · ⚡ Boost ×'+m+' actif':''}${dual?' · 🎄 Roue de Noël':''}</p></div><div class="dws">${vs.map((v,k)=>`<div class="dwc${k?' xm':''}">${k?XMAS+'<span class="xml">🎄 Roue de Noël</span>':(dual?'<span class="xml xl0">Roue du jeton</span>':'')}<div class="dw"><div class="db"></div><ul class="dl">${v.map(x=>`<li>${f(x)} ◆</li>`).join('')}</ul><i class="ar l"></i><i class="ar r"></i></div></div>`).join('')}</div><div id="dres" style="min-height:92px"></div>`;
  $('#ow').classList.add('on');
- const L=$('#dl'),els=[...L.children],t0=performance.now();
+ const reels=[...d.querySelectorAll('.dl')].map((L,k)=>({L,els:[...L.children],T:(RMo?1500:5800)+k*600,t0:performance.now()+k*400,y0:3*H,tg:WI*H,done:0})),
+  place=(rl,y,sp)=>{rl.L.style.filter=sp>.3?`blur(${Math.min(2,sp*.8).toFixed(2)}px)`:'none';
+   rl.els.forEach((e,k)=>{const th=(k*H-y)/Rd;if(Math.abs(th)>1.45){e.style.opacity=0;return}
+    e.style.opacity=Math.pow(Math.cos(th),1.8).toFixed(3);
+    e.style.transform=`translateY(${(Rd*Math.sin(th)).toFixed(1)}px) translateZ(${(Rd*(Math.cos(th)-1)).toFixed(1)}px) rotateX(${(-th).toFixed(3)}rad) scale(${(1+.14*Math.max(0,1-Math.abs(th)*2.4)).toFixed(3)})`})};
+ reels.forEach(rl=>place(rl,rl.y0,0));let left=reels.length;
  (function fr(now){
-  const p=Math.min(1,(now-t0)/T),y=y0+(tg-y0)*(1-Math.pow(1-p,4.6)),sp=4.6*Math.pow(1-p,3.6)*(tg-y0)/T;
-  L.style.filter=sp>.3?`blur(${Math.min(2,sp*.8).toFixed(2)}px)`:'none';
-  els.forEach((e,k)=>{const th=(k*H-y)/Rd;if(Math.abs(th)>1.45){e.style.opacity=0;return}
-   e.style.opacity=Math.pow(Math.cos(th),1.8).toFixed(3);
-   e.style.transform=`translateY(${(Rd*Math.sin(th)).toFixed(1)}px) translateZ(${(Rd*(Math.cos(th)-1)).toFixed(1)}px) rotateX(${(-th).toFixed(3)}rad) scale(${(1+.14*Math.max(0,1-Math.abs(th)*2.4)).toFixed(3)})`});
-  if(p<1)return requestAnimationFrame(fr);
-  els[WI].classList.add('win');$('#dst').textContent='Gain obtenu';drumEnd(r,g,m,d);
- })(t0);
+  reels.forEach(rl=>{if(rl.done||now<rl.t0)return;const p=Math.min(1,(now-rl.t0)/rl.T),y=rl.y0+(rl.tg-rl.y0)*(1-Math.pow(1-p,4.6)),sp=4.6*Math.pow(1-p,3.6)*(rl.tg-rl.y0)/rl.T;place(rl,y,sp);if(p>=1){rl.done=1;rl.els[WI].classList.add('win');left--}});
+  if(left>0)return requestAnimationFrame(fr);
+  $('#dst').textContent='Gain obtenu';drumEnd(r,gs.reduce((a,b)=>a+b,0),m,d,gs);
+ })(performance.now());
 }
 
 /* ═══════════════ ADMINISTRATION (mot de passe : constante ADMIN_PASSWORD en haut du script) ═══════════════ */
@@ -746,7 +815,7 @@ function login(){
  if(++a.f>=5){a.u=Date.now()+60000;a.f=0}save();pe.textContent='Mot de passe incorrect.';
 }
 /* Panneau complet, accessible uniquement après saisie du mot de passe */
-function admPanel(){adminOK=1;openM(`<div class="mh"><h2>⚙ Administration</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div>${admTargets()}<p class="mu sm" id="asm" style="margin:-6px 0 12px"></p><h2>Jetons</h2><div class="inv sm4">${R.map((r,i)=>`<div class="glass it${i==admSel?' on':''}" style="--g:${r.g}" data-a="ar" data-v="${i}">${tk(i,52)}<span class="sm">${r.n}</span></div>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="aq" type="number" min="1" max="999" value="1" aria-label="Quantité"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="ag">Attribuer</button><button class="btn s" data-a="ar2">Retirer</button></span></div><h2>Tours de roue</h2><div class="bt ad"><button class="btn s" data-a="as" data-v="1">+1</button><button class="btn s" data-a="as" data-v="5">+5</button><button class="btn s" data-a="as" data-v="-1">−1</button></div><h2>Boosts</h2><div class="bt ad"><button class="btn s" data-a="abo" data-v="2">+ ×2</button><button class="btn s" data-a="abo" data-v="4">+ ×4</button><button class="btn s" data-a="abo" data-v="8">+ ×8</button><button class="btn s" data-a="abo" data-v="16">+ ×16</button><button class="btn s" data-a="abx">Vider</button></div><p class="mu sm" style="margin:6px 0 0">Le joueur applique un boost sur un jeton depuis son inventaire : à l’utilisation de ce jeton, le gain est multiplié.</p><h2>Solde</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="ab" type="number" min="0" step="10000" value="100000" aria-label="Montant"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn s" data-a="ab" data-v="+">Ajouter</button><button class="btn s" data-a="ab" data-v="-">Retirer</button><button class="btn s" data-a="ab" data-v="=">Définir</button></span></div><h2>Données</h2><div class="bt"><button class="btn s" data-a="hc">Vider l’historique</button><button class="btn s" data-a="rs" style="color:var(--ko)">Réinitialiser la partie</button></div>`);asm()}
+function admPanel(){adminOK=1;openM(`<div class="mh"><h2>⚙ Administration</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div>${admTargets()}<p class="mu sm" id="asm" style="margin:-6px 0 12px"></p><h2>Jetons</h2><div class="inv sm4">${R.map((r,i)=>`<div class="glass it${i==admSel?' on':''}" style="--g:${r.g}" data-a="ar" data-v="${i}">${tk(i,52)}<span class="sm">${r.n}</span></div>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="aq" type="number" min="1" max="999" value="1" aria-label="Quantité"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="ag">Attribuer</button><button class="btn s" data-a="ar2">Retirer</button></span></div><h2>Tours de roue</h2><div class="bt ad"><button class="btn s" data-a="as" data-v="1">+1</button><button class="btn s" data-a="as" data-v="5">+5</button><button class="btn s" data-a="as" data-v="-1">−1</button></div><h2>Boosts</h2><div class="chips" id="abc" style="margin:0 0 8px">${[2,4,8,16].map(m=>`<button class="chip${m==admBo?' on':''}" data-a="abs" data-v="${m}">×${m}</button>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="abq" type="number" min="1" max="999" value="1" aria-label="Quantité de boosts"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="abg">Attribuer</button><button class="btn s" data-a="abr">Retirer</button></span></div><p class="mu sm" id="abi" style="margin:6px 0 0"></p><h2>Mutations</h2><div class="chips" id="amc" style="margin:0 0 8px">${Object.keys(MUT).map(k=>`<button class="chip${k==admMu?' on':''}" data-a="ams" data-v="${k}">${MUT[k].ic} ${MUT[k].n}</button>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="amq" type="number" min="1" max="999" value="1" aria-label="Quantité de mutations"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="amg">Attribuer</button><button class="btn s" data-a="amr">Retirer</button></span></div><p class="mu sm" id="ami" style="margin:6px 0 0"></p><h2>Gemmes</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="agq" type="number" min="1" max="999" value="1" aria-label="Quantité de gemmes"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="agg">Attribuer</button><button class="btn s" data-a="agr">Retirer</button></span></div><p class="mu sm" id="agi" style="margin:6px 0 0"></p><p class="mu sm" style="margin:4px 0 0">Seule l’administration peut donner ou retirer des gemmes. Chaque gemme placée par le joueur sur une issue ajoute exactement 5 points de probabilité à cette issue.</p><h2>Solde</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="ab" type="number" min="0" step="10000" value="100000" aria-label="Montant"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn s" data-a="ab" data-v="+">Ajouter</button><button class="btn s" data-a="ab" data-v="-">Retirer</button><button class="btn s" data-a="ab" data-v="=">Définir</button></span></div><h2>Données</h2><div class="bt"><button class="btn s" data-a="hc">Vider l’historique</button><button class="btn s" data-a="rs" style="color:var(--ko)">Réinitialiser la partie</button></div>`);asm()}
 const adm2=async fn=>{
  if(!adminOK)return;
  if(!admT||!PL[admT]){fn();save();render();asm();return}
@@ -786,7 +855,10 @@ function rPlay(){
  $('#bga').style.setProperty('--ac',c.c);document.body.classList.toggle('arena',$('#v-play').classList.contains('on'));
  $('#bet').style.setProperty('--c',c.c);$('#cn').textContent=c.n;$('#cn').style.color=c.c;
  const r=$('#rng');r.min=a;r.max=b;r.step=c.st;$('#amt').step=c.st;$('#amt').min=a;$('#amt').max=b;setAmt(am||a);
- $('#odds').innerHTML=MUL.map((x,i)=>`<div class="od"><b>${mx(x[0])}</b>${OUT[i]}<br>${(x[1]/MS*100).toFixed(1).replace('.',',')} %</div>`).join('');
+ const W=gmW(),has=(S.gm||0)>0||gmSum(S.ga)>0;
+ $('#odds').innerHTML=MUL.map((x,i)=>{const g=(S.ga||{})[i]||0;return `<div class="od${g?' gm':''}"><b>${mx(x[0])}</b>${OUT[i]}<br><span class="odp">${(W[i]*100).toFixed(1).replace('.',',')} %</span>${g?`<small class="odb">💎${g} · +${g*5} pts</small>`:''}${has?`<div class="odg"><button data-a="gmr" data-v="${i}"${g?'':' disabled'} aria-label="Reprendre une gemme">−</button><span>💎${g}</span><button data-a="gmu" data-v="${i}"${(S.gm||0)>0?'':' disabled'} aria-label="Placer une gemme">+</button></div>`:''}</div>`}).join('');
+ $('#gmst').textContent=has?`💎 ${S.gm||0} disponible${(S.gm||0)>1?'s':''}`:'';$('#gmst').style.display=has?'':'none';
+ $('#gmnote').textContent=has?'Chaque gemme placée ajoute exactement 5 points de probabilité à l’issue choisie ; les autres issues se rééquilibrent (total : 100 %).':'';
  const lk=S.bal<c.need,poor=S.bal<c.min;$('#go').disabled=lk||poor||!!busy;
  $('#hint').innerHTML=lk?`🔒 Ce salon demande d’avoir ${fm(c.need)} en poche (il vous manque ${fm(c.need-S.bal)}).`:poor?`Solde insuffisant : mise minimale ${fm(c.min)}.`:'';
  rRes();
@@ -810,19 +882,19 @@ function rRew(){
 }
 function rInv(){
  const G=$('#inv'),D=$('#det'),r=R[sel],q=S.inv[sel]||0,T=r.pay.reduce((s,x)=>s+x[0],0),ev=r.pay.reduce((s,x)=>s+x[0]/T*(x[1]+x[2])/2,0);
- const ap=(S.tb&&S.tb[sel])||[],bs=S.bst||{},nb=Object.keys(bs).filter(m=>bs[m]>0),can=q>ap.length,
-  bsBlock=(nb.length||ap.length)?`<div class="bsx"><div class="bsh"><b>⚡ Boost</b><small class="mu">${ap.length?ap.map(m=>'×'+m).join(' · ')+' appliqué'+(ap.length>1?'s':''):'Multiplie le gain à l’utilisation'}</small></div>${nb.length?`<div class="bsc">${nb.map(m=>`<button class="bsk" data-a="bsa" data-v="${m}"${can?'':' disabled'}>×${m}<small>${bs[m]}</small></button>`).join('')}</div>`:''}${nb.length&&!can?`<small class="mu">${q?'Chaque jeton ne peut recevoir qu’un seul boost.':'Il faut un jeton pour appliquer un boost.'}</small>`:''}</div>`:'';
+ const ap=(S.tb&&S.tb[sel])||[],mp=(S.ma&&S.ma[sel])||[];
  /* Grille et jeton détaillé construits une seule fois : on ne change que classes et textes, les reflets ne sont donc jamais relancés */
- if(!G.children.length)G.innerHTML=R.map((r,i)=>`<div class="glass it" style="--g:${r.g}" data-a="sel" data-v="${i}" role="button" tabindex="0">${tk(i,76)}<b>${r.n}</b><span class="mu sm"></span></div>`).join('');
- [...G.children].forEach((e,i)=>{const n=S.inv[i]||0;e.classList.toggle('on',i==sel);e.classList.toggle('em',!n);e.lastChild.textContent=n?'×'+n+((S.tb&&S.tb[i]&&S.tb[i].length)?' · ⚡'+S.tb[i].length:''):'Non obtenu'});
+ if(!G.children.length)G.innerHTML=R.map((r,i)=>`<div class="glass it" style="--g:${r.g}" data-a="sel" data-v="${i}" role="button" tabindex="0">${tkw(i,76)}<b>${r.n}</b><span class="mu sm"></span></div>`).join('');
+ [...G.children].forEach((e,i)=>{const n=S.inv[i]||0;e.classList.toggle('on',i==sel);e.classList.toggle('em',!n);e.classList.toggle('mt',n>0&&!!(S.ma&&S.ma[i]&&S.ma[i].length));e.lastChild.textContent=n?'×'+n+((S.tb&&S.tb[i]&&S.tb[i].length)?' · ⚡'+S.tb[i].length:'')+((S.ma&&S.ma[i]&&S.ma[i].length)?' · 🧬'+S.ma[i].length:''):'Non obtenu'});
  if(!D.firstChild)D.innerHTML='<div class="dt"><div id="dtk"></div><div id="dif"></div></div><div id="dtb"></div>';
- D.style.setProperty('--g',r.g);D.classList.toggle('em',!q);
- const sw=D.dataset.s!=sel;if(sw){D.dataset.s=sel;$('#dtk').innerHTML=tk(sel,120)}
- $('#dif').innerHTML=`<h2 style="color:${q?r.g:'#8b90a0'}">Jeton ${r.n}</h2><p class="mu sm">Rareté ${sel+1} sur 7 · ${wp(sel)} % sur la roue</p><p>Possédés : <b>${q}</b></p>${ap.length?`<p class="bsb">⚡ ${ap.map(m=>'×'+m).join(' · ')} appliqué${ap.length>1?'s':''}</p>`:''}`;
- $('#dtb').innerHTML=`<h2>Table des gains</h2>${r.pay.map(x=>`<div class="row tr"><span>${(x[0]/T*100).toFixed(0)} % de chances</span><b>${f(x[1])} – ${f(x[2])} ◆</b></div>`).join('')}<p class="mu sm" style="margin:10px 0">Gain moyen : environ ${fm(ev)}</p>${bsBlock}<button class="btn" style="--c:${r.c}" ${q?'':'disabled'} data-a="use">Utiliser un jeton</button>`;
+ D.style.setProperty('--g',r.g);D.classList.toggle('em',!q);$('#dtk').classList.toggle('mt',mp.length>0);
+ const sw=D.dataset.s!=sel;if(sw){D.dataset.s=sel;$('#dtk').innerHTML=tkw(sel,120)}
+ $('#dif').innerHTML=`<h2 style="color:${q?r.g:'#8b90a0'}">Jeton ${r.n}</h2><p class="mu sm">Rareté ${sel+1} sur 7 · ${wp(sel)} % sur la roue</p><p>Possédés : <b>${q}</b></p>${ap.length?`<p class="bsb">⚡ ${ap.map(m=>'×'+m).join(' · ')} appliqué${ap.length>1?'s':''}</p>`:''}${mp.length?`<p class="bsb mtb">${mp.map(k=>MUT[k]?MUT[k].ic:'🧬').join(' ')} ${mp.length>1?mp.length+' mutations appliquées':'Mutation appliquée'}</p>`:''}`;
+ $('#dtb').innerHTML=`<h2>Table des gains</h2>${r.pay.map(x=>`<div class="row tr"><span>${(x[0]/T*100).toFixed(0)} % de chances</span><b>${f(x[1])} – ${f(x[2])} ◆</b></div>`).join('')}<p class="mu sm" style="margin:10px 0">Gain moyen : environ ${fm(ev)}</p><button class="btn" style="--c:${r.c}" ${q?'':'disabled'} data-a="use">Utiliser un jeton</button>`;
  if(sw){pop($('#dtk'));pop($('#dif'),{delay:60});pop($('#dtb'),{delay:120})}
+ rIw();
 }
-function render(){rTop();rPlay();rDash();rRew();rInv();pkR();rBank();rTrad()}
+function render(){if(ivClamp())save();rTop();rPlay();rDash();rRew();rInv();pkR();rBank();rTrad()}
 const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠'],['trad','Trad','⇄'],['bank','Banque','⌂'],['upd','Mise à jour','↻']];
 let entT=0;
 /* Entrée d’une page : les cartes arrivent en cascade ; le pavé de navigation glisse vers l’onglet actif */
@@ -831,13 +903,21 @@ function mvTi(first){document.querySelectorAll('nav').forEach(n=>{const t=n.quer
 function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.body.classList.toggle('arena',v=='play');document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v==v));mvTi();xNavScroll();entry(v);if(v=='upd')uSeen();scrollTo({top:0,behavior:'smooth'})}
 
 /* ═══════════════ ACTIONS (délégation d’événements : data-a="nom") ═══════════════ */
-const A={pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,xm:v=>{trM=v;rTrad()},xt:v=>{trT=v;rTrad()},xq:v=>{const i=$('#xq');if(i)i.value=Math.max(1,Math.floor(+i.max*v))},xop:v=>trOp(v=='+'?1:-1),xcf:v=>trConfirm(v!='0'),xcan:trCancelAsk,xcan2:trCancel,xinv:trInvite,xok:trAccept,xno:trDecline,xdone:xDoneClose,upub:uSave,ucan:uReset,uedit:uEdit,udel:uDel,udel2:uDel2,unv:()=>go('upd'),unx:uSeen,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,gok:giftClose,go,bet,spin,use,close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
+const A={pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,gmu:gmUse,gmr:gmRet,mua:muApply,xm:v=>{trM=v;rTrad()},xt:v=>{trT=v;rTrad()},xq:v=>{const i=$('#xq');if(i)i.value=Math.max(1,Math.floor(+i.max*v))},xop:v=>trOp(v=='+'?1:-1),xcf:v=>trConfirm(v!='0'),xcan:trCancelAsk,xcan2:trCancel,xinv:trInvite,xok:trAccept,xno:trDecline,xdone:xDoneClose,upub:uSave,ucan:uReset,uedit:uEdit,udel:uDel,udel2:uDel2,unv:()=>go('upd'),unx:uSeen,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,gok:giftClose,go,bet,spin,use,close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
  cat:v=>{S.cat=+v;save();rPlay();pop($('#odds'));pop($('#cn'))},
  q:v=>{const [a,b]=lim();setAmt(a+(b-a)*v)},
  sel:v=>{sel=+v;rInv()},
  hist:()=>withV(()=>hist('all')),hf:v=>withV(()=>hist(v)),
  pv:v=>{dv=v===ME?null:v;rDash();pop($('#tiles'))},
- at:v=>{if(!adminOK)return;admT=v||null;admPanel()},
+ at:v=>{if(!adminOK)return;admT=v||null;document.querySelectorAll('#mod [data-a=at]').forEach(b=>b.classList.toggle('on',(b.dataset.v||null)===admT));asm()}, /* mise à jour sur place : la fenêtre ne se rouvre plus, le défilement est conservé */
+ abs:v=>{admBo=+v;document.querySelectorAll('#abc .chip').forEach(b=>b.classList.toggle('on',+b.dataset.v==admBo));admInfo()},
+ ams:v=>{admMu=v;document.querySelectorAll('#amc .chip').forEach(b=>b.classList.toggle('on',b.dataset.v==admMu));admInfo()},
+ abg:()=>adm2(()=>{const n=aq2('abq');S.bst=S.bst||{};S.bst[admBo]=(S.bst[admBo]||0)+n;toast(`✔ ${n} boost ×${admBo} attribué${n>1?'s':''}`)}),
+ abr:()=>adm2(()=>{const n=aq2('abq'),r=admTake('bo',admBo,n);toast(r?`✔ ${r} boost ×${admBo} retiré${r>1?'s':''}${r<n?' (tout ce qui était possédé)':''}`:`Aucun boost ×${admBo} à retirer`)}),
+ amg:()=>adm2(()=>{const n=aq2('amq');S.mu=S.mu||{};S.mu[admMu]=(S.mu[admMu]||0)+n;toast(`✔ ${n} mutation ${MUT[admMu].n} attribuée${n>1?'s':''}`)}),
+ amr:()=>adm2(()=>{const n=aq2('amq'),r=admTake('mu',admMu,n);toast(r?`✔ ${r} mutation ${MUT[admMu].n} retirée${r>1?'s':''}${r<n?' (tout ce qui était possédé)':''}`:`Aucune mutation ${MUT[admMu].n} à retirer`)}),
+ agg:()=>adm2(()=>{const n=aq2('agq');S.gm=(S.gm||0)+n;gmLog('adm',null,n);toast(`✔ ${n} gemme${n>1?'s':''} attribuée${n>1?'s':''}`)}),
+ agr:()=>adm2(()=>{const n=aq2('agq'),r=admTake('gm',null,n);toast(r?`✔ ${r} gemme${r>1?'s':''} retirée${r>1?'s':''}${r<n?' (tout ce qui était possédé)':''}`:'Aucune gemme à retirer')}),
  ar:v=>{admSel=+v;document.querySelectorAll('#mod .it').forEach((e,i)=>e.classList.toggle('on',i==admSel))},
  ag:()=>adm2(()=>{const n=aqv();S.inv[admSel]=(S.inv[admSel]||0)+n;toast(`✔ ${n} jeton${n>1?'s':''} ${R[admSel].n} attribué${n>1?'s':''}`)}),
  ar2:()=>adm2(()=>{const n=Math.min(aqv(),S.inv[admSel]||0);S.inv[admSel]=(S.inv[admSel]||0)-n;toast(`✔ ${n} jeton${n>1?'s':''} ${R[admSel].n} retiré${n>1?'s':''}`)}),
@@ -883,30 +963,30 @@ function rPl(){
  const bar=$('#pl'),ids=Object.keys(PL);
  if(!ME||!ids.length){bar.innerHTML='';$('#dst2').textContent='';return}
  const cur=dv&&PL[dv]?dv:ME,p=PL[cur];
- const h=[ME,...ids].map(i=>`<button class="chip pc${i===cur?' on':''}" data-a="pv" data-v="${esc(i)}" title="${esc(i===ME?MYNAME:nm(i))}"><i class="sd${i===ME||online.has(i)?' on':''}"></i><span class="pn">${esc(i===ME?(MYNAME||'Moi'):nm(i))}</span>${i===ME?'<small class="mu">vous</small>':''}</button>`).join('');if(bar._h!==h){bar._h=h;bar.innerHTML=h}
- $('#dst2').textContent=cur===ME?'Vos statistiques':`Statistiques de ${nm(cur)} · ${online.has(cur)?'en ligne':'hors ligne'+(p.seen||p.ts?' · vu '+ago(Math.max(p.seen,p.ts)):'')}`;
+ const h=[ME,...ids].map(i=>`<button class="chip pc${i===cur?' on':''}" data-a="pv" data-v="${esc(i)}" title="${esc(i===ME?MYNAME:nm(i))}"><i class="sd${i===ME||isOn(i)?' on':''}"></i><span class="pn">${esc(i===ME?(MYNAME||'Moi'):nm(i))}</span>${i===ME?'<small class="mu">vous</small>':''}</button>`).join('');if(bar._h!==h){bar._h=h;bar.innerHTML=h}
+ $('#dst2').textContent=cur===ME?'Vos statistiques':`Statistiques de ${nm(cur)} · ${isOn(cur)?'en ligne':'hors ligne'+(p.seen||p.ts?' · vu '+ago(Math.max(p.seen,p.ts)):'')}`;
 }
-const asm=()=>{const e=$('#asm');if(e){const T=admT&&PL[admT]?PL[admT].n:S;e.textContent=`Solde : ${fm(T.bal)} · Tours de roue : ${T.sp} · Jetons : ${Object.values(T.inv).reduce((a,b)=>a+b,0)} · Boosts : ${Object.values(T.bst||{}).reduce((a,b)=>a+b,0)}`}},
+const asm=()=>{const e=$('#asm');if(e){const own=!(admT&&PL[admT]),T=own?S:PL[admT].n;e.textContent=`${own?'Mon compte':nm(admT)} · Solde : ${fm(T.bal)} · Tours de roue : ${T.sp} · Jetons : ${Object.values(T.inv).reduce((a,b)=>a+b,0)} · Boosts : ${Object.values(T.bst||{}).reduce((a,b)=>a+b,0)} · Mutations : ${Object.values(T.mu||{}).reduce((a,b)=>a+b,0)} · Gemmes : ${(T.gm||0)+gmSum(T.ga)}`}admInfo()},
  admTargets=()=>!OWN||!Object.keys(PL).length?'':`<h2>Compte à modifier</h2><div class="chips" style="margin:0 0 14px">${[null,...Object.keys(PL)].map(i=>`<button class="chip${(i||null)===admT?' on':''}" data-a="at" data-v="${i?esc(i):''}">${i?esc(nm(i)):'Mon compte'}</button>`).join('')}</div>`;
 function cloudSave(){if(!DB||!ME||RO)return;clearTimeout(cw);cw=setTimeout(pushCloud,700)}
 async function pushCloud(){
  if(!DB||!ME||RO)return;if(cb){cw=setTimeout(pushCloud,500);return}
- cb=1;try{await DB.doc('players/'+ME).set({s:JSON.parse(JSON.stringify(S)),ts:S.ts||(S.ts=Date.now()),seen:Date.now(),name:MYNAME})}catch(e){cloudErr(e)}cb=0}
-function markSeen(){if(DB&&ME&&!RO&&!cb)DB.doc('players/'+ME).update({seen:Date.now()}).catch(()=>{})}
+ cb=1;try{await DB.doc('players/'+ME).set({s:JSON.parse(JSON.stringify(S)),ts:S.ts||(S.ts=Date.now()),seen:nowS(),lt:Date.now(),dv:DEVID,srv:srvTs(),name:MYNAME})}catch(e){cloudErr(e)}cb=0}
+function markSeen(){if(!DB||!ME||RO||cb)return;DB.doc('players/'+ME).update({seen:nowS(),lt:Date.now(),dv:DEVID,srv:srvTs()}).catch(e=>{if(e&&e.code=='not-found')pushCloud()})}
 function cloudErr(e){if(RO||!e)return;if(['invalid_argument','revoked','permission-denied'].includes(e.code)){RO=1;toast('⚠ Enregistrement partagé refusé : votre e-mail n’est pas autorisé dans les règles Firebase. Votre partie reste sauvegardée sur cet appareil.')}}
 function adopt(v){S=norm(JSON.parse(JSON.stringify(v.s)));S.ts=v.ts;S.uid=ME;saveLocal();if(S.theme)document.documentElement.dataset.theme=S.theme;render();uNoteSoon();giftCheck();trAttach()}
 function onPlayers(snap){
  if(firstSnap&&snap.metadata.fromCache)return; // on attend la première réponse définitive du serveur
  let mine=0;const ids=new Set();
  snap.docs.forEach(d=>{const v=d.data();ids.add(d.id);if(!v||!v.s)return;
-  if(d.id===ME){mine=1;
+  if(d.id===ME){mine=1;if(v.dv===DEVID&&v.lt&&v.srv&&v.srv.toMillis)clockOff=Math.round(v.srv.toMillis()-v.lt); /* alignement sur l’horloge du serveur */
    if(firstSnap){firstSnap=0;if(S.uid!==ME||v.ts>(S.ts||0))adopt(v);else if((S.ts||0)>v.ts)pushCloud()} // nouvel appareil ou version plus récente : le serveur fait foi
    else if(v.ts>(S.ts||0))adopt(v)} // modification venue d’ailleurs (administration, autre appareil)
   else PL[d.id]={s:v.s,n:norm(v.s),ts:v.ts||0,seen:v.seen||0,name:v.name||''}});
  Object.keys(PL).forEach(i=>{if(!ids.has(i))delete PL[i]});
  if(firstSnap){firstSnap=0;if(!mine){S.uid=ME;S.ts=S.ts||Date.now();pushCloud()}} // première visite : création du compte avec la partie locale
  resolveNames();asm()}
-function resolveNames(){const ids=Object.keys(PL),n=Date.now();ids.forEach(i=>{NM[i]=PL[i].name||''});online=new Set(ids.filter(i=>n-(PL[i].seen||0)<75000));rDash();pkR()}
+function resolveNames(){Object.keys(PL).forEach(i=>{NM[i]=PL[i].name||''});presUpdate(true)}
 /* ── À REMPLIR : réglages Firebase (voir le guide) et e-mail de l’administrateur ── */
 const FB={apiKey:'AIzaSyCvjacJskITUq9sDS30PBY8J_Cyi4o_x8s',authDomain:'poker-7dbf5.firebaseapp.com',projectId:'poker-7dbf5',storageBucket:'poker-7dbf5.firebasestorage.app',messagingSenderId:'173552382822',appId:'1:173552382822:web:b39c07b0ef05d429954ea7'};
 const ADMIN_EMAIL='gosselinclement273@gmail.com';
@@ -931,8 +1011,7 @@ function cloudStart(u){
  OWN=!!ADMIN_EMAIL&&(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();
  DB=firebase.firestore();firstSnap=1;RO=0;
  DB.collection('players').onSnapshot(onPlayers,cloudErr);pokerInit();uStart();rUpd();trListen();
- setInterval(()=>{if(!document.hidden){markSeen();resolveNames()}},25000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)markSeen()});
+ presStart();
  toast('☁ Compte synchronisé : '+MYNAME,400)}
 function cloudInit(){
  try{
@@ -1004,9 +1083,10 @@ function pkEnd(){
  unT&&unT();unH&&unH();unT=unH=null;clearTimeout(nt);TID=null;T=null;HOLE=[];DK=[];hs=0;lastReq=0;kLk=-1;closeM();render()}
 function pkInvite(uid){
  if(TID||pkInv)return toast('Une invitation ou une partie est déjà en cours.');
+ if(!isOn(uid))return toast(nm(uid)+' est hors ligne : invitation impossible.');
  const buy=Math.floor(+($('#pkb')||{}).value||0);if(buy<200||buy>S.bal)return toast('Mise de départ invalide (200 minimum, votre solde maximum).');
  const id=DB.collection('invites').doc().id;pkInv=id;
- DB.collection('invites').doc(id).set({from:ME,fromName:MYNAME,to:uid,buy,st:'pending',ts:Date.now()}).catch(cloudErr);pkR();toast('♠ Invitation envoyée à '+nm(uid))}
+ DB.collection('invites').doc(id).set({from:ME,fromName:MYNAME,to:uid,buy,st:'pending',ts:nowS()}).catch(cloudErr);pkInvT=nowS();pkR();toast('♠ Invitation envoyée à '+nm(uid))}
 function hostMake(id,d){
  if(S.bal<d.buy){DB.collection('invites').doc(id).update({st:'cancel'});pkInv=null;pkR();return toast('Solde insuffisant.')}
  balQuiet=1;S.bal-=d.buy;S.pk={tid:id,buy:d.buy,ts:Date.now()};save();render();pkInv=null;
@@ -1032,7 +1112,7 @@ async function pkFix(){
   if(!s.exists){if(Date.now()-k.ts>50000){S.bal+=k.buy;delete S.pk;save();render();toast('♠ Mise remboursée (partie non démarrée).')}}
   else{const d=s.data();if(d.st=='closed'){settle(d.stk[d.p.indexOf(ME)]);render();toast('♠ Gains de la table encaissés.')}else if(!TID)pkOpen(k.tid)}}catch(e){}}
 function pokerInit(){
- DB.collection('invites').where('to','==',ME).onSnapshot(s=>s.docChanges().forEach(c=>{const d=c.doc.data();if(c.type=='added'&&d.st=='pending'&&Date.now()-d.ts<600000)invAsk(c.doc.id,d);else if(c.type=='modified'&&d.st=='cancel'&&invOpen==c.doc.id){invOpen=null;closeM();toast('L’invitation a été annulée.')}}),cloudErr);
+ DB.collection('invites').where('to','==',ME).onSnapshot(s=>s.docChanges().forEach(c=>{const d=c.doc.data();if(c.type=='added'&&d.st=='pending'&&nowS()-d.ts<18e4)invAsk(c.doc.id,d);else if(c.type=='modified'&&d.st=='cancel'&&invOpen==c.doc.id){invOpen=null;closeM();toast('L’invitation a été annulée.')}}),cloudErr);
  DB.collection('invites').where('from','==',ME).onSnapshot(s=>s.docChanges().forEach(c=>{const d=c.doc.data(),id=c.doc.id;if(id!=pkInv)return;
   if(d.st=='accepted')hostMake(id,d);else if(d.st=='declined'){pkInv=null;toast(nm(d.to)+' a refusé l’invitation.');pkR()}else if(d.st=='nofunds'){pkInv=null;toast(nm(d.to)+' n’a pas assez de jetons.');pkR()}}),cloudErr);
  setTimeout(pkFix,1500)}
@@ -1089,7 +1169,7 @@ function pkUp(){
   q('.knm').textContent=T.nm[k]+(k==i?' (vous)':'');q('.kav b').textContent=(T.nm[k]||'?')[0].toUpperCase();
   kSet(q('.kcs'),cs,p=='t'?0:1);kTw(q('.kst'),T.stk[k],'◆ ');
   q('.krl').textContent=sh?hd(ev([...T.show[k].split(' '),...T.comm])[0]):(T.stk[k]==0&&T.bets[k]>0&&!over?'Tapis':T.d==k?'Petite blind':'Grosse blind');
-  q('.kd').classList.toggle('on',T.d==k);q('.sd').classList.toggle('on',k==i||online.has(T.p[k]));
+  q('.kd').classList.toggle('on',T.d==k);q('.sd').classList.toggle('on',k==i||isOn(T.p[k]));
   el.classList.toggle('turn',T.turn==k&&T.ph=='bet');el.classList.toggle('win',over&&T.wn==k);el.classList.toggle('lose',over&&T.wn>=0&&T.wn!=k&&!sh);
   const bv=b.querySelector('b'),ai=T.stk[k]==0&&amt>0;
   if(amt){const was=b.classList.contains('on'),pv=bv._v||0;kTw(bv,amt);b.querySelector('small').textContent=ai?'Tapis':'Mise';b.classList.remove('sw');b.classList.add('on');b.classList.toggle('ai',ai);
@@ -1109,10 +1189,10 @@ function pkUp(){
  if(!can&&kOpen)kClose();
  const cd=$('#kCd');cd.classList.toggle('on',over);if(over&&ka._o!==T.n){ka._o=T.n;const bar=cd.firstChild;bar.style.animation='none';void bar.offsetWidth;bar.style.animation=''}}
 function kLobby(e){
- const ids=Object.keys(PL),sig=JSON.stringify([ids.map(i=>[i,nm(i),online.has(i)]),!!pkInv,S.bal>=200]),was=e.dataset.m=='l';
+ const ids=Object.keys(PL),sig=JSON.stringify([ids.map(i=>[i,nm(i),isOn(i)]),!!pkInv,S.bal>=200]),was=e.dataset.m=='l';
  if(was&&(e._s===sig||(document.activeElement&&document.activeElement.id=='pkb')))return;
  const el=$('#pkb'),pv=was&&el&&el.value?el.value:Math.min(S.bal,1000);e.dataset.m='l';e._s=sig;
- e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Texas Hold’em à deux</h2><p class="mu sm" style="margin-bottom:16px">Chaque joueur choisit sa propre mise de départ, prélevée sur son solde. Le gagnant d’une main ramasse le pot. En quittant la table, vous récupérez vos jetons.</p><label class="mu sm" for="pkb">Votre mise de départ (◆)</label><div class="stp" style="margin-top:6px"><button class="sb" data-s="-1" aria-label="Diminuer la mise">−</button><input class="in" id="pkb" type="number" inputmode="numeric" min="200" max="${S.bal}" step="100" value="${esc(pv)}"><button class="sb" data-s="1" aria-label="Augmenter la mise">+</button></div>${S.bal<200?'<p class="neg sm">Il vous faut au moins 200 ◆ pour jouer.</p>':''}<h2 style="margin-top:20px">Joueurs</h2>${ids.length?ids.map(i=>`<div class="lbr"><span class="pc2"><i class="sd${online.has(i)?' on':''}"></i><b class="pn">${esc(nm(i))}</b><span class="mu sm">${online.has(i)?'en ligne':'hors ligne'}</span></span><button class="btn s" data-a="pkinv" data-v="${esc(i)}"${pkInv||S.bal<200?' disabled':''}>Inviter</button></div>`).join(''):'<p class="mu">Aucun autre joueur pour l’instant.</p>'}${pkInv?'<p class="sm" style="margin-top:14px">⏳ En attente de réponse… <button class="chip" data-a="pkcx">Annuler</button></p>':''}</div>`}
+ e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Texas Hold’em à deux</h2><p class="mu sm" style="margin-bottom:16px">Chaque joueur choisit sa propre mise de départ, prélevée sur son solde. Le gagnant d’une main ramasse le pot. En quittant la table, vous récupérez vos jetons.</p><label class="mu sm" for="pkb">Votre mise de départ (◆)</label><div class="stp" style="margin-top:6px"><button class="sb" data-s="-1" aria-label="Diminuer la mise">−</button><input class="in" id="pkb" type="number" inputmode="numeric" min="200" max="${S.bal}" step="100" value="${esc(pv)}"><button class="sb" data-s="1" aria-label="Augmenter la mise">+</button></div>${S.bal<200?'<p class="neg sm">Il vous faut au moins 200 ◆ pour jouer.</p>':''}<h2 style="margin-top:20px">Joueurs</h2>${ids.length?ids.map(i=>`<div class="lbr"><span class="pc2"><i class="sd${isOn(i)?' on':''}"></i><b class="pn">${esc(nm(i))}</b><span class="mu sm">${isOn(i)?'en ligne':'hors ligne'}</span></span><button class="btn s" data-a="pkinv" data-v="${esc(i)}"${pkInv||S.bal<200||!isOn(i)?' disabled':''}>Inviter</button></div>`).join(''):'<p class="mu">Aucun autre joueur pour l’instant.</p>'}${pkInv?'<p class="sm" style="margin-top:14px">⏳ En attente de réponse… <button class="chip" data-a="pkcx">Annuler</button></p>':''}</div>`}
 function pkR(){
  const e=$('#pk');if(!e)return;
  if(!ME){e.dataset.m='';e.innerHTML='<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Saloon de poker</h2><p class="mu">Connectez-vous (icône 👤) pour jouer au poker à deux.</p></div>';return}
@@ -1195,17 +1275,18 @@ function bqTick(){const b=S.bk;if(!b)return;
 /* ═══════════════ CADEAUX : fenêtre centrale (3 s) quand l’administrateur crédite ce compte ═══════════════ */
 let gSh=0,gT=0;
 /* Côté administrateur : compare le compte avant/après et mémorise ce qui a été ajouté (cumulé tant que le joueur ne l’a pas vu) */
-function admGift(b0){const g={bal:Math.max(0,S.bal-b0.bal),sp:Math.max(0,S.sp-b0.sp),inv:{},bo:{}};
+function admGift(b0){const g={bal:Math.max(0,S.bal-b0.bal),sp:Math.max(0,S.sp-b0.sp),inv:{},bo:{},mu:{},gm:Math.max(0,(S.gm||0)-(b0.gm||0))};
  R.forEach((_,i)=>{const d=(S.inv[i]||0)-(b0.inv[i]||0);if(d>0)g.inv[i]=d});
  [2,4,8,16].forEach(m=>{const d=((S.bst||{})[m]||0)-((b0.bst||{})[m]||0);if(d>0)g.bo[m]=d});
- if(!g.bal&&!g.sp&&!Object.keys(g.inv).length&&!Object.keys(g.bo).length)return;
- const o=b0.gift;if(o){g.bal+=o.bal||0;g.sp+=o.sp||0;Object.keys(o.inv||{}).forEach(k=>g.inv[k]=(g.inv[k]||0)+o.inv[k]);Object.keys(o.bo||{}).forEach(k=>g.bo[k]=(g.bo[k]||0)+o.bo[k])}
+ Object.keys(MUT).forEach(k=>{const d=((S.mu||{})[k]||0)-((b0.mu||{})[k]||0);if(d>0)g.mu[k]=d});
+ if(!g.bal&&!g.sp&&!g.gm&&!Object.keys(g.inv).length&&!Object.keys(g.bo).length&&!Object.keys(g.mu).length)return;
+ const o=b0.gift;if(o){g.bal+=o.bal||0;g.sp+=o.sp||0;g.gm+=o.gm||0;Object.keys(o.inv||{}).forEach(k=>g.inv[k]=(g.inv[k]||0)+o.inv[k]);Object.keys(o.bo||{}).forEach(k=>g.bo[k]=(g.bo[k]||0)+o.bo[k]);Object.keys(o.mu||{}).forEach(k=>g.mu[k]=(g.mu[k]||0)+o.mu[k])}
  g.id=Date.now();S.gift=g}
 function giftCheck(){const g=S.gift;if(!g||g.id===gSh)return;
  const L=[];if(g.bal)L.push(`<div class="gfl"><i>◆</i><b>+${f(g.bal)}</b><span>de solde</span></div>`);
  if(g.sp)L.push(`<div class="gfl"><i>🎡</i><b>+${g.sp}</b><span>tour${g.sp>1?'s':''} de roue</span></div>`);
  Object.keys(g.inv||{}).forEach(i=>L.push(`<div class="gfl">${tk(+i,34)}<b>+${g.inv[i]}</b><span>jeton${g.inv[i]>1?'s':''} ${R[i].n}</span></div>`));
- Object.keys(g.bo||{}).forEach(m=>L.push(`<div class="gfl"><i>⚡</i><b>+${g.bo[m]}</b><span>boost ×${m}</span></div>`));if(!L.length)return;gSh=g.id;const o=$('#gift');if(o)o.remove();
+ Object.keys(g.bo||{}).forEach(m=>L.push(`<div class="gfl"><i>⚡</i><b>+${g.bo[m]}</b><span>boost ×${m}</span></div>`));Object.keys(g.mu||{}).forEach(k=>L.push(`<div class="gfl"><i>${MUT[k]?MUT[k].ic:'🧬'}</i><b>+${g.mu[k]}</b><span>mutation ${MUT[k]?MUT[k].n:esc(k)}</span></div>`));if(g.gm)L.push(`<div class="gfl"><i>💎</i><b>+${g.gm}</b><span>gemme${g.gm>1?'s':''}</span></div>`);if(!L.length)return;gSh=g.id;const o=$('#gift');if(o)o.remove();
  const e=document.createElement('div');e.id='gift';e.className='gfv';
  e.innerHTML=`<div class="glass gfw" role="dialog" aria-label="Cadeau de l’administrateur"><small class="mu">Cadeau de l’administrateur</small><h2>🎁 Vous avez reçu</h2><div class="gfs">${L.join('')}</div><button class="btn" data-a="gok" style="width:100%">Continuer</button><div class="gfb"><i></i></div></div>`;
  document.body.append(e);clearTimeout(gT);gT=setTimeout(giftClose,3000)}
@@ -1216,24 +1297,28 @@ setInterval(tick,1000);
    SÉQUESTRE : ce qu’un joueur place dans son offre sort aussitôt de son compte (S.tr.esc) ; il ne peut donc pas le dépenser ailleurs.
    Quand les deux joueurs ont confirmé LA MÊME version des offres, une transaction passe la session à « done » et chacun reçoit l’offre de l’autre.
    Si l’échange est annulé, chacun récupère exactement son séquestre. Chaque échange n’est appliqué qu’une seule fois (S.trD). */
-const ez=()=>({bal:0,sp:0,inv:{}});
-const trN=o=>{const r=ez();if(!o)return r;r.bal=Math.max(0,Math.floor(+o.bal||0));r.sp=Math.max(0,Math.floor(+o.sp||0));Object.keys(o.inv||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.inv[k]||0));if(n&&R[k])r.inv[k]=n});return r};
-const trEmpty=o=>!o.bal&&!o.sp&&!Object.keys(o.inv).length;
-const trOf=(o,k)=>k=='bal'?o.bal:k=='sp'?o.sp:(o.inv[k.slice(1)]||0);
-const trGet=k=>k=='bal'?S.bal:k=='sp'?S.sp:(S.inv[k.slice(1)]||0);
-const trPut=(o,k,q)=>{if(k=='bal')o.bal+=q;else if(k=='sp')o.sp+=q;else{const i=k.slice(1);o.inv[i]=(o.inv[i]||0)+q;if(o.inv[i]<=0)delete o.inv[i]}};
-const trSet=(k,q)=>{if(k=='bal')S.bal+=q;else if(k=='sp')S.sp+=q;else{const i=k.slice(1);S.inv[i]=(S.inv[i]||0)+q;if(S.inv[i]<=0)delete S.inv[i]}};
-const trBack=o=>{S.bal+=o.bal;S.sp+=o.sp;Object.keys(o.inv).forEach(k=>S.inv[k]=(S.inv[k]||0)+o.inv[k])};
-const trDiff=(a,b)=>{const r=ez();r.bal=Math.max(0,a.bal-b.bal);r.sp=Math.max(0,a.sp-b.sp);Object.keys(a.inv).forEach(k=>{const x=a.inv[k]-(b.inv[k]||0);if(x>0)r.inv[k]=x});return r};
+const ez=()=>({bal:0,sp:0,inv:{},bo:{},mu:{}});
+const trN=o=>{const r=ez();if(!o)return r;r.bal=Math.max(0,Math.floor(+o.bal||0));r.sp=Math.max(0,Math.floor(+o.sp||0));
+ Object.keys(o.inv||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.inv[k]||0));if(n&&R[k])r.inv[k]=n});
+ Object.keys(o.bo||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.bo[k]||0));if(n&&[2,4,8,16].includes(+k))r.bo[k]=n});
+ Object.keys(o.mu||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.mu[k]||0));if(n&&MUT[k])r.mu[k]=n});return r};
+const trEmpty=o=>!o.bal&&!o.sp&&!Object.keys(o.inv).length&&!Object.keys(o.bo).length&&!Object.keys(o.mu).length;
+/* Clés d’objets échangeables : bal, sp, i<rareté>, B<multiplicateur> (boost), M<clé> (mutation) */
+const trOf=(o,k)=>k=='bal'?o.bal:k=='sp'?o.sp:k[0]=='B'?(o.bo[k.slice(1)]||0):k[0]=='M'?(o.mu[k.slice(1)]||0):(o.inv[k.slice(1)]||0);
+const trGet=k=>k=='bal'?S.bal:k=='sp'?S.sp:k[0]=='B'?((S.bst||{})[k.slice(1)]||0):k[0]=='M'?((S.mu||{})[k.slice(1)]||0):(S.inv[k.slice(1)]||0);
+const trPut=(o,k,q)=>{if(k=='bal'){o.bal+=q;return}if(k=='sp'){o.sp+=q;return}const a=k[0]=='B'?o.bo:k[0]=='M'?o.mu:o.inv,i=k.slice(1);a[i]=(a[i]||0)+q;if(a[i]<=0)delete a[i]};
+const trSet=(k,q)=>{if(k=='bal'){S.bal+=q;return}if(k=='sp'){S.sp+=q;return}const a=k[0]=='B'?(S.bst||(S.bst={})):k[0]=='M'?(S.mu||(S.mu={})):S.inv,i=k.slice(1);a[i]=(a[i]||0)+q;if(a[i]<=0)delete a[i]};
+const trBack=o=>{S.bal+=o.bal;S.sp+=o.sp;[['inv',S.inv],['bo',S.bst||(S.bst={})],['mu',S.mu||(S.mu={})]].forEach(([c,t])=>Object.keys(o[c]).forEach(i=>t[i]=(t[i]||0)+o[c][i]))};
+const trDiff=(a,b)=>{const r=ez();r.bal=Math.max(0,a.bal-b.bal);r.sp=Math.max(0,a.sp-b.sp);['inv','bo','mu'].forEach(c=>Object.keys(a[c]).forEach(k=>{const x=a[c][k]-(b[c][k]||0);if(x>0)r[c][k]=x}));return r};
 const trErr=e=>toast(e&&e.code=='permission-denied'?'⚠ Échange refusé par Firebase (règles Firestore).':'⚠ Échange impossible pour le moment, réessayez.');
-const TRT=()=>[{k:'bal',n:'Argent',h:'<i class="xic">◆</i>'},{k:'sp',n:'Roues',h:'<i class="xic">🎡</i>'},...R.map((r,i)=>({k:'i'+i,n:r.n,h:tk(i,34)}))];
+const TRT=()=>[{k:'bal',n:'Argent',h:'<i class="xic">◆</i>'},{k:'sp',n:'Roues',h:'<i class="xic">🎡</i>'},...R.map((r,i)=>({k:'i'+i,n:r.n,h:tk(i,34)})),...[2,4,8,16].map(m=>({k:'B'+m,n:'Boost ×'+m,h:'<i class="xic">⚡</i>'})),...Object.keys(MUT).map(k=>({k:'M'+k,n:MUT[k].n,h:`<i class="xic">${MUT[k].ic}</i>`}))];
 let trId=null,trD=null,trUn=null,trM='+',trT='bal',trBusy=0,trFirst=0,trAskId=null;
 const xNavScroll=()=>{const t=document.querySelector('#bnav .tab.on');if(t&&innerWidth<761)t.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})};
-const xItems=o=>trEmpty(o)?'<p class="mu sm">Rien pour l’instant</p>':[o.bal?`<div class="xi"><i class="xic">◆</i><b>${f(o.bal)}</b></div>`:'',o.sp?`<div class="xi"><i class="xic">🎡</i><b>${f(o.sp)}</b></div>`:'',...Object.keys(o.inv).map(k=>`<div class="xi">${tk(+k,30)}<b>×${f(o.inv[k])}</b><span class="mu sm">${R[k].n}</span></div>`)].join('');
+const xItems=o=>trEmpty(o)?'<p class="mu sm">Rien pour l’instant</p>':[o.bal?`<div class="xi"><i class="xic">◆</i><b>${f(o.bal)}</b></div>`:'',o.sp?`<div class="xi"><i class="xic">🎡</i><b>${f(o.sp)}</b></div>`:'',...Object.keys(o.inv).map(k=>`<div class="xi">${tk(+k,30)}<b>×${f(o.inv[k])}</b><span class="mu sm">${R[k].n}</span></div>`),...Object.keys(o.bo).map(m=>`<div class="xi"><i class="xic">⚡</i><b>×${m}</b><span class="mu sm">Boost · ${f(o.bo[m])}</span></div>`),...Object.keys(o.mu).map(k=>`<div class="xi"><i class="xic">${MUT[k]?MUT[k].ic:'🧬'}</i><b>${MUT[k]?MUT[k].n:esc(k)}</b><span class="mu sm">${f(o.mu[k])}</span></div>`)].join('');
 
 /* ── Invitations ── */
 function trListen(){DB.collection('tables').where('trTo','==',ME).onSnapshot(q=>q.docChanges().forEach(c=>{const d=c.doc.data();
-  if(d.st=='invite'&&c.type!='removed'&&Date.now()-d.ts<6e5&&!S.tr&&trAskId!=d.id)trAsk(d);
+  if(d.st=='invite'&&c.type!='removed'&&nowS()-d.ts<18e4&&!S.tr&&trAskId!=d.id)trAsk(d);
   else if(d.st!='invite'&&trAskId==d.id){trAskId=null;closeM();toast('L’invitation d’échange a été annulée.')}}),trErr);
  trAttach()}
 const trAttach=()=>{if(DB&&S.tr&&S.tr.id!=trId)trOpen(S.tr.id)};
@@ -1243,9 +1328,9 @@ async function trAccept(id){trAskId=null;if(S.tr){closeM();return toast('Un éch
   S.tr={id,esc:ez()};save();await r.update({st:'open'});closeM();trOpen(id);go('trad')}
  catch(e){S.tr=null;save();trErr(e)}}
 function trDecline(id){trAskId=null;closeM();DB.doc('tables/'+id).update({st:'declined'}).catch(trErr)}
-async function trInvite(uid){if(S.tr)return toast('Un échange est déjà en cours.');
+async function trInvite(uid){if(S.tr)return toast('Un échange est déjà en cours.');if(!isOn(uid))return toast(nm(uid)+' est hors ligne : invitation impossible.');
  const id='tr_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
- try{S.tr={id,esc:ez()};save();await DB.doc('tables/'+id).set({id,trade:1,a:ME,b:uid,na:MYNAME,nb:nm(uid),trTo:uid,st:'invite',ts:Date.now(),ver:0,o:{},ok:{}});trOpen(id);toast('🤝 Invitation envoyée à '+nm(uid))}
+ try{S.tr={id,esc:ez()};save();await DB.doc('tables/'+id).set({id,trade:1,a:ME,b:uid,na:MYNAME,nb:nm(uid),trTo:uid,st:'invite',ts:nowS(),ver:0,o:{},ok:{}});trOpen(id);toast('🤝 Invitation envoyée à '+nm(uid))}
  catch(e){S.tr=null;save();trErr(e)}}
 
 /* ── Session ── */
@@ -1273,6 +1358,7 @@ function trApply(d){
 function trPopup(rec,who){const L=[];if(rec.bal)L.push(`<div class="gfl"><i>◆</i><b>+${f(rec.bal)}</b><span>de solde</span></div>`);
  if(rec.sp)L.push(`<div class="gfl"><i>🎡</i><b>+${f(rec.sp)}</b><span>tour${rec.sp>1?'s':''} de roue</span></div>`);
  Object.keys(rec.inv).forEach(i=>L.push(`<div class="gfl">${tk(+i,34)}<b>+${rec.inv[i]}</b><span>jeton${rec.inv[i]>1?'s':''} ${R[i].n}</span></div>`));
+ Object.keys(rec.bo||{}).forEach(m=>L.push(`<div class="gfl"><i>⚡</i><b>+${rec.bo[m]}</b><span>boost ×${m}</span></div>`));Object.keys(rec.mu||{}).forEach(k=>L.push(`<div class="gfl"><i>${MUT[k]?MUT[k].ic:'🧬'}</i><b>+${rec.mu[k]}</b><span>mutation ${MUT[k]?MUT[k].n:esc(k)}</span></div>`));
  const o=$('#trp');if(o)o.remove();const e=document.createElement('div');e.id='trp';e.className='gfv';
  e.innerHTML=`<div class="glass gfw" role="dialog" aria-label="Échange terminé"><small class="mu">Échange avec ${esc(who||'l’autre joueur')}</small><h2>🤝 Échange terminé</h2><div class="gfs">${L.join('')||'<p class="mu">Vous n’avez rien reçu cette fois.</p>'}</div><button class="btn" data-a="xdone" style="width:100%">Continuer</button><div class="gfb"><i style="animation-duration:4s"></i></div></div>`;
  document.body.append(e);clearTimeout(trPopup._t);trPopup._t=setTimeout(xDoneClose,4000);if(L.length)celebrate('#5ee0d0')}
@@ -1294,8 +1380,8 @@ function trCancelAsk(){if(!trId)return;openM(`<div class="mh"><h2>Annuler l’é
 async function trCancel(){closeM();const id=trId;if(!id)return;try{await DB.doc('tables/'+id).update({st:'cancel'})}catch(e){trErr(e);return}trReturn(id,'Échange annulé : vos éléments vous sont rendus.')}
 
 /* ── Affichage : salon / invitation envoyée / salle d’échange (structure construite une fois, mises à jour ciblées) ── */
-function xLobby(e){const ids=Object.keys(PL),sig=JSON.stringify([ids.map(i=>[i,nm(i),online.has(i)]),!!S.tr]);if(e.dataset.m=='l'&&e._s===sig)return;e.dataset.m='l';e._s=sig;
- e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Échanger avec un joueur</h2><p class="mu sm" style="margin-bottom:6px">Invitez un joueur, placez chacun vos offres (argent, tours de roue, jetons), puis confirmez tous les deux. L’échange est instantané ; en cas d’annulation, chacun récupère exactement ce qu’il avait déposé.</p><h2 style="margin-top:20px">Joueurs</h2>${ids.length?ids.map(i=>`<div class="lbr"><span class="pc2"><i class="sd${online.has(i)?' on':''}"></i><b class="pn">${esc(nm(i))}</b><span class="mu sm">${online.has(i)?'en ligne':'hors ligne'}</span></span><button class="btn s" data-a="xinv" data-v="${esc(i)}"${S.tr?' disabled':''}>Inviter</button></div>`).join(''):'<p class="mu">Aucun autre joueur pour l’instant.</p>'}</div>`}
+function xLobby(e){const ids=Object.keys(PL),sig=JSON.stringify([ids.map(i=>[i,nm(i),isOn(i)]),!!S.tr]);if(e.dataset.m=='l'&&e._s===sig)return;e.dataset.m='l';e._s=sig;
+ e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Échanger avec un joueur</h2><p class="mu sm" style="margin-bottom:6px">Invitez un joueur, placez chacun vos offres (argent, tours de roue, jetons), puis confirmez tous les deux. L’échange est instantané ; en cas d’annulation, chacun récupère exactement ce qu’il avait déposé.</p><h2 style="margin-top:20px">Joueurs</h2>${ids.length?ids.map(i=>`<div class="lbr"><span class="pc2"><i class="sd${isOn(i)?' on':''}"></i><b class="pn">${esc(nm(i))}</b><span class="mu sm">${isOn(i)?'en ligne':'hors ligne'}</span></span><button class="btn s" data-a="xinv" data-v="${esc(i)}"${S.tr||!isOn(i)?' disabled':''}>Inviter</button></div>`).join(''):'<p class="mu">Aucun autre joueur pour l’instant.</p>'}</div>`}
 function xBuild(e){e.dataset.m='r';e.dataset.id=trId;e._s='';
  e.innerHTML=`<div class="xr"><div class="xh"><div><small class="mu">Échange avec</small><h2 id="xn"></h2></div><button class="chip" data-a="xcan">Annuler l’échange</button></div><div class="xg"><div class="xl2"><div class="glass p xo"><div class="xoh"><b>Votre offre</b><span class="xs" id="xs-me"></span></div><div class="xit" id="xi-me"></div></div><div class="glass p xo"><div class="xoh"><b id="xon">Son offre</b><span class="xs" id="xs-ot"></span></div><div class="xit" id="xi-ot"></div></div></div><div class="glass p xw"><div class="xbs"><button class="xb" data-a="xm" data-v="+" aria-label="Ajouter à mon offre">+</button><button class="xb" data-a="xm" data-v="=" aria-label="Confirmer">=</button><button class="xb" data-a="xm" data-v="-" aria-label="Retirer de mon offre">−</button></div><div class="xc" id="xc"></div></div></div></div>`}
 function xFill(id,o){const e=$(id),h=xItems(o);if(e._h!==h){e._h=h;e.innerHTML=h}}
@@ -1303,7 +1389,7 @@ function xcRender(mo,oo,mOk,oOk,on){
  const c=$('#xc'),T=TRT(),av=k=>trM=='-'?trOf(mo,k):trGet(k);
  document.querySelectorAll('.xb').forEach(b=>b.classList.toggle('on',b.dataset.v==trM));
  if(trM!='='&&!av(trT)){const f0=T.find(t=>av(t.k)>0);if(f0)trT=f0.k}
- const sig=trM=='='?['=',JSON.stringify(mo),JSON.stringify(oo),mOk,oOk,trD.ver,on].join('|'):[trM,trT,JSON.stringify(mo),S.bal,S.sp,JSON.stringify(S.inv)].join('|');
+ const sig=trM=='='?['=',JSON.stringify(mo),JSON.stringify(oo),mOk,oOk,trD.ver,on].join('|'):[trM,trT,JSON.stringify(mo),S.bal,S.sp,JSON.stringify([S.inv,S.bst,S.mu])].join('|');
  if(c._s===sig)return;c._s=sig;
  if(trM=='='){const none=trEmpty(mo)&&trEmpty(oo);
   c.innerHTML=`<div class="xsum"><small class="mu">Vous donnez</small><div class="xit">${xItems(mo)}</div></div><div class="xsum"><small class="mu">Vous recevez</small><div class="xit">${xItems(oo)}</div></div><p class="sm ${mOk?'pos':'mu'}">${mOk&&oOk?'Finalisation de l’échange…':mOk?`✓ Confirmé · en attente de ${esc(on)}`:oOk?`${esc(on)} a confirmé : à vous !`:'Vérifiez les deux offres. Toute modification annule les confirmations.'}</p><button class="btn" data-a="xcf" data-v="${mOk?0:1}"${!mOk&&none?' disabled':''} style="width:100%;--c:${mOk?'#8b90a0':'#5b6cff'}">${mOk?'Modifier ma confirmation':'Confirmer l’échange'}</button>`}
@@ -1312,6 +1398,7 @@ function xcRender(mo,oo,mOk,oOk,on){
  c.classList.remove('xa');void c.offsetWidth;c.classList.add('xa')}
 function rTrad(){const e=$('#xt');if(!e)return;
  if(!ME){e.dataset.m='';e.innerHTML='<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Échange</h2><p class="mu">Connectez-vous (icône 👤) pour échanger avec un autre joueur.</p></div>';return}
+ if(!trId&&S.tr&&DB)trAttach(); /* échange en cours non rattaché (rechargement) : on le reprend au lieu d’un salon verrouillé */
  if(!trId){xLobby(e);return}
  if(!trD){if(e.dataset.m!='w'){e.dataset.m='w';e.innerHTML='<div class="glass p" style="max-width:640px;margin:0 auto;text-align:center"><p class="mu">Connexion à l’échange…</p></div>'}return}
  if(trD.st=='invite'){const k='i'+trId;if(e.dataset.m!=k){e.dataset.m=k;e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto;text-align:center"><h2>Invitation envoyée</h2><p class="mu" style="margin-bottom:14px">⏳ En attente de la réponse de <b>${esc(trD.nb||'l’autre joueur')}</b>…</p><button class="btn s" data-a="xcan2">Annuler l’invitation</button></div>`}return}
@@ -1321,6 +1408,86 @@ function rTrad(){const e=$('#xt');if(!e)return;
  xFill('#xi-me',mo);xFill('#xi-ot',oo);
  [['me',mOk],['ot',oOk]].forEach(([k,v])=>{const p=$('#xs-'+k);p.textContent=v?'✓ Confirmé':'En réflexion…';p.classList.toggle('ok',v)});
  xcRender(mo,oo,mOk,oOk,on||'l’autre joueur')}
+
+/* ═══════════════ PRÉSENCE : source unique du statut « en ligne » ═══════════════
+   Cause des anciennes incohérences : le statut était figé au moment de la dernière lecture (Set « online »), recalculé seulement par un onglet visible,
+   comparé à l’horloge d’un autre appareil, et seules les Statistiques et le Poker étaient rafraîchis (pas Trad ; ni le Poker ne bloquait les hors ligne).
+   Désormais : un battement de cœur (« seen ») toutes les 20 s, un statut calculé à l’heure courante à chaque lecture (isOn), horloges alignées sur le serveur,
+   et un rafraîchissement commun (Stats, Poker, Trad, administration) dès que le statut d’un joueur change. */
+const PRES={beat:20000,ttl:90000},DEVID=Math.random().toString(36).slice(2,10);let clockOff=0,pkInvT=0;
+const srvTs=()=>{try{return firebase.firestore.FieldValue.serverTimestamp()}catch(e){return null}};
+const nowS=()=>Date.now()+clockOff,isOn=i=>i===ME||!!(PL[i]&&nowS()-(PL[i].seen||0)<PRES.ttl);
+function presUpdate(force){const nx=new Set(Object.keys(PL).filter(isOn)),sg=JSON.stringify([...nx].sort()),ch=force===true||sg!==PRES.sg;PRES.sg=sg;online=nx;if(ch)rPres()}
+function rPres(){rDash();pkR();rTrad();admInfo()}
+function presStart(){markSeen();setInterval(markSeen,PRES.beat);setInterval(presUpdate,5000);
+ const wake=()=>{markSeen();presUpdate(true)};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});addEventListener('online',wake);addEventListener('focus',wake);addEventListener('pageshow',wake);
+ addEventListener('pagehide',()=>{if(DB&&ME&&!RO)DB.doc('players/'+ME).update({seen:0}).catch(()=>{})})}
+/* Expiration des invitations restées sans réponse (3 min) : plus de salon bloqué */
+function xTick(){const n=nowS();
+ if(trD&&trD.st=='invite'&&trD.a===ME&&n-(trD.ts||0)>18e4)trCancel();
+ if(pkInv&&pkInvT&&n-pkInvT>18e4){const id=pkInv;pkInv=null;pkInvT=0;DB.collection('invites').doc(id).update({st:'cancel'}).catch(()=>{});pkR();toast('Invitation au poker expirée.')}}
+
+/* ═══════════════ MUTATIONS (définition) et outils d’administration ═══════════════ */
+const MUT={noel:{n:'Noël',ic:'🎄',d:'Duplique la roue quand le jeton est utilisé : une seconde roue, au décor de Noël, ajoute son propre gain.'}};
+const gmSum=ga=>Object.values(ga||{}).reduce((a,b)=>a+(+b||0),0),aq2=id=>cl(parseInt(($('#'+id)||{}).value)||1,1,999);
+/* Retrait précis : d’abord le stock, puis ce qui est déjà appliqué / placé. Renvoie la quantité réellement retirée. */
+function admTake(kind,key,n){let r=0;
+ if(kind=='bo'||kind=='mu'){const st=kind=='bo'?(S.bst||(S.bst={})):(S.mu||(S.mu={})),ap=kind=='bo'?(S.tb||(S.tb={})):(S.ma||(S.ma={})),t=Math.min(n,st[key]||0);
+  if(t){st[key]-=t;if(!st[key])delete st[key];r+=t}
+  if(r<n)Object.keys(ap).forEach(i=>{ap[i]=ap[i].filter(x=>{if(r<n&&String(x)==String(key)){r++;return false}return true});if(!ap[i].length)delete ap[i]})}
+ else{const t=Math.min(n,S.gm||0);S.gm=(S.gm||0)-t;r+=t;
+  if(r<n){const ga=S.ga||(S.ga={});Object.keys(ga).sort((a,b)=>ga[b]-ga[a]).forEach(k=>{while(r<n&&ga[k]>0){ga[k]--;r++}if(!ga[k])delete ga[k]})}
+  if(r)gmLog('adm',null,-r)}
+ return r}
+function admInfo(){const T=admT&&PL[admT]?PL[admT].n:S,set=(id,t)=>{const e=$('#'+id);if(e)e.textContent=t};
+ const bs=T.bst||{},ap=T.tb||{},ca=m=>Object.values(ap).reduce((a,l)=>a+l.filter(x=>x==m).length,0),mu=T.mu||{},ma=T.ma||{},cm=k=>Object.values(ma).reduce((a,l)=>a+l.filter(x=>x==k).length,0);
+ set('abi',[2,4,8,16].map(m=>`×${m} : ${bs[m]||0}${ca(m)?` (+${ca(m)} appliqué${ca(m)>1?'s':''})`:''}`).join(' · '));
+ set('ami',Object.keys(MUT).map(k=>`${MUT[k].n} : ${mu[k]||0}${cm(k)?` (+${cm(k)} appliquée${cm(k)>1?'s':''})`:''}`).join(' · '));
+ set('agi',`En stock : ${T.gm||0} · Placées par le joueur : ${gmSum(T.ga)}`)}
+
+/* ═══════════════ GEMMES : +5 points de probabilité par gemme, réellement utilisés par le tirage ═══════════════
+   S.gm = gemmes disponibles · S.ga = gemmes placées par issue {indice : nombre} · S.gl = journal des opérations.
+   Chaque gemme ajoute EXACTEMENT 5 points à son issue ; les issues sans gemme se répartissent le reste proportionnellement à leur probabilité d’origine, pour un total de 100 %.
+   Une gemme n’est consommée que si l’allocation est valide (jamais plus de 100 %) ; en cas d’échec, rien n’est modifié. */
+const GEM=.05,gmBase=()=>MUL.map(x=>x[1]/MS);
+function gmProbs(ga){const p0=gmBase(),n=p0.length,t=p0.slice(),bo=[];let B=0;
+ for(let i=0;i<n;i++){const g=Math.max(0,Math.floor(+(ga||{})[i]||0));if(g){t[i]=p0[i]+GEM*g;bo.push(i);B+=t[i]}}
+ if(!bo.length)return t;
+ const ot=p0.map((_,i)=>i).filter(i=>!bo.includes(i)),P0=ot.reduce((a,i)=>a+p0[i],0),Rm=1-B;
+ if(Rm<-1e-9||(!ot.length&&Math.abs(Rm)>1e-9))return null;
+ ot.forEach(i=>t[i]=P0>0?p0[i]*Math.max(0,Rm)/P0:0);return t}
+const gmW=()=>gmProbs(S.ga)||gmBase();
+function gmLog(a,k,n){S.gl=S.gl||[];S.gl.unshift({t:Date.now(),a,k,n});S.gl.length=Math.min(S.gl.length,30)}
+function gmUse(v){const k=+v;if(!MUL[k])return;
+ if(!((S.gm||0)>0)){toast('Aucune gemme disponible.');return}
+ const ga=Object.assign({},S.ga);ga[k]=(ga[k]||0)+1;
+ if(!gmProbs(ga)){toast('Probabilité maximale atteinte : gemme conservée.');return}
+ const s0=JSON.stringify([S.gm,S.ga,S.gl]);
+ try{S.gm--;S.ga=ga;gmLog('use',k,1);save();render()}
+ catch(e){const o=JSON.parse(s0);S.gm=o[0];S.ga=o[1];S.gl=o[2];render();toast('⚠ Échec : gemme conservée.')}}
+function gmRet(v){const k=+v;if(!((S.ga||{})[k]>0))return;const s0=JSON.stringify([S.gm,S.ga,S.gl]);
+ try{S.ga[k]--;if(!S.ga[k])delete S.ga[k];S.gm=(S.gm||0)+1;gmLog('ret',k,1);save();render()}
+ catch(e){const o=JSON.parse(s0);S.gm=o[0];S.ga=o[1];S.gl=o[2];render()}}
+
+/* ═══════════════ INVENTAIRE : halo des jetons mutés, cohérence boosts / mutations, fenêtres dédiées ═══════════════ */
+const tkw=(i,s)=>`<div class="tkw">${tk(i,s)}<i class="mtr"></i><b class="mtp"></b></div>`;
+/* Un boost ou une mutation appliqué(e) ne peut pas dépasser le nombre de jetons possédés : l’excédent retourne en stock (rien n’est perdu) */
+function ivClamp(){let ch=0;[['tb','bst'],['ma','mu']].forEach(([ap,st])=>{const A=S[ap]||(S[ap]={}),T=S[st]||(S[st]={});Object.keys(A).forEach(i=>{const q=S.inv[i]||0,a=A[i];while(a.length>q){const m=a.pop();T[m]=(T[m]||0)+1;ch=1}if(!a.length)delete A[i]})});return ch}
+function muApply(key){const i=sel,q=S.inv[i]||0;S.ma=S.ma||{};const mp=S.ma[i]||(S.ma[i]=[]);
+ if(!((S.mu||{})[key]>0)){if(!mp.length)delete S.ma[i];return toast('Mutation indisponible.')}
+ if(!q||mp.length>=q){if(!mp.length)delete S.ma[i];return toast(q?'Chaque jeton ne peut recevoir qu’une seule mutation.':'Il faut posséder ce jeton.')}
+ S.mu[key]--;if(!S.mu[key])delete S.mu[key];mp.push(key);save();render();toast(`${MUT[key].ic} Mutation ${MUT[key].n} appliquée sur un jeton ${R[i].n}`)}
+function rIw(){const e=$('#iw');if(!e)return;
+ const r=R[sel],q=S.inv[sel]||0,ap=(S.tb&&S.tb[sel])||[],mp=(S.ma&&S.ma[sel])||[],bs=S.bst||{},nb=[2,4,8,16].filter(m=>bs[m]>0),mu=S.mu||{},nk=Object.keys(MUT).filter(k=>mu[k]>0),canB=q>ap.length,canM=q>mp.length,
+  tokLine=`Jeton sélectionné : <b style="color:${q?r.g:'#8b90a0'}">${r.n}</b> · ${q?q+' possédé'+(q>1?'s':''):'aucun possédé'}`;
+ const boost=`<div class="glass p iwc"><h2>⚡ Boosts</h2>${nb.length?`<div class="bsc">${nb.map(m=>`<button class="bsk" data-a="bsa" data-v="${m}"${canB?'':' disabled'}>×${m}<small>${bs[m]}</small></button>`).join('')}</div><p class="mu sm">${tokLine}${q?' · '+(q-ap.length)+' sans boost':''}. Un clic applique le boost sur ce jeton : à son utilisation, le gain est multiplié.</p>`:'<p class="mu sm">Aucun boost pour l’instant. Les boosts reçus apparaîtront ici.</p>'}${Object.keys(S.tb||{}).length?`<div class="iwl">${Object.keys(S.tb).map(i=>`<div class="iwr">${tk(+i,34)}<span>${R[i].n}</span><b>${S.tb[i].map(m=>'×'+m).join(' · ')}</b></div>`).join('')}</div>`:''}</div>`;
+ const muta=`<div class="glass p iwc"><h2>🧬 Mutations</h2>${nk.length?nk.map(k=>`<div class="mur"><i class="mui">${MUT[k].ic}</i><div><b>${MUT[k].n}</b> <span class="mu sm">×${mu[k]}</span><p class="mu sm">${MUT[k].d}</p></div><button class="btn s" data-a="mua" data-v="${k}"${canM?'':' disabled'}>Appliquer</button></div>`).join('')+`<p class="mu sm">${tokLine}${q?' · '+(q-mp.length)+' sans mutation':''}. Appliquer une mutation ne consomme ni n’utilise le jeton.</p>`:'<p class="mu sm">Aucune mutation pour l’instant. Les mutations reçues apparaîtront ici, séparées des boosts.</p>'}</div>`;
+ const mt=Object.keys(S.ma||{}).filter(i=>S.ma[i].length&&(S.inv[i]||0)>0);
+ const muted=`<div class="glass p iwc"><h2>✨ Jetons mutés</h2>${mt.length?`<div class="iwl">${mt.map(i=>`<div class="iwr" data-a="sel" data-v="${i}" role="button" tabindex="0"><div class="tkw mt">${tk(+i,48)}<i class="mtr"></i><b class="mtp"></b></div><span>${R[i].n}</span><b>${Object.entries(S.ma[i].reduce((o,k)=>(o[k]=(o[k]||0)+1,o),{})).map(([k,n])=>`${MUT[k]?MUT[k].ic:'🧬'} ${MUT[k]?MUT[k].n:esc(k)} ×${n}`).join(' · ')}</b></div>`).join('')}</div>`:'<p class="mu sm">Aucun jeton muté. Appliquez une mutation à un jeton : il apparaîtra ici avec son halo animé.</p>'}</div>`;
+ const ga=S.ga||{},pl=gmSum(ga),W=gmW(),gl=(S.gl||[]).slice(0,5);
+ const gems=`<div class="glass p iwc"><h2>💎 Gemmes</h2><div class="gmrow"><div><b class="gmbig">${S.gm||0}</b><small class="mu">disponible${(S.gm||0)>1?'s':''}</small></div><div><b class="gmbig">${pl}</b><small class="mu">placée${pl>1?'s':''}</small></div></div>${pl?`<div class="iwl">${Object.keys(ga).sort((a,b)=>a-b).map(k=>`<div class="iwr"><b>${mx(MUL[k][0])}</b><span>${OUT[k]}</span><b>💎${ga[k]} · +${ga[k]*5} pts → ${(W[k]*100).toFixed(1).replace('.',',')} %</b></div>`).join('')}</div>`:''}${gl.length?`<div class="gml">${gl.map(x=>`<small class="mu">${new Date(x.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${x.a=='use'?'placée sur '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='ret'?'reprise de '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.n>0?'reçue (administration) +'+x.n:'retirée (administration) '+x.n}</small>`).join('')}</div>`:''}<p class="mu sm">Placez vos gemmes dans « Jouer », sur l’issue de votre choix : chaque gemme ajoute 5 points de probabilité. Seule l’administration peut en donner ou en retirer.</p></div>`;
+ const h=boost+muta+muted+gems;if(e._h!==h){e._h=h;e.innerHTML=h}}
 
 /* ═══════════════ DÉMARRAGE ═══════════════ */
 if(S.theme)document.documentElement.dataset.theme=S.theme;
