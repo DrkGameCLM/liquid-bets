@@ -483,6 +483,23 @@ body.arena .bg u{opacity:1}
 .snw3{background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 2.2px,transparent 3.2px);background-size:61px 67px;animation:xsn3 6.5s linear infinite}
 @keyframes xsn1{to{background-position:12px 41px}}@keyframes xsn2{to{background-position:-9px 29px}}@keyframes xsn3{to{background-position:18px 67px}}
 @media(max-width:560px){.glass.dr.dual{padding:18px 10px 16px}.dws{gap:8px}.dr.dual .dwc{padding:28px 6px 10px}.dr.dual .dl li{font-size:clamp(16px,4.6vw,24px)}}
+/* ═══ PRÊT : demande d’argent à son frère ═══ */
+.lnw{max-width:720px;margin:0 auto;display:grid;gap:16px}
+.lnh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.lnh>div{min-width:0}.lnh b{font-size:17px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lns{flex:none;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;color:var(--mu);border:1px solid var(--bd);background:var(--g2);white-space:nowrap}
+.lns.w{color:#d98a00;border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.14)}
+.lns.ok{color:var(--ok);border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.14)}
+.lns.ko{color:var(--ko);border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.14)}
+.lnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.lnt>div{min-width:0;padding:10px 14px;border-radius:16px;background:var(--g2);border:1px solid var(--bd)}
+.lnt b{display:block;font-size:clamp(15px,2vw,19px);line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.lnt .hl{border-color:#6aa8ff;box-shadow:0 0 0 2px rgba(106,168,255,.22),0 8px 22px -10px #6aa8ff}
+.lnc.act{box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 0 2px rgba(245,158,11,.55),0 18px 44px var(--sh)}
+.lnc p+p,.lnx p+p{margin-top:8px}
+.lnl{display:block;margin:12px 0 6px}
+.lnc .bt,.lnx .bt,.mod .bt{margin-top:12px}
+/* Tablette : le 9e onglet ne doit pas ajouter une ligne à l’en-tête */
+@media(min-width:761px) and (max-width:900px){.tab{padding:8px 5px;font-size:12px}header.glass{gap:6px}}
 </style>
 </head>
 <body>
@@ -555,6 +572,12 @@ body.arena .bg u{opacity:1}
   <h1>Trad</h1>
   <p class="mu" style="margin:-8px 4px 16px">Échangez de l’argent, des tours de roue et des jetons avec un autre joueur, en toute sécurité.</p>
   <div id="xt"></div>
+ </section>
+ <!-- ═ PRÊT ═ -->
+ <section class="v" id="v-loan">
+  <h1>Prêt</h1>
+  <p class="mu" style="margin:-8px 4px 16px">Demandez de l’argent à votre frère : il accepte ou refuse et fixe librement son taux d’intérêt, puis vous confirmez (ou annulez) les conditions avant que la somme ne vous soit versée.</p>
+  <div id="ln"></div>
  </section>
  <section class="v" id="v-bank">
   <h1>Banque</h1>
@@ -681,7 +704,7 @@ let qSl=qSlot();
 function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick();xTick()}
 
 /* ═══════════════ ÉTAT + PERSISTANCE (localStorage, sauvegarde à chaque action) ═══════════════ */
-const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:[0,0,0,0,0],inv:{},done:{},cv:null,tr:null,trD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,us:null,gift:null,bk:{a:0,t:0,e:0},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
+const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:[0,0,0,0,0],inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,us:null,gift:null,bk:{a:0,t:0,e:0},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
 function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.rv=o.rv||1;d.st=Object.assign(def().st,o.st);rvMig(d)}}catch(e){}return d}
 let S=load(),busy=0,wb=0,am=0,sel=0,admSel=0,admBo=2,admMu='noel',adminOK=0;
 const saveLocal=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}};
@@ -974,16 +997,16 @@ function rInv(){
  if(sw){pop($('#dtk'));pop($('#dif'),{delay:60});pop($('#dtb'),{delay:120})}
  rIw();
 }
-function render(){if(mdMig(S))saveLocal();rTop();rPlay();rDash();rRew();rInv();pkR();rBank();rTrad()}
-const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠'],['trad','Trad','⇄'],['bank','Banque','⌂'],['upd','Mise à jour','↻']];
+function render(){if(mdMig(S))saveLocal();rTop();rPlay();rDash();rRew();rInv();pkR();rBank();rTrad();rLoan()}
+const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠'],['trad','Trad','⇄'],['loan','Prêt','⇨'],['bank','Banque','⌂'],['upd','Mise à jour','↻']];
 let entT=0;
 /* Entrée d’une page : les cartes arrivent en cascade ; le pavé de navigation glisse vers l’onglet actif */
 function entry(v){const e=$('#v-'+v);e.querySelectorAll('.cat,.tile,.it,.ob,.p').forEach((x,i)=>x.style.setProperty('--k',i));e.classList.add('ent');clearTimeout(entT);entT=setTimeout(()=>e.classList.remove('ent'),1500)}
 function mvTi(first){document.querySelectorAll('nav').forEach(n=>{const t=n.querySelector('.tab.on'),i=n.querySelector('.ti');if(!t||!i)return;if(first)i.style.transition='none';i.style.left=t.offsetLeft+'px';i.style.top=t.offsetTop+'px';i.style.width=t.offsetWidth+'px';i.style.height=t.offsetHeight+'px';if(first){void i.offsetWidth;i.style.transition=''}})}
-function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.body.classList.toggle('arena',v=='play');document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v==v));mvTi();xNavScroll();entry(v);if(v=='upd')uSeen();scrollTo({top:0,behavior:'smooth'})}
+function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.body.classList.toggle('arena',v=='play');document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v==v));mvTi();xNavScroll();entry(v);if(v=='upd')uSeen();lnBadge();scrollTo({top:0,behavior:'smooth'})}
 
 /* ═══════════════ ACTIONS (délégation d’événements : data-a="nom") ═══════════════ */
-const A={pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,gmu:gmUse,gmr:gmRet,mua:v=>modApply('k',v),mdb:v=>{const [m,...k]=v.split('|');modApply('b',m,k.join('|'))},mdm:v=>{const [m,...k]=v.split('|');modApply('k',m,k.join('|'))},xm:v=>{trM=v;rTrad()},xt:v=>{trT=v;rTrad()},xq:v=>{const i=$('#xq');if(i)i.value=Math.max(1,Math.floor(+i.max*v))},xop:v=>trOp(v=='+'?1:-1),xcf:v=>trConfirm(v!='0'),xcan:trCancelAsk,xcan2:trCancel,xinv:trInvite,xok:trAccept,xno:trDecline,xdone:xDoneClose,upub:uSave,ucan:uReset,uedit:uEdit,udel:uDel,udel2:uDel2,unv:()=>go('upd'),unx:uSeen,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,gok:giftClose,go,bet,spin,use:v=>use(v),close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
+const A={lnsend:lnSend,lnto:v=>{lnTo=v;rLoan()},lnq:v=>{const i=$('#lna');if(i)i.value=v},lnrq:v=>{const [id,p,r]=v.split('|'),i=$('#lnr-'+p+'-'+id);if(i){i.value=r;lnPrev(i)}},lnok:lnAccept,lnno:lnDecline,lnyes:lnConfirm,lnx:lnCancelAsk,lnx2:lnCancel,lnrp:lnRepayAsk,lnrp2:lnRepay,pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,gmu:gmUse,gmr:gmRet,mua:v=>modApply('k',v),mdb:v=>{const [m,...k]=v.split('|');modApply('b',m,k.join('|'))},mdm:v=>{const [m,...k]=v.split('|');modApply('k',m,k.join('|'))},xm:v=>{trM=v;rTrad()},xt:v=>{trT=v;rTrad()},xq:v=>{const i=$('#xq');if(i)i.value=Math.max(1,Math.floor(+i.max*v))},xop:v=>trOp(v=='+'?1:-1),xcf:v=>trConfirm(v!='0'),xcan:trCancelAsk,xcan2:trCancel,xinv:trInvite,xok:trAccept,xno:trDecline,xdone:xDoneClose,upub:uSave,ucan:uReset,uedit:uEdit,udel:uDel,udel2:uDel2,unv:()=>go('upd'),unx:uSeen,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,gok:giftClose,go,bet,spin,use:v=>use(v),close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
  cat:v=>{S.cat=+v;save();rPlay();pop($('#odds'));pop($('#cn'))},
  q:v=>{const [a,b]=lim();setAmt(a+(b-a)*v)},
  sel:v=>{sel=+v;rInv()},
@@ -1016,7 +1039,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'){closeM();A.dok()}if(
 document.addEventListener('input',e=>{if(e.target.id=='rng')setAmt(e.target.value)});
 /* Appui : onde lumineuse sur tout élément interactif ; boutons − / + avec répétition quand on maintient */
 let rep=0,rp2=0;
-const stepIt=b=>{const i=b.parentElement.querySelector('input'),st=+i.step||1,v=cl((+i.value||0)+(+b.dataset.s)*st,i.min===''?-1e12:+i.min,i.max===''?1e12:+i.max);i.value=v;if(i.id=='amt')setAmt(v)},stopS=()=>{clearTimeout(rep);clearTimeout(rp2)};
+const stepIt=b=>{const i=b.parentElement.querySelector('input'),st=+i.step||1,v=cl((+i.value||0)+(+b.dataset.s)*st,i.min===''?-1e12:+i.min,i.max===''?1e12:+i.max);i.value=v;if(i.id=='amt')setAmt(v);if(i.classList.contains('lnr'))lnPrev(i)},stopS=()=>{clearTimeout(rep);clearTimeout(rp2)};
 document.addEventListener('pointerdown',e=>{
  const t=e.target.closest&&e.target.closest('.btn,.chip,.tab,.x,.sb,.cat,.it');if(!t||t.disabled)return;
  const r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('i');
@@ -1054,7 +1077,7 @@ async function pushCloud(){
  cb=1;try{await DB.doc('players/'+ME).set({s:JSON.parse(JSON.stringify(S)),ts:S.ts||(S.ts=Date.now()),seen:nowS(),lt:Date.now(),dv:DEVID,srv:srvTs(),name:MYNAME})}catch(e){cloudErr(e)}cb=0}
 function markSeen(){if(!DB||!ME||RO||cb)return;DB.doc('players/'+ME).update({seen:nowS(),lt:Date.now(),dv:DEVID,srv:srvTs()}).catch(e=>{if(e&&e.code=='not-found')pushCloud()})}
 function cloudErr(e){if(RO||!e)return;if(['invalid_argument','revoked','permission-denied'].includes(e.code)){RO=1;toast('⚠ Enregistrement partagé refusé : votre e-mail n’est pas autorisé dans les règles Firebase. Votre partie reste sauvegardée sur cet appareil.')}}
-function adopt(v){S=norm(JSON.parse(JSON.stringify(v.s)));S.ts=v.ts;S.uid=ME;saveLocal();if(S.theme)document.documentElement.dataset.theme=S.theme;render();uNoteSoon();giftCheck();trAttach()}
+function adopt(v){S=norm(JSON.parse(JSON.stringify(v.s)));S.ts=v.ts;S.uid=ME;saveLocal();if(S.theme)document.documentElement.dataset.theme=S.theme;render();uNoteSoon();giftCheck();trAttach();lnSweep()}
 function onPlayers(snap){
  if(firstSnap&&snap.metadata.fromCache)return; // on attend la première réponse définitive du serveur
  let mine=0;const ids=new Set();
@@ -1065,7 +1088,7 @@ function onPlayers(snap){
   else PL[d.id]={s:v.s,n:norm(v.s),ts:v.ts||0,seen:v.seen||0,name:v.name||''}});
  Object.keys(PL).forEach(i=>{if(!ids.has(i))delete PL[i]});
  if(firstSnap){firstSnap=0;if(!mine){S.uid=ME;S.ts=S.ts||Date.now();pushCloud()}} // première visite : création du compte avec la partie locale
- resolveNames();asm()}
+ resolveNames();asm();lnSweep()}
 function resolveNames(){Object.keys(PL).forEach(i=>{NM[i]=PL[i].name||''});presUpdate(true)}
 /* ── À REMPLIR : réglages Firebase (voir le guide) et e-mail de l’administrateur ── */
 const FB={apiKey:'AIzaSyCvjacJskITUq9sDS30PBY8J_Cyi4o_x8s',authDomain:'poker-7dbf5.firebaseapp.com',projectId:'poker-7dbf5',storageBucket:'poker-7dbf5.firebasestorage.app',messagingSenderId:'173552382822',appId:'1:173552382822:web:b39c07b0ef05d429954ea7'};
@@ -1090,7 +1113,7 @@ function cloudStart(u){
  ME=u.uid;MYNAME=u.displayName||(u.email||'').split('@')[0];
  OWN=!!ADMIN_EMAIL&&(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();
  DB=firebase.firestore();firstSnap=1;RO=0;
- DB.collection('players').onSnapshot(onPlayers,cloudErr);pokerInit();uStart();rUpd();trListen();
+ DB.collection('players').onSnapshot(onPlayers,cloudErr);pokerInit();uStart();rUpd();trListen();lnListen();
  presStart();
  toast('☁ Compte synchronisé : '+MYNAME,400)}
 function cloudInit(){
@@ -1538,7 +1561,7 @@ const PRES={beat:20000,ttl:90000},DEVID=Math.random().toString(36).slice(2,10);l
 const srvTs=()=>{try{return firebase.firestore.FieldValue.serverTimestamp()}catch(e){return null}};
 const nowS=()=>Date.now()+clockOff,isOn=i=>i===ME||!!(PL[i]&&nowS()-(PL[i].seen||0)<PRES.ttl);
 function presUpdate(force){const nx=new Set(Object.keys(PL).filter(isOn)),sg=JSON.stringify([...nx].sort()),ch=force===true||sg!==PRES.sg;PRES.sg=sg;online=nx;if(ch)rPres()}
-function rPres(){rDash();pkR();rTrad();admInfo()}
+function rPres(){rDash();pkR();rTrad();rLoan();admInfo()}
 function presStart(){markSeen();setInterval(markSeen,PRES.beat);setInterval(presUpdate,5000);
  const wake=()=>{markSeen();presUpdate(true)};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});addEventListener('online',wake);addEventListener('focus',wake);addEventListener('pageshow',wake);
@@ -1547,6 +1570,162 @@ function presStart(){markSeen();setInterval(markSeen,PRES.beat);setInterval(pres
 function xTick(){const n=nowS();
  if(trD&&trD.st=='invite'&&trD.a===ME&&n-(trD.ts||0)>18e4)trCancel();
  if(pkInv&&pkInvT&&n-pkInvT>18e4){const id=pkInv;pkInv=null;pkInvT=0;DB.collection('invites').doc(id).update({st:'cancel'}).catch(()=>{});pkR();toast('Invitation au poker expirée.')}}
+
+/* ═══════════════ PRÊT : demander de l’argent à son frère ═══════════════
+   Collection Firestore « loans » (règles à ajouter dans la console Firebase). Chaque joueur n’écrit que SON compte :
+   le document sert de messagerie et chaque côté applique sa part UNE seule fois (marques S.lnD).
+   a = emprunteur (le demandeur) · b = prêteur (le frère).
+   req    : demande envoyée
+   offer  : le frère accepte et fixe son taux ; la somme est mise en séquestre chez lui (S.lnE)
+   active : l’emprunteur confirme les conditions et reçoit la somme
+   repaid : remboursé (le prêteur reçoit somme + intérêts)
+   declined : refus du frère · cancel : annulé (le séquestre revient au prêteur) */
+const LNM=1e9,LNR=1000,lnN=x=>Math.max(0,Math.floor(+x||0)),lnInt=(a,r)=>Math.round(a*r/100),lnPc=r=>String(r).replace('.',','),
+ lnRate=v=>{const r=parseFloat(String(v).replace(',','.'));return isFinite(r)&&r>=0&&r<=LNR?Math.round(r*100)/100:null};
+let LN={},lnUn=[],lnTo=null,lnBusy=0,lnLast=5,lnWarn=0;const lnNote=new Set();
+const lnDone=k=>(S.lnD||[]).includes(k),lnMark=k=>{const a=S.lnD||(S.lnD=[]);if(!a.includes(k)){a.unshift(k);if(a.length>150)a.length=150}},
+ lnAct=d=>(d.b===ME&&d.st=='req')||(d.a===ME&&d.st=='offer'),
+ lnTarget=()=>{const ids=Object.keys(PL);return lnTo&&PL[lnTo]?lnTo:ids[0]||null},
+ lnErr=e=>{const c=e&&e.code;toast(c=='permission-denied'?'⚠ Prêt refusé par Firebase : ajoutez les règles de la collection « loans ».':c=='state'?'Ce prêt a déjà changé d’état : la page est à jour.':'⚠ Action impossible pour le moment, réessayez.')},
+ lnDate=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+
+/* ── Écoute des prêts où je suis emprunteur (a) ou prêteur (b) ── */
+function lnListen(){lnUn.forEach(u=>u());lnUn=[];LN={};
+ const h=q=>{q.docChanges().forEach(c=>{if(c.type=='removed')delete LN[c.doc.id];else LN[c.doc.id]=Object.assign({},c.doc.data(),{id:c.doc.id})});lnSweep()},
+  er=e=>{if(!lnWarn){lnWarn=1;lnErr(e)}};
+ lnUn=[DB.collection('loans').where('a','==',ME).onSnapshot(h,er),DB.collection('loans').where('b','==',ME).onSnapshot(h,er)]}
+/* Applique ma part de chaque prêt (idempotent), notifie, puis rafraîchit. Attend que mon compte soit chargé (firstSnap) pour ne rien écraser. */
+function lnSweep(){
+ if(!DB||!ME||firstSnap)return;
+ const L=Object.values(LN);let ch=0;
+ L.forEach(d=>{ch|=lnApply(d)});L.forEach(d=>{ch|=lnNotify(d)});
+ if(ch){save();render()}else rLoan();
+ const mh=document.querySelector('#ov.on #mod [data-lnm]');if(mh){const d=LN[mh.dataset.lnm];if(!d||d.st!=mh.dataset.lns)closeM()} /* la fenêtre ouverte ne correspond plus à l’état du prêt */}
+function lnApply(d){const id=d.id,E=S.lnE||(S.lnE={});let ch=0;
+ if(d.b===ME){
+  if((d.st=='active'||d.st=='repaid')&&E[id]!=null){delete E[id];ch=1} /* le séquestre a été versé à l’emprunteur */
+  if(d.st=='cancel'&&E[id]!=null){S.bal+=lnN(E[id]);delete E[id];balQuiet=1;ch=1} /* annulé : le séquestre me revient */
+  if(d.st=='repaid'&&!lnDone(id+':out')){S.bal+=lnN(d.tot);lnMark(id+':out');ch=1}}
+ if(d.a===ME&&(d.st=='active'||d.st=='repaid')&&!lnDone(id+':in')){S.bal+=lnN(d.amt);lnMark(id+':in');ch=1}
+ return ch}
+function lnNotify(d){const id=d.id,me=d.a===ME?'a':d.b===ME?'b':'';if(!me)return 0;
+ const raw=(me=='a'?d.nb:d.na)||'Votre frère',k='n:'+id+':'+d.st;
+ if((d.st=='req'&&me=='b')||(d.st=='offer'&&me=='a')){ /* à traiter : annoncé une fois par session (la carte et le point rouge restent) */
+  if(lnNote.has(k))return 0;lnNote.add(k);
+  toast(me=='b'?`💸 ${raw} vous demande ${fm(lnN(d.amt))}`:`📩 ${raw} vous propose des conditions de prêt`);
+  if(!document.querySelector('#ov.on'))lnModal(d);
+  return 0}
+ const m=me=='a'?(d.st=='declined'?`${raw} a refusé votre demande de prêt.`:d.st=='cancel'&&d.by=='b'?`${raw} a retiré son offre de prêt.`:'')
+  :(d.st=='cancel'&&d.by=='a'?(d.rate!=null?`${raw} a annulé le prêt : votre argent vous est rendu.`:`${raw} a annulé sa demande.`):d.st=='active'?`✔ ${raw} a accepté vos conditions : ${fm(lnN(d.tot))} à recevoir.`:d.st=='repaid'?`💰 ${raw} vous a remboursé ${fm(lnN(d.tot))}.`:'');
+ if(m&&!lnDone(k)){lnMark(k);toast(m);return 1}
+ return 0}
+
+/* ── Affichage ── */
+const lnTiles=a=>`<div class="lnt">${a.map(x=>`<div${x[2]?' class="hl"':''}><small class="mu">${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>`,
+ lnTerms=d=>lnTiles([['Montant',fm(lnN(d.amt))],['Taux',lnPc(d.rate)+' %'],['Intérêts',fm(lnN(d.itr))],['À rembourser',fm(lnN(d.tot)),1]]),
+ lnPv=(d,r)=>r==null?`<p class="neg sm">Taux invalide : entre 0 et ${f(LNR)} %.</p>`:lnTiles([['Prêté',fm(lnN(d.amt))],['Intérêts · '+lnPc(r)+' %',fm(lnInt(lnN(d.amt),r))],['À rembourser',fm(lnN(d.amt)+lnInt(lnN(d.amt),r)),1]]);
+function lnPrev(t){const d=LN[t.dataset.id],o=t.closest('.lnx'),v=o&&o.querySelector('.lnpv');if(d&&v){const r=lnRate(t.value);if(r!=null)lnLast=r;v.innerHTML=lnPv(d,r)}}
+document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('lnr'))lnPrev(t)});
+function lnHead(d){const me=d.a===ME?'a':'b',ot=esc((me=='a'?d.nb:d.na)||'—'),
+ pl={req:me=='b'?['À traiter','w']:['En attente','w'],offer:me=='a'?['À confirmer','w']:['En attente','w'],active:['En cours',''],repaid:['Remboursé','ok'],declined:['Refusé','ko'],cancel:['Annulé','ko']}[d.st]||['—',''];
+ return `<div class="lnh"><div><small class="mu">${me=='a'?'Prêt demandé à':'Demande de'} · ${lnDate(d.ts)}</small><b>${ot}</b></div><span class="lns ${pl[1]}">${pl[0]}</span></div>`}
+/* Contenu d’un prêt selon mon rôle et son état. p = « p » (page) ou « m » (fenêtre de notification) : sert à distinguer les identifiants des champs */
+function lnBody(d,p){
+ const id=esc(d.id),me=d.a===ME?'a':'b',ot=esc((me=='a'?d.nb:d.na)||(me=='a'?'Votre frère':'Un joueur')),amt=lnN(d.amt),tot=lnN(d.tot),st=d.st,ok=S.bal>=tot;
+ if(st=='req'){
+  if(me=='a')return `<p>Vous demandez <b>${fm(amt)}</b> à <b>${ot}</b>.</p><p class="mu sm">⏳ En attente de sa réponse : il peut accepter ou refuser, et fixera son taux d’intérêt. Rien n’est débité ni versé tant que vous n’avez pas confirmé ses conditions.</p><div class="bt"><button class="btn s" data-a="lnx" data-v="${id}">Annuler la demande</button></div>`;
+  const can=S.bal>=amt,iid=`lnr-${p}-${id}`;
+  return `<div class="lnx"><p><b>${ot}</b> vous demande <b>${fm(amt)}</b>.</p>${can?'<p class="mu sm">Fixez librement votre taux d’intérêt : un seul versement, calculé sur le montant prêté. La somme est mise de côté dès que vous envoyez vos conditions.</p>':`<p class="neg sm">Solde insuffisant : vous avez ${fm(S.bal)}. Vous pouvez seulement refuser.</p>`}<label class="mu sm lnl" for="${iid}">Taux d’intérêt (%)</label><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer le taux">−</button><input class="in lnr" id="${iid}" data-id="${id}" data-keep type="number" inputmode="decimal" min="0" max="${LNR}" step="any" value="${lnLast}" aria-label="Taux d’intérêt en pourcentage"><button class="sb" data-s="1" aria-label="Augmenter le taux">+</button></div><div class="q4">${[0,5,10,20].map(r=>`<button class="btn s" data-a="lnrq" data-v="${id}|${p}|${r}">${r} %</button>`).join('')}</div><div class="lnpv">${lnPv(d,lnLast)}</div><div class="bt"><button class="btn" style="--c:#16a34a" data-a="lnok" data-v="${id}|${p}"${can?'':' disabled'}>Accepter et proposer ces conditions</button><button class="btn s" data-a="lnno" data-v="${id}">Refuser</button></div></div>`}
+ if(st=='offer'){
+  if(me=='a')return `<p><b>${ot}</b> accepte de vous prêter <b>${fm(amt)}</b> aux conditions suivantes :</p>${lnTerms(d)}<p class="mu sm">En acceptant, ${fm(amt)} sont versés sur votre solde et vous vous engagez à rembourser <b>${fm(tot)}</b> à ${ot}, quand vous le souhaitez, depuis cette page. En annulant, le prêt est supprimé définitivement et rien n’est versé.</p><div class="bt"><button class="btn" style="--c:#16a34a" data-a="lnyes" data-v="${id}">Accepter et m’engager à rembourser</button><button class="btn" style="--c:#e11d48" data-a="lnx" data-v="${id}">Annuler le prêt</button></div>`;
+  return `<p>Vos conditions ont été envoyées à <b>${ot}</b>. ⏳ En attente de sa confirmation.</p>${lnTerms(d)}<p class="mu sm">🔒 ${fm(amt)} sont mis de côté jusqu’à sa réponse.</p><div class="bt"><button class="btn s" data-a="lnx" data-v="${id}">Retirer mon offre</button></div>`}
+ if(st=='active')return me=='a'
+  ?`${lnTerms(d)}<p class="mu sm">Prêt confirmé${d.ta?' le '+lnDate(d.ta):''}. Vous pouvez rembourser quand vous voulez.</p>${ok?'':`<p class="neg sm">Il vous manque ${fm(tot-S.bal)} pour rembourser.</p>`}<div class="bt"><button class="btn" data-a="lnrp" data-v="${id}"${ok?'':' disabled'}>Rembourser ${fm(tot)}</button></div>`
+  :`${lnTerms(d)}<p class="mu sm">Prêt confirmé${d.ta?' le '+lnDate(d.ta):''} : <b>${ot}</b> vous doit <b>${fm(tot)}</b>. Le remboursement arrivera sur votre solde.</p>`;
+ if(st=='repaid')return `${lnTerms(d)}<p class="pos">✓ Remboursé${d.tr?' le '+lnDate(d.tr):''} : ${me=='a'?'−':'+'}${fm(tot)}.</p>`;
+ if(st=='declined')return `<p class="mu">${me=='a'?`${ot} a refusé votre demande de ${fm(amt)}.`:`Vous avez refusé la demande de ${ot} (${fm(amt)}).`}</p>`;
+ return `<p class="mu">${d.by==me?'Vous avez annulé':ot+' a annulé'} ${d.rate!=null?'ce prêt':'cette demande'} (${fm(amt)}).${d.rate!=null&&me=='b'?' Votre argent vous a été rendu.':''}</p>`}
+/* Notification : demande reçue (frère) ou récapitulatif des conditions (demandeur) */
+function lnModal(d){const req=d.st=='req';
+ openM(`<div class="mh" data-lnm="${esc(d.id)}" data-lns="${d.st}"><h2>${req?'💸 Demande de prêt':'📩 Conditions de votre prêt'}</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div>${lnBody(d,'m')}`)}
+function lnForm(L){
+ const ids=Object.keys(PL),to=lnTarget(),pend=L.some(d=>d.a===ME&&(d.st=='req'||d.st=='offer'));
+ if(!ids.length)return `<div class="glass p"><h2>Demander un prêt</h2><p class="mu">Aucun autre joueur pour l’instant : votre frère doit d’abord se connecter avec son compte (icône 👤).</p></div>`;
+ if(pend)return `<div class="glass p"><h2>Demander un prêt</h2><p class="mu">Une demande est déjà en cours : terminez-la (ci-dessous) avant d’en faire une nouvelle.</p></div>`;
+ const pick=ids.length>1?`<div class="chips" style="margin:0 0 12px">${ids.map(i=>`<button class="chip pc${i===to?' on':''}" data-a="lnto" data-v="${esc(i)}"><i class="sd${isOn(i)?' on':''}"></i><span class="pn">${esc(nm(i))}</span></button>`).join('')}</div>`
+  :`<div class="lbr" style="margin:0 0 12px"><span class="pc2"><i class="sd${isOn(to)?' on':''}"></i><b class="pn">${esc(nm(to))}</b><span class="mu sm">${isOn(to)?'en ligne':'hors ligne'}</span></span></div>`;
+ return `<div class="glass p"><h2>Demander un prêt${ids.length>1?'':' à votre frère'}</h2>${pick}<div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer le montant">−</button><input class="in" id="lna" data-keep type="number" inputmode="numeric" min="1" max="${LNM}" step="100" placeholder="Montant (◆)" aria-label="Montant demandé"><button class="sb" data-s="1" aria-label="Augmenter le montant">+</button></div><div class="q4">${[1e3,5e3,1e4,5e4].map(n=>`<button class="btn s" data-a="lnq" data-v="${n}">${f(n)}</button>`).join('')}</div><p class="mu sm" style="margin-bottom:4px">Votre frère reçoit la demande, l’accepte ou la refuse et fixe son taux d’intérêt. Vous voyez ensuite le récapitulatif et confirmez (ou annulez) : tant que vous n’avez pas confirmé, rien n’est versé.</p><button class="btn big" data-a="lnsend">Envoyer la demande</button></div>`}
+function lnBadge(){const n=Object.values(LN).filter(lnAct).length,on=n>0&&!$('#v-loan').classList.contains('on');document.querySelectorAll('.tab[data-v=loan]').forEach(t=>t.classList.toggle('nw',on))}
+function rLoan(){const e=$('#ln');if(!e)return;
+ if(!ME){const h='<div class="lnw"><div class="glass p"><h2>Prêt</h2><p class="mu">Connectez-vous (icône 👤) pour emprunter à votre frère ou lui prêter de l’argent.</p></div></div>';if(e._s!==h){e._s=h;e.innerHTML=h}lnBadge();return}
+ const L=Object.values(LN).sort((a,b)=>(lnAct(b)-lnAct(a))||((b.ts||0)-(a.ts||0))).slice(0,30),
+  sig=JSON.stringify([L.map(d=>[d.id,d.st,d.amt,d.rate,d.tot,d.by||'',d.ta||0,d.tr||0]),Object.keys(PL).map(i=>[i,nm(i),isOn(i)]),lnTarget(),S.bal]);
+ if(e._s===sig){lnBadge();return}
+ const keep={},fa=document.activeElement&&e.contains(document.activeElement)?document.activeElement.id:'';
+ e.querySelectorAll('input[data-keep]').forEach(i=>{keep[i.id]=i.value});
+ e._s=sig;
+ e.innerHTML=`<div class="lnw">${lnForm(L)}${L.length?'<h2 style="margin:6px 4px -6px">Mes prêts</h2>'+L.map(d=>`<div class="glass p lnc${lnAct(d)?' act':''}">${lnHead(d)}${lnBody(d,'p')}</div>`).join(''):'<p class="mu" style="text-align:center">Aucun prêt pour l’instant.</p>'}</div>`;
+ Object.keys(keep).forEach(k=>{const i=document.getElementById(k);if(i){i.value=keep[k];if(i.classList.contains('lnr'))lnPrev(i)}});
+ if(fa){const i=document.getElementById(fa);if(i)i.focus()}
+ lnBadge()}
+
+/* ── Actions ── */
+/* Changement d’état atomique : échoue (code « state ») si le prêt n’est plus dans l’un des états attendus */
+function lnTx(id,from,patch){return DB.runTransaction(async tx=>{const r=DB.doc('loans/'+id),q=await tx.get(r);if(!q.exists)throw{code:'state'};if(!from.includes(q.data().st))throw{code:'state'};tx.update(r,patch)})}
+function lnAsk(t,p,ok,act,id,danger){openM(`<div class="mh"><h2>${t}</h2></div><p class="mu" style="margin-bottom:16px">${p}</p><div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn s" data-a="close">Retour</button><button class="btn" style="--c:${danger?'#e11d48':'#16a34a'}" data-a="${act}" data-v="${esc(id)}">${ok}</button></div>`)}
+/* 1. L’emprunteur envoie sa demande */
+async function lnSend(){
+ if(!DB||!ME)return toast('Connectez-vous pour demander un prêt.');
+ const to=lnTarget();if(!to)return toast('Aucun frère à qui demander.');
+ const amt=Math.floor(+($('#lna')||{}).value||0);
+ if(amt<1||amt>LNM)return toast(`Indiquez un montant entre 1 et ${f(LNM)} ◆.`);
+ if(lnBusy||Object.values(LN).some(d=>d.a===ME&&(d.st=='req'||d.st=='offer')))return toast('Une demande est déjà en cours.');
+ lnBusy=1;
+ try{const id='ln_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+  await DB.doc('loans/'+id).set({id,a:ME,b:to,na:MYNAME,nb:nm(to),amt,st:'req',ts:nowS()});
+  toast(`💸 Demande de ${fm(amt)} envoyée à ${nm(to)}`)}
+ catch(e){lnErr(e)}
+ lnBusy=0}
+/* 2. Le frère accepte (taux libre ; la somme est mise en séquestre) ou refuse */
+async function lnAccept(v){
+ const [id,p]=String(v).split('|'),d=LN[id];if(lnBusy)return;
+ if(!d||d.b!==ME||d.st!='req'){closeM();return toast('Cette demande n’est plus en attente.')}
+ const rate=lnRate(($('#lnr-'+p+'-'+id)||{}).value),amt=lnN(d.amt);
+ if(rate==null)return toast(`Taux invalide : entre 0 et ${f(LNR)} %.`);
+ if(S.bal<amt)return toast('Solde insuffisant pour prêter cette somme.');
+ const itr=lnInt(amt,rate);
+ lnBusy=1;S.lnE=S.lnE||{};S.lnE[id]=amt;S.bal-=amt;balQuiet=1;save();render();
+ try{await lnTx(id,['req'],{st:'offer',rate,itr,tot:amt+itr,to:nowS()});closeM();toast(`✔ Conditions envoyées à ${d.na||'votre frère'}`)}
+ catch(e){if(S.lnE&&S.lnE[id]!=null){S.bal+=lnN(S.lnE[id]);delete S.lnE[id];balQuiet=1;save();render()}lnErr(e)} /* échec : le séquestre est rendu (une seule fois) */
+ lnBusy=0}
+async function lnDecline(id){const d=LN[id];
+ if(!d||d.b!==ME||d.st!='req'){closeM();return toast('Cette demande n’est plus en attente.')}
+ try{await lnTx(id,['req'],{st:'declined',tc:nowS()});closeM();toast('Demande refusée.')}catch(e){lnErr(e)}}
+/* 3. L’emprunteur confirme : la somme lui est versée (au retour du serveur, via lnApply) */
+async function lnConfirm(id){const d=LN[id];if(lnBusy)return;
+ if(!d||d.a!==ME||d.st!='offer'){closeM();return toast('Cette offre n’est plus valable.')}
+ lnBusy=1;
+ try{await lnTx(id,['offer'],{st:'active',ta:nowS()});closeM();toast(`✔ Prêt confirmé : ${fm(lnN(d.amt))} reçus. Pensez à rembourser ${fm(lnN(d.tot))}.`)}
+ catch(e){lnErr(e)}
+ lnBusy=0}
+/* 3 bis. Annulation définitive (demande, offre refusée ou offre retirée) : le séquestre revient au prêteur */
+function lnCancelAsk(id){const d=LN[id];if(!d)return;const me=d.a===ME;
+ lnAsk(d.st=='req'?'Annuler la demande ?':me?'Annuler définitivement le prêt ?':'Retirer votre offre ?',
+  d.st=='req'?'Votre frère ne pourra plus y répondre.':me?'Les conditions proposées seront refusées : rien ne vous sera versé et ce prêt ne pourra plus être rétabli.':'La somme mise de côté vous sera rendue et ce prêt ne pourra plus être rétabli.',
+  d.st=='req'?'Annuler la demande':me?'Annuler le prêt':'Retirer l’offre','lnx2',id,1)}
+async function lnCancel(id){const d=LN[id];closeM();if(!d||lnBusy)return;lnBusy=1;
+ try{await lnTx(id,['req','offer'],{st:'cancel',by:d.a===ME?'a':'b',tc:nowS()});toast(d.a===ME?'Prêt annulé.':'Offre retirée : votre argent vous est rendu.')}
+ catch(e){lnErr(e)}
+ lnBusy=0}
+/* 4. Remboursement (somme + intérêts) quand l’emprunteur le souhaite */
+function lnRepayAsk(id){const d=LN[id];if(!d)return;lnAsk('Rembourser le prêt ?',`Vous allez verser ${fm(lnN(d.tot))} à ${esc(d.nb||'votre frère')} (${fm(lnN(d.amt))} empruntés + ${fm(lnN(d.itr))} d’intérêts).`,`Rembourser ${fm(lnN(d.tot))}`,'lnrp2',id)}
+async function lnRepay(id){const d=LN[id];closeM();if(lnBusy)return;
+ if(!d||d.a!==ME||d.st!='active')return toast('Ce prêt n’est plus à rembourser.');
+ const tot=lnN(d.tot);if(S.bal<tot)return toast(`Solde insuffisant : il vous faut ${fm(tot)}.`);
+ lnBusy=1;S.bal-=tot;balQuiet=1;save();render();
+ try{await lnTx(id,['active'],{st:'repaid',tr:nowS()});toast(`✔ Prêt remboursé à ${d.nb||'votre frère'} : −${fm(tot)}`)}
+ catch(e){S.bal+=tot;balQuiet=1;save();render();lnErr(e)}
+ lnBusy=0}
 
 /* ═══════════════ MUTATIONS (définition) et outils d’administration ═══════════════ */
 const MUT={noel:{n:'Noël',ic:'🎄',d:'Duplique la roue quand le jeton est utilisé : une seconde roue, au décor de Noël, ajoute son propre gain.'}};
