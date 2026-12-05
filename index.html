@@ -593,11 +593,19 @@ const R=[
 {n:'Maître',w:1,a:'#a24bff',b:'#ffd6ff',c:'#3a0f7a',g:'#ff7be5',tt:'conic-gradient(#ff6b6b66,#ffd86b66,#6bff9a66,#6bd5ff66,#b06bff66,#ff6bd566,#ff6b6b66)',pay:[[45,200000,500000],[35,500000,1000000],[20,1000000,2500000]]}];
 const RS=R.reduce((t,r)=>t+r.w,0),wp=i=>(R[i].w/RS*100).toFixed(1).replace('.',',');
 /* Quêtes : 5 par heure, identiques pour tous les joueurs, renouvelées à chaque heure pleine (l’horloge tourne même hors connexion).
-   k = type (g gains · m5 / m10 multiplicateur obtenu · p paris joués), g = objectif, r = [rareté, quantité] de jetons ou w = tours de roue */
+   k = type (g gains · m5 / m10 multiplicateur obtenu · p paris joués), g = objectif, r = [rareté, quantité] de jetons ou w = tours de roue ou gm = gemmes ou bo = [multiplicateur, quantité] de boosts ou mu = [mutation, quantité] */
 const QP=[
  ...[[1e5,[[2,1],[1,2],[0,5]]],[25e4,[[3,1],[2,2],[1,5]]],[5e5,[[4,1],[3,2],[2,5]]],[1e6,[[5,1],[4,2],[3,5]]],[2e6,[[5,2],[4,5],[3,10]]],[5e6,[[6,1],[5,3],[4,10]]],[1e7,[[6,2],[5,5]]]].flatMap(([g,L])=>L.map(r=>({k:'g',g,r}))),
  ...[['m5',1,1],['m10',1,3],['m5',2,2],['m10',2,5]].map(([k,g,w])=>({k,g,w})),
- ...[[10,1],[25,2],[50,3],[100,5],[200,10]].map(([g,w])=>({k:'p',g,w}))];
+ ...[[10,1],[25,2],[50,3],[100,5],[200,10]].map(([g,w])=>({k:'p',g,w})),
+ /* Gagner → gemmes */
+ ...[[1e5,5],[25e4,15],[5e5,30],[75e4,45],[1e6,60],[2e6,100]].map(([g,gm])=>({k:'g',g,gm})),
+ /* Gagner → mutation Noël */
+ ...[[1e6,1],[2e6,2],[5e6,3]].map(([g,n])=>({k:'g',g,mu:['noel',n]})),
+ /* Multiplicateurs ×10 puis ×5 → tours de roue */
+ ...[['m10',3,10],['m10',5,15],['m5',3,5],['m5',5,10]].map(([k,g,w])=>({k,g,w})),
+ /* Gagner → boosts [multiplicateur, quantité] */
+ ...[[1e5,2,1],[25e4,2,2],[5e5,4,1],[75e4,4,2],[1e6,8,1],[15e5,8,2],[2e6,16,1],[3e6,16,2]].map(([g,m,n])=>({k:'g',g,bo:[m,n]}))];
 const QH=18e5,qSlot=()=>Math.floor(Date.now()/QH),qLeft=()=>QH-Date.now()%QH,
  qTitle=q=>q.k=='g'?`Gagner ${fm(q.g)}`:q.k=='p'?`Jouer ${q.g} paris`:`Obtenir ${q.g} fois le multiplicateur ×${q.k=='m5'?5:10}`,
  qRng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
@@ -664,6 +672,9 @@ function bet(){
 /* Quêtes : valide celles qui sont atteintes et offre la récompense */
 function chk(d=0){const q=qSync();qSet(q.s).forEach((id,i)=>{const o=QP[id];if(!q.d[i]&&q[o.k]>=o.g){q.d[i]=1;
  if(o.r){S.inv[o.r[0]]=(S.inv[o.r[0]]||0)+o.r[1];toast(`🎯 ${qTitle(o)} : +${o.r[1]} jeton${o.r[1]>1?'s':''} ${R[o.r[0]].n}`,d)}
+ else if(o.gm){S.gm=(S.gm||0)+o.gm;gmLog('quest',null,o.gm);toast(`🎯 ${qTitle(o)} : +${o.gm} gemme${o.gm>1?'s':''}`,d)}
+ else if(o.bo){S.bst=S.bst||{};S.bst[o.bo[0]]=(S.bst[o.bo[0]]||0)+o.bo[1];toast(`🎯 ${qTitle(o)} : +${o.bo[1]} boost${o.bo[1]>1?'s':''} ×${o.bo[0]}`,d)}
+ else if(o.mu){S.mu=S.mu||{};S.mu[o.mu[0]]=(S.mu[o.mu[0]]||0)+o.mu[1];toast(`🎯 ${qTitle(o)} : +${o.mu[1]} mutation${o.mu[1]>1?'s':''} ${MUT[o.mu[0]].n}`,d)}
  else{S.sp+=o.w;toast(`🎯 ${qTitle(o)} : +${o.w} tour${o.w>1?'s':''} de roue`,d)}}})}
 
 /* ═══════════════ ROUE ═══════════════ */
@@ -892,7 +903,7 @@ function rDash0(){
 }
 function rRew(){
  $('#spN').textContent=S.sp;$('#spin').disabled=!S.sp||!!wb;
- const q=qSync();$('#obj').innerHTML=qSet(q.s).map((id,i)=>{const o=QP[id],v=Math.min(q[o.k],o.g),dn=q.d[i];return `<div class="ob"><div class="row"><span>${dn?'✅':'🎯'} ${qTitle(o)}</span>${o.r?`<b class="row" style="gap:6px">+${o.r[1]} ${tk(o.r[0],26)}</b>`:`<b>+${o.w} 🎡</b>`}</div><div class="pb"><i style="width:${v/o.g*100}%"></i></div><small class="mu">${f(v)} / ${f(o.g)}</small></div>`}).join('');tick();
+ const q=qSync();$('#obj').innerHTML=qSet(q.s).map((id,i)=>{const o=QP[id],v=Math.min(q[o.k],o.g),dn=q.d[i];return `<div class="ob"><div class="row"><span>${dn?'✅':'🎯'} ${qTitle(o)}</span>${o.r?`<b class="row" style="gap:6px">+${o.r[1]} ${tk(o.r[0],26)}</b>`:o.gm?`<b>+${o.gm} 💎</b>`:o.bo?`<b>+${o.bo[1]} ⚡×${o.bo[0]}</b>`:o.mu?`<b>+${o.mu[1]} ${MUT[o.mu[0]].ic}</b>`:`<b>+${o.w} 🎡</b>`}</div><div class="pb"><i style="width:${v/o.g*100}%"></i></div><small class="mu">${f(v)} / ${f(o.g)}</small></div>`}).join('');tick();
 }
 function rInv(){
  const G=$('#inv'),D=$('#det'),r=R[sel],q=S.inv[sel]||0,T=r.pay.reduce((s,x)=>s+x[0],0),ev=r.pay.reduce((s,x)=>s+x[0]/T*(x[1]+x[2])/2,0);
@@ -1552,7 +1563,7 @@ function rIw(){const e=$('#iw');if(!e)return;
  const boost=`<div class="glass p iwc"><h2>⚡ Boosts</h2>${nb.length?`<div class="bsc">${nb.map(m=>`<button class="bsk" data-a="bsa" data-v="${m}"${q?'':' disabled'}>×${m}<small>${bs[m]}</small></button>`).join('')}</div><p class="mu sm">${tokLine}. Un clic applique le boost à un jeton, qui passe dans « Jetons modifiés » : à son utilisation, le gain est multiplié.</p>`:'<p class="mu sm">Aucun boost pour l’instant. Les boosts reçus apparaîtront ici.</p>'}</div>`;
  const muta=`<div class="glass p iwc"><h2>🧬 Mutations</h2>${nk.length?nk.map(k=>`<div class="mur"><i class="mui">${MUT[k].ic}</i><div><b>${MUT[k].n}</b> <span class="mu sm">×${mu[k]}</span><p class="mu sm">${MUT[k].d}</p></div><button class="btn s" data-a="mua" data-v="${k}"${q?'':' disabled'}>Appliquer</button></div>`).join('')+`<p class="mu sm">${tokLine}. Appliquer une mutation n’utilise pas le jeton : il passe dans « Jetons modifiés ».</p>`:'<p class="mu sm">Aucune mutation pour l’instant. Les mutations reçues apparaîtront ici, séparées des boosts.</p>'}</div>`;
  const ga=S.ga||{},pl=gmSum(ga),W=gmW(),gl=(S.gl||[]).slice(0,5);
- const gems=`<div class="glass p iwc"><h2>💎 Gemmes</h2><div class="gmrow"><div><b class="gmbig">${S.gm||0}</b><small class="mu">disponible${(S.gm||0)>1?'s':''}</small></div><div><b class="gmbig">${pl}</b><small class="mu">placée${pl>1?'s':''}</small></div></div>${pl?`<div class="iwl">${Object.keys(ga).sort((a,b)=>a-b).map(k=>`<div class="iwr"><b>${mx(MUL[k][0])}</b><span>${OUT[k]}</span><b>💎${ga[k]} · +${ga[k]*5} pts → ${(W[k]*100).toFixed(1).replace('.',',')} %</b></div>`).join('')}</div>`:''}${gl.length?`<div class="gml">${gl.map(x=>`<small class="mu">${new Date(x.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${x.a=='use'?'placée sur '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='ret'?'reprise de '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='spent'?x.n+(x.n>1?' consommées':' consommée')+' au tirage':x.n>0?'reçue (administration) +'+x.n:'retirée (administration) '+x.n}</small>`).join('')}</div>`:''}<p class="mu sm">Placez vos gemmes dans « Jouer », sur l’issue de votre choix : chaque gemme ajoute 5 points de probabilité pour le prochain tour, puis elle est consommée. Seule l’administration peut en donner ou en retirer.</p></div>`;
+ const gems=`<div class="glass p iwc"><h2>💎 Gemmes</h2><div class="gmrow"><div><b class="gmbig">${S.gm||0}</b><small class="mu">disponible${(S.gm||0)>1?'s':''}</small></div><div><b class="gmbig">${pl}</b><small class="mu">placée${pl>1?'s':''}</small></div></div>${pl?`<div class="iwl">${Object.keys(ga).sort((a,b)=>a-b).map(k=>`<div class="iwr"><b>${mx(MUL[k][0])}</b><span>${OUT[k]}</span><b>💎${ga[k]} · +${ga[k]*5} pts → ${(W[k]*100).toFixed(1).replace('.',',')} %</b></div>`).join('')}</div>`:''}${gl.length?`<div class="gml">${gl.map(x=>`<small class="mu">${new Date(x.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${x.a=='use'?'placée sur '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='ret'?'reprise de '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='quest'?'reçue (quête) +'+x.n:x.a=='spent'?x.n+(x.n>1?' consommées':' consommée')+' au tirage':x.n>0?'reçue (administration) +'+x.n:'retirée (administration) '+x.n}</small>`).join('')}</div>`:''}<p class="mu sm">Placez vos gemmes dans « Jouer », sur l’issue de votre choix : chaque gemme ajoute 5 points de probabilité pour le prochain tour, puis elle est consommée. Seule l’administration peut en donner ou en retirer.</p></div>`;
  const h=aside+boost+muta+gems;if(e._h!==h){e._h=h;e.innerHTML=h}}
 
 /* ═══════════════ DÉMARRAGE ═══════════════ */
