@@ -322,7 +322,7 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 .usg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:2px 0 10px}.usec{display:grid;gap:8px;min-width:0;justify-items:start}.usec .in{margin:0;min-height:100px;width:100%}
 .bqr{display:flex;align-items:center;gap:18px;margin-bottom:6px}.bqr svg{width:116px;height:116px;flex:none;transform:rotate(-90deg)}
 .bqr circle{fill:none;stroke-width:9;stroke-linecap:round}.bqr .bq0{stroke:var(--bd)}.bqr .bq1{stroke:url(#bqgr);stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset 1s linear}
-.bqa{min-width:0;display:grid;gap:2px}.bqa b{font-size:clamp(28px,5vw,42px);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.bqa b::after{content:' ◆';color:var(--o1)}
+.bqa{min-width:0;display:grid;gap:2px}.bqa b{font-size:clamp(28px,5vw,42px);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.bqa b::after{content:' ◆';color:var(--o1)}.tile.cur{outline:2px solid var(--o1);outline-offset:-2px}
 #bqmd.on,#bqmw.on{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.05) 60%),var(--c,#5b6cff);color:#fff}
 .unt{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;width:min(92vw,460px);padding:12px 14px 12px 16px;border-radius:22px;animation:unin .6s cubic-bezier(.2,1.2,.3,1) both}.unt.out{animation:unout .4s ease forwards}
 .uni{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--o2),var(--o1));box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 6px 16px -4px var(--o1)}
@@ -516,7 +516,7 @@ body.arena .bg u{opacity:1}
  </section>
  <section class="v" id="v-bank">
   <h1>Banque</h1>
-  <p class="mu" style="margin:-8px 4px 16px">Placez des jetons en banque : ils rapportent 10 % de leur valeur actuelle chaque heure, même quand le site est fermé.</p>
+  <p class="mu" style="margin:-8px 4px 16px">Placez des jetons en banque : ils rapportent des intérêts chaque heure, même quand le site est fermé. Plus la somme placée est grande, plus le taux baisse (de 3 % à 0,09 % par tranche). La banque est limitée à 10 M ◆ : une fois la limite atteinte, les intérêts s’arrêtent.</p>
   <div class="two">
    <div class="glass p">
     <h2>Votre épargne</h2>
@@ -534,6 +534,9 @@ body.arena .bg u{opacity:1}
     <button class="btn" id="bqg" data-a="bqg" style="width:100%;margin-top:6px">Déposer</button>
    </div>
   </div>
+  <h2 style="margin:22px 4px 0">Taux d’intérêt par heure</h2>
+  <p class="mu sm" style="margin:4px 4px 12px">Chaque tranche de la somme placée est rémunérée à son propre taux. À 10 M ◆, la banque est pleine et les intérêts s’arrêtent.</p>
+  <div class="tiles" id="bqz"></div>
   <h2 style="margin:22px 4px 0">Projection</h2>
   <div class="tiles" id="bqp"></div>
  </section>
@@ -650,6 +653,8 @@ function bet(){
  const c=CAT[S.cat];if(busy||S.bal<c.need||S.bal<c.min)return;
  const a=am,W=gmW(),k=pick(MUL.map((_,i)=>i),i=>W[i]),m=MUL[k][0],net=Math.round(a*m)-a,s=S.st;
  busy=1;$('#go').disabled=true;
+ /* Gemmes placées : elles ont servi à ce tirage (W calculé ci-dessus), elles sont maintenant consommées et disparaissent de l’affichage */
+ const gn=gmSum(S.ga);if(gn>0){S.ga={};gmLog('spent',null,gn);rPlay();rInv()}
  S.bal+=net;S.max=Math.max(S.max,S.bal);S.cg[S.cat]++;s.g++;s.bm=Math.max(s.bm,m);qAdd('p',1);if(m==5)qAdd('m5',1);if(m==10)qAdd('m10',1);if(net>0)qAdd('g',net);
  if(net>0){s.w++;s.gain+=net;s.cs++;s.ms=Math.max(s.ms,s.cs);s.best=Math.max(s.best,net)}else{s.cs=0;if(net<0){s.loss-=net;s.worst=Math.max(s.worst,-net)}}
  S.h.unshift({t:Date.now(),c:S.cat,a,m,n:net,b:S.bal});S.h.length=Math.min(S.h.length,CFG.keep);cvSync();
@@ -867,7 +872,7 @@ function rPlay(){
  const W=gmW(),has=(S.gm||0)>0||gmSum(S.ga)>0;
  $('#odds').innerHTML=MUL.map((x,i)=>{const g=(S.ga||{})[i]||0;return `<div class="od${g?' gm':''}"><b>${mx(x[0])}</b>${OUT[i]}<br><span class="odp">${(W[i]*100).toFixed(1).replace('.',',')} %</span>${g?`<small class="odb">💎${g} · +${g*5} pts</small>`:''}${has?`<div class="odg"><button data-a="gmr" data-v="${i}"${g?'':' disabled'} aria-label="Reprendre une gemme">−</button><span>💎${g}</span><button data-a="gmu" data-v="${i}"${(S.gm||0)>0?'':' disabled'} aria-label="Placer une gemme">+</button></div>`:''}</div>`}).join('');
  $('#gmst').textContent=has?`💎 ${S.gm||0} disponible${(S.gm||0)>1?'s':''}`:'';$('#gmst').style.display=has?'':'none';
- $('#gmnote').textContent=has?'Chaque gemme placée ajoute exactement 5 points de probabilité à l’issue choisie ; les autres issues se rééquilibrent (total : 100 %).':'';
+ $('#gmnote').textContent=has?'Chaque gemme placée ajoute exactement 5 points de probabilité à l’issue choisie ; les autres issues se rééquilibrent (total : 100 %). Les gemmes placées sont consommées au prochain tour.':'';
  const lk=S.bal<c.need,poor=S.bal<c.min;$('#go').disabled=lk||poor||!!busy;
  $('#hint').innerHTML=lk?`🔒 Ce salon demande d’avoir ${fm(c.need)} en poche (il vous manque ${fm(c.need-S.bal)}).`:poor?`Solde insuffisant : mise minimale ${fm(c.min)}.`:'';
  rRes();
@@ -1253,32 +1258,41 @@ function uEdit(id){const u=UL.find(x=>x.id==id);if(!u||!OWN)return;uE=id;const s
 function uDel(id){if(!OWN)return;uD=id;openM(`<div class="mh"><h2>Supprimer cette publication ?</h2></div><p class="mu" style="margin-bottom:16px">Elle disparaîtra aussi pour les autres joueurs.</p><div class="row" style="justify-content:flex-end"><button class="btn s" data-a="close">Annuler</button><button class="btn" style="--c:#e11d48" data-a="udel2">Supprimer</button></div>`)}
 async function uDel2(){closeM();if(!OWN||!uD)return;try{await DB.collection('updates').doc(uD).delete();if(uE==uD)uReset();toast('✔ Publication supprimée')}catch(e){updErr(e)}uD=null}
 
-/* ═══════════════ BANQUE : 10 % d’intérêts composés par heure, calculés d’après l’horloge (actifs même site fermé) ═══════════════
+/* ═══════════════ BANQUE : intérêts composés par heure, taux dégressif par tranches (3 % → 0,09 %), limite 10 M, calculés d’après l’horloge (actifs même site fermé) ═══════════════
    S.bk = {a : montant placé, t : date du dernier intérêt versé, e : total des intérêts}. Au retour, toutes les heures écoulées sont versées d’un coup. */
-const BQ={r:.1,h:36e5,cap:1e15};let bqM='d';
+const BQ={h:36e5,cap:1e7,T:[[1e5,.03],[25e4,.016],[5e5,.01],[1e6,.006],[2e6,.0035],[5e6,.0015],[1e7,.0009]]};let bqM='d';
+/* BQ.T = tranches [borne haute, taux par heure] ; chaque partie de la somme placée est rémunérée au taux de sa tranche. BQ.cap = limite de la banque : à 10 M, les intérêts s’arrêtent. */
+const bqInt=a=>{if(!(a>0)||a>=BQ.cap)return 0;let i=0,lo=0;for(const[hi,r]of BQ.T){if(a<=lo)break;i+=(Math.min(a,hi)-lo)*r;lo=hi}return i};
+/* Somme après n heures d’intérêts composés (jamais au-delà de la limite ; une somme déjà au-dessus reste intacte, sans intérêt) */
+const bqGrow=(a,n)=>{for(let i=0;i<n&&a<BQ.cap;i++)a=Math.min(a+bqInt(a),BQ.cap);return a};
+const kM=x=>x>=1e6?`${+(x/1e6).toFixed(2)} M`:`${x/1e3} k`,pcs=r=>(+(r*100).toFixed(2)).toString().replace('.',',')+' %';
 /* Valeur d’une banque, intérêts déjà dus inclus (sert aussi à afficher la banque des autres joueurs) */
-const bqVal=b=>{if(!b||!(b.a>0))return 0;const n=Math.max(0,Math.floor((Date.now()-b.t)/BQ.h));return Math.min(b.a*Math.pow(1+BQ.r,n),BQ.cap)};
-const bqMax=()=>bqM=='d'?S.bal:Math.floor(S.bk.a);
-function bqAccrue(){const b=S.bk;if(!(b.a>0)){b.a=0;return 0}const n=Math.floor((Date.now()-b.t)/BQ.h);if(n<1)return 0;const a0=b.a,a1=Math.min(a0*Math.pow(1+BQ.r,n),BQ.cap);b.e+=a1-a0;b.a=a1;b.t+=n*BQ.h;return Math.floor(a1)-Math.floor(a0)}
-function bqRing(){const c=$('#bqc'),t=$('#bqt');if(!c)return;const b=S.bk;if(b.a>0){const el=Math.max(0,Date.now()-b.t);c.style.strokeDashoffset=(326.7*(1-cl(el/BQ.h,0,1))).toFixed(1)+'px';t.textContent=mmss(Math.max(0,BQ.h-el))}else{c.style.strokeDashoffset='326.7px';t.textContent='—'}}
+const bqVal=b=>{if(!b||!(b.a>0))return 0;return bqGrow(b.a,Math.max(0,Math.floor((Date.now()-b.t)/BQ.h)))};
+const bqMax=()=>bqM=='d'?Math.max(0,Math.min(Math.floor(S.bal),Math.floor(BQ.cap-S.bk.a))):Math.floor(S.bk.a);
+function bqAccrue(){const b=S.bk;if(!(b.a>0)){b.a=0;return 0}const n=Math.floor((Date.now()-b.t)/BQ.h);if(n<1)return 0;const a0=b.a,a1=bqGrow(a0,n);b.e+=a1-a0;b.a=a1;b.t+=n*BQ.h;return Math.floor(a1)-Math.floor(a0)}
+function bqRing(){const c=$('#bqc'),t=$('#bqt');if(!c)return;const b=S.bk;if(b.a>0&&b.a<BQ.cap){const el=Math.max(0,Date.now()-b.t);c.style.strokeDashoffset=(326.7*(1-cl(el/BQ.h,0,1))).toFixed(1)+'px';t.textContent=mmss(Math.max(0,BQ.h-el))}else{c.style.strokeDashoffset='326.7px';t.textContent='—'}}
+/* Tableau des tranches ; la tranche actuelle (d’après la somme en banque) est mise en évidence */
+function bqTiers(a){const e=$('#bqz');if(!e)return;let lo=0;const cur=a>0?BQ.T.findIndex(t=>a<=t[0]):-1,
+ h=BQ.T.map(([hi,r],i)=>{const o=`<div class="glass tile${i==cur?' cur':''}"><small class="mu">${kM(lo)} – ${kM(hi)} ◆</small><b>${pcs(r)}</b>${i==cur?'<small class="mu">Tranche actuelle</small>':''}</div>`;lo=hi;return o}).join('');
+ if(e._h!==h){e._h=h;e.innerHTML=h}}
 function rBank(){if(!$('#bqv'))return;const b=S.bk,a=Math.floor(b.a),mx=bqMax(),x=$('#bqx');
- kTw($('#bqv'),a);$('#bqn').textContent=a>0?`+${fm(Math.floor(a*BQ.r))} au prochain intérêt`:'Aucun jeton placé pour le moment';
+ kTw($('#bqv'),a);$('#bqn').textContent=a>0?(b.a>=BQ.cap?'Banque pleine : les intérêts sont arrêtés':`+${fm(Math.floor(bqGrow(b.a,1)-b.a))} au prochain intérêt`):'Aucun jeton placé pour le moment';
  $('#bqe').textContent=fm(Math.floor(b.e));$('#bqd').textContent=fm(S.bal);
  $('#bqmd').classList.toggle('on',bqM=='d');$('#bqmw').classList.toggle('on',bqM=='w');
- $('#bqi').textContent=bqM=='d'?`Disponible : ${fm(S.bal)}`:`En banque : ${fm(a)}`;
+ $('#bqi').textContent=bqM=='d'?`Disponible : ${fm(S.bal)} · Place restante en banque : ${fm(Math.max(0,Math.floor(BQ.cap-b.a)))}`:`En banque : ${fm(a)}`;
  x.max=mx;x.step=Math.max(1,Math.pow(10,Math.max(0,String(Math.floor(mx)).length-3)));
  $('#bqg').textContent=bqM=='d'?'Déposer':'Retirer';$('#bqg').disabled=mx<1;
- $('#bqp').innerHTML=[1,6,24].map(h=>{const v=Math.floor(Math.min(b.a*Math.pow(1+BQ.r,h),BQ.cap));return `<div class="glass tile"><small class="mu">Dans ${h} h</small><b>${a>0?fm(v):'—'}</b>${a>0?`<small class="mu">+${fm(v-a)}</small>`:''}</div>`}).join('');
- bqRing()}
+ $('#bqp').innerHTML=[1,6,24].map(h=>{const v=Math.floor(bqGrow(b.a,h));return `<div class="glass tile"><small class="mu">Dans ${h} h</small><b>${a>0?fm(v):'—'}</b>${a>0?`<small class="mu">+${fm(v-a)}</small>`:''}</div>`}).join('');
+ bqTiers(b.a);bqRing()}
 function bqGo(){bqAccrue();const mx=bqMax(),n=Math.floor(+$('#bqx').value||0);
- if(mx<1){toast(bqM=='d'?'Solde insuffisant.':'Rien à retirer.');return}
- if(n<1||n>mx){toast(`Choisissez un montant entre 1 et ${fm(mx)}.`);return}
+ if(mx<1){toast(bqM=='d'?(S.bal>=1&&S.bk.a>=BQ.cap-1?`Banque pleine : la limite de ${fm(BQ.cap)} est atteinte.`:'Solde insuffisant.'):'Rien à retirer.');return}
+ if(n<1||n>mx){toast(bqM=='d'&&n>mx&&n<=S.bal?`La banque est limitée à ${fm(BQ.cap)} : vous pouvez encore déposer ${fm(mx)}.`:`Choisissez un montant entre 1 et ${fm(mx)}.`);return}
  const b=S.bk;
  if(bqM=='d'){if(!(b.a>0))b.t=Date.now();S.bal-=n;b.a+=n;toast(`🏦 ${fm(n)} placés en banque`)}
  else{S.bal+=n;S.max=Math.max(S.max,S.bal);b.a=b.a-n<1?0:b.a-n;toast(`🏦 ${fm(n)} retirés de la banque`)}
  $('#bqx').value='';balQuiet=1;save();render()}
 function bqTick(){const b=S.bk;if(!b)return;
- if(b.a>0&&Date.now()>=b.t+BQ.h){const g=bqAccrue();save();toast(`🏦 Intérêts reçus : +${fm(g)}`);rBank();return}
+ if(b.a>0&&Date.now()>=b.t+BQ.h){const g=bqAccrue();save();if(g>0)toast(`🏦 Intérêts reçus : +${fm(g)}`);rBank();return}
  bqRing()}
 
 /* ═══════════════ CADEAUX : fenêtre centrale (3 s) quand l’administrateur crédite ce compte ═══════════════ */
@@ -1538,7 +1552,7 @@ function rIw(){const e=$('#iw');if(!e)return;
  const boost=`<div class="glass p iwc"><h2>⚡ Boosts</h2>${nb.length?`<div class="bsc">${nb.map(m=>`<button class="bsk" data-a="bsa" data-v="${m}"${q?'':' disabled'}>×${m}<small>${bs[m]}</small></button>`).join('')}</div><p class="mu sm">${tokLine}. Un clic applique le boost à un jeton, qui passe dans « Jetons modifiés » : à son utilisation, le gain est multiplié.</p>`:'<p class="mu sm">Aucun boost pour l’instant. Les boosts reçus apparaîtront ici.</p>'}</div>`;
  const muta=`<div class="glass p iwc"><h2>🧬 Mutations</h2>${nk.length?nk.map(k=>`<div class="mur"><i class="mui">${MUT[k].ic}</i><div><b>${MUT[k].n}</b> <span class="mu sm">×${mu[k]}</span><p class="mu sm">${MUT[k].d}</p></div><button class="btn s" data-a="mua" data-v="${k}"${q?'':' disabled'}>Appliquer</button></div>`).join('')+`<p class="mu sm">${tokLine}. Appliquer une mutation n’utilise pas le jeton : il passe dans « Jetons modifiés ».</p>`:'<p class="mu sm">Aucune mutation pour l’instant. Les mutations reçues apparaîtront ici, séparées des boosts.</p>'}</div>`;
  const ga=S.ga||{},pl=gmSum(ga),W=gmW(),gl=(S.gl||[]).slice(0,5);
- const gems=`<div class="glass p iwc"><h2>💎 Gemmes</h2><div class="gmrow"><div><b class="gmbig">${S.gm||0}</b><small class="mu">disponible${(S.gm||0)>1?'s':''}</small></div><div><b class="gmbig">${pl}</b><small class="mu">placée${pl>1?'s':''}</small></div></div>${pl?`<div class="iwl">${Object.keys(ga).sort((a,b)=>a-b).map(k=>`<div class="iwr"><b>${mx(MUL[k][0])}</b><span>${OUT[k]}</span><b>💎${ga[k]} · +${ga[k]*5} pts → ${(W[k]*100).toFixed(1).replace('.',',')} %</b></div>`).join('')}</div>`:''}${gl.length?`<div class="gml">${gl.map(x=>`<small class="mu">${new Date(x.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${x.a=='use'?'placée sur '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='ret'?'reprise de '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.n>0?'reçue (administration) +'+x.n:'retirée (administration) '+x.n}</small>`).join('')}</div>`:''}<p class="mu sm">Placez vos gemmes dans « Jouer », sur l’issue de votre choix : chaque gemme ajoute 5 points de probabilité. Seule l’administration peut en donner ou en retirer.</p></div>`;
+ const gems=`<div class="glass p iwc"><h2>💎 Gemmes</h2><div class="gmrow"><div><b class="gmbig">${S.gm||0}</b><small class="mu">disponible${(S.gm||0)>1?'s':''}</small></div><div><b class="gmbig">${pl}</b><small class="mu">placée${pl>1?'s':''}</small></div></div>${pl?`<div class="iwl">${Object.keys(ga).sort((a,b)=>a-b).map(k=>`<div class="iwr"><b>${mx(MUL[k][0])}</b><span>${OUT[k]}</span><b>💎${ga[k]} · +${ga[k]*5} pts → ${(W[k]*100).toFixed(1).replace('.',',')} %</b></div>`).join('')}</div>`:''}${gl.length?`<div class="gml">${gl.map(x=>`<small class="mu">${new Date(x.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${x.a=='use'?'placée sur '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='ret'?'reprise de '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='spent'?x.n+(x.n>1?' consommées':' consommée')+' au tirage':x.n>0?'reçue (administration) +'+x.n:'retirée (administration) '+x.n}</small>`).join('')}</div>`:''}<p class="mu sm">Placez vos gemmes dans « Jouer », sur l’issue de votre choix : chaque gemme ajoute 5 points de probabilité pour le prochain tour, puis elle est consommée. Seule l’administration peut en donner ou en retirer.</p></div>`;
  const h=aside+boost+muta+gems;if(e._h!==h){e._h=h;e.innerHTML=h}}
 
 /* ═══════════════ DÉMARRAGE ═══════════════ */
