@@ -148,6 +148,22 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 .tk i{position:relative;width:44%;height:44%;display:grid;place-items:center;padding-top:12%;clip-path:polygon(50% 0,100% 36%,80% 100%,20% 100%,0 36%);background:linear-gradient(150deg,#fff,var(--b) 30%,var(--a) 65%,var(--c));font:800 calc(var(--s)*.13)/1 Georgia,serif;font-style:normal;color:rgba(0,0,0,.6)}
 
 @keyframes sh{0%{background-position:0 0,0% 0}60%,100%{background-position:0 0,100% 0}}
+/* ═══ SAPHIR : face taillée à facettes, gemme à table, reflet bleuté ═══ */
+.tk.tks i{clip-path:polygon(25% 0,75% 0,100% 38%,80% 100%,20% 100%,0 38%);background:linear-gradient(180deg,rgba(255,255,255,.5) 0 38%,rgba(255,255,255,0) 38%),linear-gradient(150deg,#fff,var(--b) 30%,var(--a) 65%,var(--c))}
+.tk.tks::after{background:radial-gradient(ellipse at 28% 14%,rgba(255,255,255,.65),transparent 42%),linear-gradient(115deg,transparent 38%,rgba(190,215,255,.95) 49%,transparent 60%) 0 0/260% 100%}
+/* ═══ MAÎTRE : tranche holographique tournante, face cosmique étoilée, couronne d’or sertie, aura pulsante, étincelles ═══ */
+@property --mxa{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes mxr{to{--mxa:360deg}}
+@keyframes mxg{from{box-shadow:0 calc(var(--s)*.035) 0 var(--c),0 calc(var(--s)*.07) 0 rgba(0,0,0,.5),0 calc(var(--s)*.16) calc(var(--s)*.2) rgba(0,0,0,.45),0 0 calc(var(--s)*.5) calc(var(--s)*.01) rgba(255,123,229,.75),inset 0 2px 2px rgba(255,255,255,.75),inset 0 -2px 4px rgba(0,0,0,.45)}to{box-shadow:0 calc(var(--s)*.035) 0 var(--c),0 calc(var(--s)*.07) 0 rgba(0,0,0,.5),0 calc(var(--s)*.16) calc(var(--s)*.2) rgba(0,0,0,.45),0 0 calc(var(--s)*.72) calc(var(--s)*.05) rgba(110,215,255,.85),inset 0 2px 2px rgba(255,255,255,.75),inset 0 -2px 4px rgba(0,0,0,.45)}}
+@keyframes mxt{0%,100%{transform:scale(0) rotate(0);opacity:0}45%{transform:scale(1) rotate(45deg);opacity:1}70%{opacity:.9}}
+.tk.tkm{background:repeating-conic-gradient(rgba(0,0,0,.26) 0 2.2deg,transparent 2.2deg 4.4deg),conic-gradient(from var(--mxa,0deg),#ffe27a,#ff7be5,#9a6bff,#5fd8ff,#6bffb0,#ffe27a);animation:mxr 8s linear infinite,mxg 2.8s ease-in-out infinite alternate}
+.tk.tkm::before{border-color:rgba(255,238,170,.9);animation:mxr 8s linear infinite;background:radial-gradient(circle at 70% 24%,#fff 0 1.2%,transparent 2.4%),radial-gradient(circle at 24% 66%,#fff 0 1%,transparent 2.2%),radial-gradient(circle at 56% 82%,#fff 0 .9%,transparent 2%),radial-gradient(circle at 36% 30%,rgba(255,255,255,.9) 0 .8%,transparent 1.8%),conic-gradient(from var(--mxa,0deg),rgba(255,107,107,.38),rgba(255,216,107,.38),rgba(107,255,154,.38),rgba(107,213,255,.38),rgba(176,107,255,.38),rgba(255,107,213,.38),rgba(255,107,107,.38)),radial-gradient(circle at 32% 25%,#d9a8ff,#8a35ff 45%,#2a0a66)}
+.tk.tkm i{width:54%;height:42%;padding-top:21%;font-size:calc(var(--s)*.12);color:rgba(70,25,0,.88);clip-path:polygon(0 26%,23% 60%,50% 4%,77% 60%,100% 26%,88% 100%,12% 100%);background:radial-gradient(circle calc(var(--s)*.032) at 50% 20%,#ff8aa0,#d4163c 55%,#6a0018 85%,transparent 100%),radial-gradient(circle calc(var(--s)*.026) at 8% 36%,#bff0ff,#2aa6e0 60%,transparent 100%),radial-gradient(circle calc(var(--s)*.026) at 92% 36%,#c6ffd9,#2bc47a 60%,transparent 100%),linear-gradient(165deg,#fffbe0 0%,#ffe27a 24%,#e9a317 54%,#fff0a8 72%,#b9780a 100%)}
+.tk em{display:none}
+.tk.tkm em{display:block;position:absolute;inset:0;z-index:2;pointer-events:none}
+.tk.tkm em::before,.tk.tkm em::after{content:'';position:absolute;background:#fff;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);transform:scale(0)}
+.tk.tkm em::before{top:1%;right:5%;width:calc(var(--s)*.22);height:calc(var(--s)*.22);animation:mxt 2.6s ease-in-out infinite}
+.tk.tkm em::after{bottom:7%;left:1%;width:calc(var(--s)*.15);height:calc(var(--s)*.15);animation:mxt 2.6s ease-in-out 1.3s infinite}
 
 /* Roue */
 /* Roue premium : tout est dimensionné en cqw (unité du conteneur) pour rester parfaitement proportionnée, même sur mobile */
@@ -582,31 +598,44 @@ const CAT=[
 /* Multiplicateurs communs à tous les salons : [multiplicateur, poids]. Les poids sont automatiquement rééquilibrés pour totaliser 100 %. */
 const MUL=[[0,25],[.5,20],[1,15],[1.5,10],[2,7.5],[3,5],[5,2.5],[10,1]],MS=MUL.reduce((t,x)=>t+x[1],0);
 const OUT=['Tout perdu','Moitié perdue','Mise conservée','Petit gain','Mise doublée','Mise triplée','Gros gain','Jackpot'];
-/* 7 raretés : w = poids sur la roue, pay = [poids, gain min, gain max] à l’utilisation du jeton */
+/* 8 raretés (0 Bronze · 1 Argent · 2 Or · 3 Diamant · 4 Émeraude · 5 Rubis · 6 Saphir · 7 Maître) : w = poids sur la roue, pay = [poids, gain min, gain max] à l’utilisation du jeton */
 const R=[
 {n:'Bronze',w:50,a:'#b8733c',b:'#f0b27a',c:'#6b3a17',g:'#e08a4a',tt:'none',pay:[[70,200,800],[25,800,2500],[5,2500,6000]]},
 {n:'Argent',w:25,a:'#b9c2cf',b:'#f4f7fb',c:'#6b7482',g:'#cfd8e6',tt:'repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 1px,transparent 1px 3px)',pay:[[65,800,2500],[28,2500,7000],[7,7000,15000]]},
 {n:'Or',w:15,a:'#e0a915',b:'#fff0a6',c:'#8a5a00',g:'#ffcf3a',tt:'radial-gradient(circle,rgba(255,255,255,.35) 0 1px,transparent 2px) 0 0/7px 7px',pay:[[60,2500,8000],[30,8000,20000],[10,20000,45000]]},
 {n:'Diamant',w:10,a:'#7fd8ff',b:'#ffffff',c:'#2d8cc0',g:'#8fe6ff',tt:'conic-gradient(from 20deg,rgba(255,255,255,.45),transparent 20%,rgba(255,255,255,.35) 40%,transparent 60%,rgba(255,255,255,.45) 80%,transparent)',pay:[[55,8000,25000],[33,25000,60000],[12,60000,120000]]},
 {n:'Émeraude',w:5,a:'#1fbf75',b:'#9dffcf',c:'#0b6b3e',g:'#35f0a0',tt:'repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 2px,transparent 2px 6px)',pay:[[50,25000,70000],[35,70000,150000],[15,150000,300000]]},
-{n:'Saphir',w:2.5,a:'#2e5bff',b:'#9fb7ff',c:'#101f8a',g:'#5a86ff',tt:'repeating-radial-gradient(circle,rgba(255,255,255,.16) 0 2px,transparent 2px 7px)',pay:[[50,70000,180000],[35,180000,350000],[15,350000,700000]]},
-{n:'Maître',w:1,a:'#a24bff',b:'#ffd6ff',c:'#3a0f7a',g:'#ff7be5',tt:'conic-gradient(#ff6b6b66,#ffd86b66,#6bff9a66,#6bd5ff66,#b06bff66,#ff6bd566,#ff6b6b66)',pay:[[45,200000,500000],[35,500000,1000000],[20,1000000,2500000]]}];
+{n:'Rubis',w:3.5,a:'#e0143c',b:'#ffb3c1',c:'#7a0620',g:'#ff4d6d',tt:'repeating-conic-gradient(rgba(255,255,255,.2) 0 10deg,transparent 10deg 20deg)',pay:[[50,45000,120000],[35,120000,240000],[15,240000,480000]]},
+{n:'Saphir',w:2.5,k:'tks',a:'#2a58ff',b:'#b4c8ff',c:'#0a1678',g:'#5a8bff',tt:'repeating-conic-gradient(from 11.25deg,rgba(255,255,255,.2) 0 22.5deg,rgba(8,20,100,.22) 22.5deg 45deg),repeating-radial-gradient(circle,rgba(255,255,255,.1) 0 2px,transparent 2px 9px)',pay:[[50,70000,180000],[35,180000,350000],[15,350000,700000]]},
+{n:'Maître',w:1,k:'tkm',a:'#a24bff',b:'#ffd6ff',c:'#3a0f7a',g:'#ff7be5',tt:'conic-gradient(#ff6b6b66,#ffd86b66,#6bff9a66,#6bd5ff66,#b06bff66,#ff6bd566,#ff6b6b66)',pay:[[45,200000,500000],[35,500000,1000000],[20,1000000,2500000]]}];
 const RS=R.reduce((t,r)=>t+r.w,0),wp=i=>(R[i].w/RS*100).toFixed(1).replace('.',',');
-/* Quêtes : 5 par heure, identiques pour tous les joueurs, renouvelées à chaque heure pleine (l’horloge tourne même hors connexion).
-   k = type (g gains · m5 / m10 multiplicateur obtenu · p paris joués), g = objectif, r = [rareté, quantité] de jetons ou w = tours de roue ou gm = gemmes ou bo = [multiplicateur, quantité] de boosts ou mu = [mutation, quantité] */
+/* Quêtes : 5 à la fois, identiques pour tous les joueurs, renouvelées toutes les 30 min (voir QH ; l’horloge tourne même hors connexion).
+   k = type (g gains · m5 / m10 multiplicateur obtenu · p paris joués), g = objectif, et une récompense parmi :
+   r = [rareté, quantité] ou rr = [[rareté, quantité], …] de jetons (0 Bronze, 1 Argent, 2 Or, 3 Diamant, 4 Émeraude, 5 Rubis, 6 Saphir, 7 Maître) ·
+   w = tours de roue · gm = gemmes · bo = [multiplicateur, quantité] de boosts · mu = [mutation, quantité] */
 const QP=[
- ...[[1e5,[[2,1],[1,2],[0,5]]],[25e4,[[3,1],[2,2],[1,5]]],[5e5,[[4,1],[3,2],[2,5]]],[1e6,[[5,1],[4,2],[3,5]]],[2e6,[[5,2],[4,5],[3,10]]],[5e6,[[6,1],[5,3],[4,10]]],[1e7,[[6,2],[5,5]]]].flatMap(([g,L])=>L.map(r=>({k:'g',g,r}))),
- ...[['m5',1,1],['m10',1,3],['m5',2,2],['m10',2,5]].map(([k,g,w])=>({k,g,w})),
- ...[[10,1],[25,2],[50,3],[100,5],[200,10]].map(([g,w])=>({k:'p',g,w})),
- /* Gagner → gemmes */
- ...[[1e5,5],[25e4,15],[5e5,30],[75e4,45],[1e6,60],[2e6,100]].map(([g,gm])=>({k:'g',g,gm})),
- /* Gagner → mutation Noël */
+ /* Gagner → jetons : [objectif, rareté, quantité], ou [objectif, [[rareté, quantité], …]] pour plusieurs jetons à la fois */
+ ...[[1e5,2,1],[1e5,1,2],[1e5,0,5],
+     [25e4,3,1],[25e4,2,2],[25e4,1,5],
+     [5e5,3,2],[5e5,2,5],
+     [75e4,4,1],[75e4,3,3],[75e4,2,10],
+     [1e6,5,1],[1e6,[[4,1],[3,1]]],[1e6,3,5],
+     [2e6,6,1],[2e6,5,2],[2e6,4,3],[2e6,3,10],
+     [5e6,6,2],[5e6,5,4],[5e6,4,8],
+     [1e7,7,1],[1e7,6,4],[1e7,5,7],
+     [2e7,7,2],[2e7,6,7],
+     [5e7,7,4]].map(([g,i,n])=>({k:'g',g,...(Array.isArray(i)?{rr:i}:{r:[i,n]})})),
+ /* Multiplicateur obtenu → tours de roue : [type, nombre de fois, tours] */
+ ...[['m5',1,1],['m10',1,3],['m5',2,2],['m10',2,5],['m10',3,8],['m10',5,15],['m5',3,5],['m5',5,10]].map(([k,g,w])=>({k,g,w})),
+ /* Paris joués → tours de roue : [paris, tours] */
+ ...[[25,1],[50,2],[100,4],[200,10],[500,20]].map(([g,w])=>({k:'p',g,w})),
+ /* Gagner → gemmes : [objectif, gemmes] */
+ ...[[1e5,1],[25e4,2],[5e5,3],[75e4,4],[1e6,5],[2e6,6]].map(([g,gm])=>({k:'g',g,gm})),
+ /* Gagner → mutation Noël : [objectif, quantité] */
  ...[[1e6,1],[2e6,2],[5e6,3]].map(([g,n])=>({k:'g',g,mu:['noel',n]})),
- /* Multiplicateurs ×10 puis ×5 → tours de roue */
- ...[['m10',3,10],['m10',5,15],['m5',3,5],['m5',5,10]].map(([k,g,w])=>({k,g,w})),
- /* Gagner → boosts [multiplicateur, quantité] */
- ...[[1e5,2,1],[25e4,2,2],[5e5,4,1],[75e4,4,2],[1e6,8,1],[15e5,8,2],[2e6,16,1],[3e6,16,2]].map(([g,m,n])=>({k:'g',g,bo:[m,n]}))];
-const QH=18e5,qSlot=()=>Math.floor(Date.now()/QH),qLeft=()=>QH-Date.now()%QH,
+ /* Gagner → boosts : [objectif, multiplicateur, quantité] */
+ ...[[25e4,2,1],[5e5,4,1],[5e5,2,2],[1e6,8,1],[1e6,4,2],[2e6,16,1],[2e6,8,2],[5e6,16,2]].map(([g,m,n])=>({k:'g',g,bo:[m,n]}))];
+const QH=18e5,QV=2,qSlot=()=>Math.floor(Date.now()/QH),qLeft=()=>QH-Date.now()%QH,
  qTitle=q=>q.k=='g'?`Gagner ${fm(q.g)}`:q.k=='p'?`Jouer ${q.g} paris`:`Obtenir ${q.g} fois le multiplicateur ×${q.k=='m5'?5:10}`,
  qRng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
  /* Les 5 quêtes d’une heure : le pool est coupé en deux moitiés qui alternent d’une heure à l’autre (jamais de quête répétée deux heures de suite), tirage mélangé et identique pour tous */
@@ -614,7 +643,7 @@ const QH=18e5,qSlot=()=>Math.floor(Date.now()/QH),qLeft=()=>QH-Date.now()%QH,
  mmss=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),p=n=>String(n).padStart(2,'0');return(h?h+':'+p(m):m)+':'+p(t%60)},
  rsWait=()=>Math.max(0,(S.rsT||0)+CFG.wait-Date.now());
 /* Progression de l’heure en cours (remise à zéro à chaque nouvelle heure) */
-function qSync(){const sl=qSlot();if(!S.q||S.q.s!==sl)S.q={s:sl,g:0,m5:0,m10:0,p:0,d:{}};return S.q}
+function qSync(){const sl=qSlot();if(!S.q||S.q.s!==sl||S.q.v!==QV)S.q={s:sl,v:QV,g:0,m5:0,m10:0,p:0,d:{}};return S.q}
 const qAdd=(k,n)=>{qSync()[k]+=n};
 /* Coup de pouce : quand le solde ne permet plus de jouer, puis une heure d’attente avant le suivant */
 function rRes(){const e=$('#rsq');if(!e)return;
@@ -626,8 +655,8 @@ let qSl=qSlot();
 function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick();xTick()}
 
 /* ═══════════════ ÉTAT + PERSISTANCE (localStorage, sauvegarde à chaque action) ═══════════════ */
-const def=()=>({v:1,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:[0,0,0,0,0],inv:{},done:{},cv:null,tr:null,trD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,us:null,gift:null,bk:{a:0,t:0,e:0},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
-function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.st=Object.assign(def().st,o.st)}}catch(e){}return d}
+const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:[0,0,0,0,0],inv:{},done:{},cv:null,tr:null,trD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,us:null,gift:null,bk:{a:0,t:0,e:0},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
+function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.rv=o.rv||1;d.st=Object.assign(def().st,o.st);rvMig(d)}}catch(e){}return d}
 let S=load(),busy=0,wb=0,am=0,sel=0,admSel=0,admBo=2,admMu='noel',adminOK=0;
 const saveLocal=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}};
 /* save() = vraie modification : horodate, sauvegarde locale puis envoi (retardé) vers le compte partagé */
@@ -637,9 +666,9 @@ const save=()=>{S.ts=Date.now();if(ME)S.uid=ME;saveLocal();cloudSave()};
 const $=s=>document.querySelector(s),f=n=>Math.round(n).toLocaleString('fr-FR'),fm=n=>f(n)+' ◆';
 const sg=n=>(n>0?'+':n<0?'−':'±')+f(Math.abs(n)),cl=(v,a,b)=>Math.min(b,Math.max(a,v)),mx=m=>'×'+String(m).replace('.',',');
 const pick=(a,w)=>{let r=Math.random()*a.reduce((s,x)=>s+w(x),0);for(const x of a)if((r-=w(x))<0)return x;return a[a.length-1]};
-const ROM=['I','II','III','IV','V','VI','VII'];
+const ROM=['I','II','III','IV','V','VI','VII','VIII'];
 /* Jeton 2.5D : même structure pour toute la collection, couleurs et texture selon la rareté */
-const tk=(i,s=64)=>{const r=R[i];return `<div class="tk${i==6?' mx':''}" style="--s:${typeof s=='number'?s+'px':s};--d:-${(i*.9).toFixed(1)}s;--a:${r.a};--b:${r.b};--c:${r.c};--g:${r.g};--tt:${r.tt}"><i>${ROM[i]}</i></div>`};
+const tk=(i,s=64)=>{const r=R[i];return `<div class="tk${r.k?' '+r.k:''}" style="--s:${typeof s=='number'?s+'px':s};--d:-${(i*.9).toFixed(1)}s;--a:${r.a};--b:${r.b};--c:${r.c};--g:${r.g};--tt:${r.tt}"><i>${ROM[i]}</i>${r.k=='tkm'?'<em></em>':''}</div>`};
 function toast(t,d=0){setTimeout(()=>{const e=document.createElement('div');e.className='glass toast';e.textContent=t;$('#toasts').append(e);setTimeout(()=>e.remove(),3700)},d)}
 function burst(el,n=26){const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;for(let i=0;i<n;i++){const p=document.createElement('i'),a=Math.random()*6.28,d=80+Math.random()*190;p.className='cf';p.style.cssText=`left:${x}px;top:${y}px;background:hsl(${Math.random()*360} 90% 65%);--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d+60}px;--r:${Math.random()*720}deg`;document.body.append(p);setTimeout(()=>p.remove(),1400)}}
 /* Fenêtres : ouverture et fermeture animées, contenu qui apparaît en cascade */
@@ -671,14 +700,14 @@ function bet(){
 }
 /* Quêtes : valide celles qui sont atteintes et offre la récompense */
 function chk(d=0){const q=qSync();qSet(q.s).forEach((id,i)=>{const o=QP[id];if(!q.d[i]&&q[o.k]>=o.g){q.d[i]=1;
- if(o.r){S.inv[o.r[0]]=(S.inv[o.r[0]]||0)+o.r[1];toast(`🎯 ${qTitle(o)} : +${o.r[1]} jeton${o.r[1]>1?'s':''} ${R[o.r[0]].n}`,d)}
+ if(o.r||o.rr){const T=o.rr||[o.r];T.forEach(([i,n])=>{S.inv[i]=(S.inv[i]||0)+n});toast(`🎯 ${qTitle(o)} : ${T.map(([i,n])=>`+${n} jeton${n>1?'s':''} ${R[i].n}`).join(' et ')}`,d)}
  else if(o.gm){S.gm=(S.gm||0)+o.gm;gmLog('quest',null,o.gm);toast(`🎯 ${qTitle(o)} : +${o.gm} gemme${o.gm>1?'s':''}`,d)}
  else if(o.bo){S.bst=S.bst||{};S.bst[o.bo[0]]=(S.bst[o.bo[0]]||0)+o.bo[1];toast(`🎯 ${qTitle(o)} : +${o.bo[1]} boost${o.bo[1]>1?'s':''} ×${o.bo[0]}`,d)}
  else if(o.mu){S.mu=S.mu||{};S.mu[o.mu[0]]=(S.mu[o.mu[0]]||0)+o.mu[1];toast(`🎯 ${qTitle(o)} : +${o.mu[1]} mutation${o.mu[1]>1?'s':''} ${MUT[o.mu[0]].n}`,d)}
  else{S.sp+=o.w;toast(`🎯 ${qTitle(o)} : +${o.w} tour${o.w>1?'s':''} de roue`,d)}}})}
 
 /* ═══════════════ ROUE ═══════════════ */
-const SEG=360/7,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const SEG=360/R.length,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 /* Rendu de la roue en SVG (net à toute taille) : secteurs dégradés, ergots dorés, jetons radiaux, ampoules du cadre */
 function buildWheel(){
  const P=(a,r)=>[(r*Math.cos(a*Math.PI/180)).toFixed(2),(r*Math.sin(a*Math.PI/180)).toFixed(2)],
@@ -903,7 +932,7 @@ function rDash0(){
 }
 function rRew(){
  $('#spN').textContent=S.sp;$('#spin').disabled=!S.sp||!!wb;
- const q=qSync();$('#obj').innerHTML=qSet(q.s).map((id,i)=>{const o=QP[id],v=Math.min(q[o.k],o.g),dn=q.d[i];return `<div class="ob"><div class="row"><span>${dn?'✅':'🎯'} ${qTitle(o)}</span>${o.r?`<b class="row" style="gap:6px">+${o.r[1]} ${tk(o.r[0],26)}</b>`:o.gm?`<b>+${o.gm} 💎</b>`:o.bo?`<b>+${o.bo[1]} ⚡×${o.bo[0]}</b>`:o.mu?`<b>+${o.mu[1]} ${MUT[o.mu[0]].ic}</b>`:`<b>+${o.w} 🎡</b>`}</div><div class="pb"><i style="width:${v/o.g*100}%"></i></div><small class="mu">${f(v)} / ${f(o.g)}</small></div>`}).join('');tick();
+ const q=qSync();$('#obj').innerHTML=qSet(q.s).map((id,i)=>{const o=QP[id],v=Math.min(q[o.k],o.g),dn=q.d[i];return `<div class="ob"><div class="row"><span>${dn?'✅':'🎯'} ${qTitle(o)}</span>${o.r||o.rr?`<b class="row" style="gap:6px">${(o.rr||[o.r]).map(([i,n])=>`+${n} ${tk(i,26)}`).join(' ')}</b>`:o.gm?`<b>+${o.gm} 💎</b>`:o.bo?`<b>+${o.bo[1]} ⚡×${o.bo[0]}</b>`:o.mu?`<b>+${o.mu[1]} ${MUT[o.mu[0]].ic}</b>`:`<b>+${o.w} 🎡</b>`}</div><div class="pb"><i style="width:${v/o.g*100}%"></i></div><small class="mu">${f(v)} / ${f(o.g)}</small></div>`}).join('');tick();
 }
 function rInv(){
  const G=$('#inv'),D=$('#det'),r=R[sel],q=S.inv[sel]||0,T=r.pay.reduce((s,x)=>s+x[0],0),ev=r.pay.reduce((s,x)=>s+x[0]/T*(x[1]+x[2])/2,0);
@@ -914,7 +943,7 @@ function rInv(){
  if(!D.firstChild)D.innerHTML='<div class="dt"><div id="dtk"></div><div id="dif"></div></div><div id="dtb"></div>';
  D.style.setProperty('--g',r.g);D.classList.toggle('em',!q);
  const sw=D.dataset.s!=sel;if(sw){D.dataset.s=sel;$('#dtk').innerHTML=tkw(sel,120)}
- $('#dif').innerHTML=`<h2 style="color:${q?r.g:'#8b90a0'}">Jeton ${r.n}</h2><p class="mu sm">Rareté ${sel+1} sur 7 · ${wp(sel)} % sur la roue</p><p>Jetons standards : <b>${q}</b></p>${aside?`<p class="bsb">${aside} jeton${aside>1?'s':''} modifié${aside>1?'s':''} mis de côté (fenêtre ci-dessous)</p>`:''}`;
+ $('#dif').innerHTML=`<h2 style="color:${q?r.g:'#8b90a0'}">Jeton ${r.n}</h2><p class="mu sm">Rareté ${sel+1} sur ${R.length} · ${wp(sel)} % sur la roue</p><p>Jetons standards : <b>${q}</b></p>${aside?`<p class="bsb">${aside} jeton${aside>1?'s':''} modifié${aside>1?'s':''} mis de côté (fenêtre ci-dessous)</p>`:''}`;
  $('#dtb').innerHTML=`<h2>Table des gains</h2>${r.pay.map(x=>`<div class="row tr"><span>${(x[0]/T*100).toFixed(0)} % de chances</span><b>${f(x[1])} – ${f(x[2])} ◆</b></div>`).join('')}<p class="mu sm" style="margin:10px 0">Gain moyen : environ ${fm(ev)}</p><button class="btn" style="--c:${r.c}" ${q?'':'disabled'} data-a="use">Utiliser un jeton</button>`;
  if(sw){pop($('#dtk'));pop($('#dif'),{delay:60});pop($('#dtb'),{delay:120})}
  rIw();
@@ -981,7 +1010,7 @@ let DB=null,ME=null,OWN=false,RO=0,PL={},NM={},online=new Set(),dv=null,admT=nul
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]),
  ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`},
  nm=i=>i===ME?'Moi':(NM[i]||'Joueur'),
- norm=s=>{const d=def();Object.assign(d,s);d.st=Object.assign(def().st,s.st||{});mdMig(d);return d},
+ norm=s=>{const d=def();Object.assign(d,s);d.rv=s.rv||1;d.st=Object.assign(def().st,s.st||{});mdMig(d);return d},
  withV=fn=>{const my=S,o=dv&&PL[dv];if(o)S=o.n;try{fn()}finally{S=my}}; // exécute fn avec les données du joueur affiché
 function rDash(){rPl();withV(rDash0)}
 function rPl(){
@@ -1528,10 +1557,23 @@ function mdList(T){return Object.keys(T.md||{}).filter(x=>T.md[x]>0).map(x=>Obje
 function mdCount(T,i){return mdList(T).reduce((a,t)=>a+(i===undefined||t.r==i?t.n:0),0)}
 /* Ajoute (ou retire, n<0) des jetons : sans boost ni mutation ils sont standards, sinon ils sont rangés à part */
 function mdPut(T,r,b,k,n){if(!b&&!k){T.inv[r]=(T.inv[r]||0)+n;return}const M=T.md||(T.md={}),key=mdKey(r,b,k);M[key]=(M[key]||0)+n;if(M[key]<=0)delete M[key]}
+/* Numérotation des raretés : l’insertion de « Rubis » (indice 5) a décalé Saphir (5→6) et Maître (6→7).
+   T.rv = version de la numérotation : 2 = actuelle ; absent ou 1 = ancienne sauvegarde, convertie ici une seule fois
+   (inventaire, jetons modifiés, anciens boosts posés, cadeau en attente, séquestre d’un échange en cours).
+   Fonctions déclarées (hoisting) : load() les appelle au démarrage. */
+function rvI(i){return +i>=5?+i+1:+i}
+function rvInv(o){const r={};Object.keys(o||{}).forEach(k=>{r[rvI(k)]=o[k]});return r}
+function rvMd(o){const r={};Object.keys(o||{}).forEach(k=>{const t=String(k).split(':');t[0]=rvI(t[0]);r[t.join(':')]=o[k]});return r}
+function rvMig(T){if(!T||T.rv>=2)return 0;
+ T.inv=rvInv(T.inv);T.md=rvMd(T.md);
+ ['tb','ma'].forEach(k=>{if(T[k]&&Object.keys(T[k]).length)T[k]=rvInv(T[k])});
+ if(T.gift&&T.gift.inv)T.gift.inv=rvInv(T.gift.inv);
+ if(T.tr&&T.tr.esc){if(T.tr.esc.inv)T.tr.esc.inv=rvInv(T.tr.esc.inv);if(T.tr.esc.md)T.tr.esc.md=rvMd(T.tr.esc.md)}
+ T.rv=2;return 1}
 /* Anciennes sauvegardes (boosts / mutations « posés » sur la pile commune) : chaque jeton concerné est mis de côté,
    associé comme il l’aurait été à l’utilisation. Si les jetons manquent, le boost ou la mutation retourne en stock. */
-function mdMig(T){const tb=T.tb||{},ma=T.ma||{},ids=[...new Set([...Object.keys(tb),...Object.keys(ma)])];
- if(!ids.length)return 0;
+function mdMig(T){const c=rvMig(T),tb=T.tb||{},ma=T.ma||{},ids=[...new Set([...Object.keys(tb),...Object.keys(ma)])];
+ if(!ids.length)return c;
  const inv=T.inv=Object.assign({},T.inv),bst=T.bst=Object.assign({},T.bst),mu=T.mu=Object.assign({},T.mu);T.md=Object.assign({},T.md);
  ids.forEach(i=>{const a=tb[i]||[],m=ma[i]||[];for(let n=0;n<Math.max(a.length,m.length);n++){const b=a[n]||0,k=m[n]||null;
    if(inv[i]>0){inv[i]--;mdPut(T,+i,b,k,1)}else{if(b)bst[b]=(bst[b]||0)+1;if(k)mu[k]=(mu[k]||0)+1}}});
