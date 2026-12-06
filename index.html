@@ -576,6 +576,10 @@ body.arena .bg u{opacity:1}
 .oxs{display:flex;gap:18px 28px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
 .ou{display:flex;flex-direction:column;align-items:center;gap:26px}.ou[hidden]{display:none}
 .oxs.two .orb{width:min(176px,36vw);height:min(176px,36vw)}.oxs.two .orb b{font-size:38px}.oxs.two .gv{font-size:clamp(22px,5vw,32px);padding:6px 18px}.oxs.two .gv.bet{font-size:14px;padding:5px 12px}
+/* Multi Bulle XL : 4 bulles en grille 2 × 2 */
+.oxs.four{display:grid;grid-template-columns:repeat(2,auto);gap:10px 22px;justify-content:center}.oxs.four .ou{gap:12px}
+.oxs.four .orb{width:min(128px,30vw);height:min(128px,30vw)}.oxs.four .orb b{font-size:30px}.oxs.four .orb small{font-size:11px}
+.oxs.four .gain{min-height:46px}.oxs.four .gv{font-size:clamp(16px,4vw,24px);padding:4px 14px}.oxs.four .gv.bet{font-size:12px;padding:4px 10px}
 @media(max-width:560px){.evb{grid-template-columns:auto 1fr;padding:12px 14px 16px}.evic{width:44px;height:44px;font-size:23px}.evt{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;text-align:left}.evt b{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.evb,.evb *,.evb::after,.evic{animation:none!important}}
 </style>
@@ -610,7 +614,7 @@ body.arena .bg u{opacity:1}
     <p class="mu sm" id="hint" style="margin-top:10px"></p>
     <div id="rsq" style="margin-top:10px"></div>
    </div>
-   <div class="glass p stage"><div class="oxs" id="oxs"><div class="ou"><div class="orb" id="orb"><div><b id="oM">?</b><small id="oL" class="mu"></small></div></div><div class="gain" id="oN"></div></div><div class="ou" id="ou2" hidden><div class="orb" id="orb2"><div><b id="oM2">?</b><small id="oL2" class="mu"></small></div></div><div class="gain" id="oN2"></div></div></div></div>
+   <div class="glass p stage"><div class="oxs" id="oxs"><div class="ou"><div class="orb" id="orb"><div><b id="oM">?</b><small id="oL" class="mu"></small></div></div><div class="gain" id="oN"></div></div><div class="ou" id="ou2" hidden><div class="orb" id="orb2"><div><b id="oM2">?</b><small id="oL2" class="mu"></small></div></div><div class="gain" id="oN2"></div></div><div class="ou" id="ou3" hidden><div class="orb" id="orb3"><div><b id="oM3">?</b><small id="oL3" class="mu"></small></div></div><div class="gain" id="oN3"></div></div><div class="ou" id="ou4" hidden><div class="orb" id="orb4"><div><b id="oM4">?</b><small id="oL4" class="mu"></small></div></div><div class="gain" id="oN4"></div></div></div></div>
   </div>
  </section>
 
@@ -711,13 +715,16 @@ body.arena .bg u{opacity:1}
 const CFG={key:'liquid-bets-v1',start:10000,rescue:1000,wait:36e5,keep:1000};
 /* Mot de passe administrateur : modifiez simplement la valeur ci-dessous. */
 const ADMIN_PASSWORD='Verre#Admin2026';
-/* 5 salons : min/max = intervalle de mise, st = pas, need = solde ACTUEL requis pour entrer */
+/* 8 salons : min/max = intervalle de mise, st = pas, need = solde ACTUEL requis pour entrer */
 const CAT=[
 {n:'Éclat',ic:'✦',c:'#5ee0d0',min:100,max:10000,st:100,need:0,d:'Accès libre'},
 {n:'Horizon',ic:'◈',c:'#6aa8ff',min:10000,max:50000,st:1000,need:10000,d:'Dès 10 000 ◆ en poche'},
 {n:'Zénith',ic:'✺',c:'#b784ff',min:50000,max:250000,st:5000,need:50000,d:'Dès 50 000 ◆ en poche'},
 {n:'Apogée',ic:'❖',c:'#ff9f5a',min:250000,max:1000000,st:25000,need:250000,d:'Dès 250 000 ◆ en poche'},
-{n:'Prestige',ic:'♛',c:'#ffd45e',min:1000000,max:5000000,st:100000,need:1000000,d:'Dès 1 000 000 ◆ en poche'}];
+{n:'Prestige',ic:'♛',c:'#ffd45e',min:1000000,max:5000000,st:100000,need:1000000,d:'Dès 1 000 000 ◆ en poche'},
+{n:'Ascendant',ic:'✹',c:'#ff7ab6',min:5000000,max:25000000,st:500000,need:5000000,d:'Dès 5 000 000 ◆ en poche'},
+{n:'Impérial',ic:'♚',c:'#ff4d4d',min:25000000,max:100000000,st:2500000,need:25000000,d:'Dès 25 000 000 ◆ en poche'},
+{n:'Suprême',ic:'✪',c:'#e040fb',min:100000000,max:500000000,st:10000000,need:100000000,d:'Dès 100 000 000 ◆ en poche'}];
 /* Multiplicateurs communs à tous les salons : [multiplicateur, poids]. Les poids sont automatiquement rééquilibrés pour totaliser 100 %. */
 const MUL=[[0,25],[.5,20],[1,15],[1.5,10],[2,7.5],[3,5],[5,2.5],[10,1]],MS=MUL.reduce((t,x)=>t+x[1],0);
 const OUT=['Tout perdu','Moitié perdue','Mise conservée','Petit gain','Mise doublée','Mise triplée','Gros gain','Jackpot'];
@@ -726,22 +733,27 @@ const OUT=['Tout perdu','Moitié perdue','Mise conservée','Petit gain','Mise do
    Document : {name,ic,c,kind,fx,start,end,dur,st,by,ts} · dates en ms, horloge SERVEUR (nowS).
    Le statut est DÉDUIT du temps : planifié (now<start) · en cours · terminé (now≥end) · annulé (st='cancelled') : aucun script serveur nécessaire.
    fx : b = +% relatif sur ×2/×3/×5/×10 · p = probabilités exactes {2,3,5,10} en % · dbl = seconde bulle · nz = ×0 désactivé · g = intérêts toutes les 5 min */
-const EVP={lucky:{n:'Lucky Lucky',ic:'🍀',c:'#4ade80',d:'+10 % de chances sur les ×2, ×3, ×5 et ×10.',fx:{b:10}},
- multi:{n:'Multi Bulle',ic:'🫧',c:'#6aa8ff',d:'Une seconde bulle : chaque mise est jouée deux fois.',fx:{dbl:1}},
+const EVP={lucky:{n:'Lucky Lucky',ic:'🍀',c:'#4ade80',d:'+10 points de probabilité sur chacun des ×2, ×3, ×5 et ×10 (ex. : 1,2 % devient 11,2 %).',fx:{b:10}},
+ multi:{n:'Multi Bulle',ic:'🫧',c:'#6aa8ff',d:'Une 2ᵉ bulle sans risque : elle ne peut jamais vous faire perdre votre mise.',fx:{dbl:1}},
+ multixl:{n:'Multi Bulle XL',ic:'🫧',c:'#22d3ee',d:'Quatre bulles par mise : la 1ʳᵉ normale, les 3 autres sans risque.',fx:{bub:4}},
  nozero:{n:'No All Lost',ic:'🛡️',c:'#b784ff',d:'Le ×0 « Tout perdu » est désactivé.',fx:{nz:1}},
  gold:{n:'Ruée vers l’or',ic:'🪙',c:'#ffd45e',d:'Intérêts bancaires toutes les 5 min au lieu de 1 h.',fx:{g:1}},
  custom:{n:'Personnalisé',ic:'✨',c:'#ff7be5',d:'Vos probabilités et vos options.',fx:{}}};
 const EVB=[4,5,6,7],BQG=3e5;let EVL=[],EA=null,EAk='',EBk='',EF=null,EB=null,evSg='',evErrT=0,evGot=0,evQ=0,obN=0;
 const evSt=(e,n=nowS())=>e.st=='cancelled'?'cancelled':n<e.start?'scheduled':n<e.end?'active':'ended',
  evCur=()=>{const n=nowS();return EVL.filter(e=>evSt(e,n)=='active').sort((a,b)=>b.start-a.start||(a.id<b.id?1:-1))[0]||null},
- evN=()=>{const e=evCur();return e&&e.fx&&e.fx.dbl?2:1};
+ evN=()=>{const e=evCur(),fx=e&&e.fx;return fx?(fx.bub>1?Math.min(4,Math.floor(fx.bub)):fx.dbl?2:1):1}; /* nombre de bulles par mise */
 /* Probabilités des 8 issues (somme = 1) : base, puis bonus relatif, ×0 retiré, probabilités exactes ; le reste est réparti proportionnellement */
 function evProbs(e){const w=MUL.map(x=>x[1]/MS),fx=(e&&e.fx)||{};
- if(fx.b)EVB.forEach(i=>w[i]*=1+fx.b/100);
+ /* b = POINTS de pourcentage ajoutés tels quels à chaque ×2/×3/×5/×10 (ex. 1,2 % → 11,2 %) ; les autres issues se partagent proportionnellement ce qui reste, le total fait toujours 100 % */
+ if(fx.b){const B0=EVB.reduce((a,i)=>a+w[i],0),k=Math.min(fx.b/100,(1-B0)/EVB.length),oth=w.map((_,i)=>i).filter(i=>!EVB.includes(i)),O=oth.reduce((a,i)=>a+w[i],0),rest=1-B0-k*EVB.length;
+  EVB.forEach(i=>w[i]+=k);oth.forEach(i=>w[i]=O>0?w[i]*rest/O:0)}
  if(fx.nz)w[0]=0;
  if(fx.p){const fi=EVB.filter(i=>fx.p[MUL[i][0]]!=null),F=fi.reduce((a,i)=>a+fx.p[MUL[i][0]]/100,0),k=F>1?1/F:1,o=w.map((_,i)=>i).filter(i=>!fi.includes(i)),O=o.reduce((a,i)=>a+w[i],0);
   fi.forEach(i=>w[i]=fx.p[MUL[i][0]]/100*k);o.forEach(i=>w[i]=O>0?w[i]*(1-F*k)/O:0)}
  const T=w.reduce((a,b)=>a+b,0);return w.map(x=>x/T)}
+/* Bulles bonus (Multi Bulle, Multi Bulle XL) : jamais de perte. La probabilité des issues perdantes (×0, ×0,5) est reportée sur « Mise conservée » (×1) */
+const safeW=W=>{const r=W.slice(),u=MUL.findIndex(x=>x[0]==1);MUL.forEach((x,i)=>{if(x[0]<1){r[u]+=r[i];r[i]=0}});return r};
 /* Banque : prochain versement depuis t (horloge locale). « Ruée vers l’or » : 5 min pendant la fenêtre, y compris pour les intérêts dus hors connexion */
 function bqNext(t){let n=t+BQ.h;for(const e of EVL){if(e.st=='cancelled'||!e.fx||!e.fx.g)continue;const s=e.start-clockOff,en=e.end-clockOff;if(t>=s&&t<en)return Math.min(n,t+BQG);if(s>t&&s<n)n=Math.min(n,s+BQG)}return n}
 function bqWalk(t0,t1){let t=t0,n=0;while(n<5e3){const x=bqNext(t);if(x>t1)break;t=x;n++}return{n,t}}
@@ -802,8 +814,8 @@ let qSl=qSlot();
 function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick();xTick();evTick()}
 
 /* ═══════════════ ÉTAT + PERSISTANCE (localStorage, sauvegarde à chaque action) ═══════════════ */
-const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:[0,0,0,0,0],inv:{},done:{},cv:null,tr:null,trD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,us:null,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
-function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.rv=o.rv||1;d.st=Object.assign(def().st,o.st);rvMig(d)}}catch(e){}return d}
+const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),inv:{},done:{},cv:null,tr:null,trD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,us:null,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
+function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.rv=o.rv||1;d.st=Object.assign(def().st,o.st);d.cg=CAT.map((_,i)=>(o.cg&&o.cg[i])||0);rvMig(d)}}catch(e){}return d}
 let S=load(),busy=0,wb=0,am=0,sel=0,admSel=0,admBo=2,admMu='noel',adminOK=0;
 const saveLocal=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}};
 /* save() = vraie modification : horodate, sauvegarde locale puis envoi (retardé) vers le compte partagé */
@@ -831,18 +843,21 @@ function closeM(){adminOK=0;const ov=$('#ov');if(!ov.classList.contains('on')||o
 
 
 /* ═══════════════ JEU : PARIS ═══════════════ */
-const lim=()=>{const c=CAT[S.cat];return [c.min,Math.max(c.min,Math.min(c.max,Math.floor(S.bal/evN()/c.st)*c.st))]};
-function setAmt(v){const c=CAT[S.cat],[a,b]=lim();am=cl(Math.round((+v||a)/c.st)*c.st,a,b);$('#amt').value=am;$('#rng').value=am;$('#rng').style.setProperty('--p',(b>a?(am-a)/(b-a)*100:100)+'%');$('#pot').textContent=evN()>1?`Gain maximal : ${fm(am*20)} (×10 sur chaque bulle) · mise totale ${fm(am*2)}`:`Gain maximal : ${fm(am*10)} (×10)`}
+const lim=()=>{const c=CAT[S.cat];return [c.min,Math.max(c.min,Math.min(c.max,Math.floor(S.bal/c.st)*c.st))]}; /* seule la bulle principale engage la mise : les bulles bonus ne peuvent pas perdre */
+function setAmt(v){const c=CAT[S.cat],[a,b]=lim();am=cl(Math.round((+v||a)/c.st)*c.st,a,b);$('#amt').value=am;$('#rng').value=am;$('#rng').style.setProperty('--p',(b>a?(am-a)/(b-a)*100:100)+'%');$('#pot').textContent=evN()>1?`Gain maximal : ${fm(am*10*evN())} (×10 sur chacune des ${evN()} bulles) · mise engagée : ${fm(am)} (bulle${evN()>2?'s':''} bonus sans risque)`:`Gain maximal : ${fm(am*10)} (×10)`}
+/* Affiche autant de bulles que l’événement en cours en demande (1, 2 ou 4) */
+function oxsSet(n){for(let j=2;j<=4;j++){const e=$('#ou'+j);if(e)e.hidden=n<j}const x=$('#oxs');x.classList.toggle('two',n==2);x.classList.toggle('four',n>2)}
 function bet(){
- const c=CAT[S.cat],n=evN();if(busy||S.bal<c.need||S.bal<c.min*n||am*n>S.bal)return;
- const a=am,W=gmW(),s=S.st,RS2=[];$('#ou2').hidden=n<2;$('#oxs').classList.toggle('two',n>1);
+ const c=CAT[S.cat],n=evN();if(busy||S.bal<c.need||S.bal<c.min||am>S.bal)return; /* seule la bulle principale engage la mise */
+ const a=am,W=gmW(),WS=safeW(W),s=S.st,RS2=[];oxsSet(n);
  busy=1;$('#go').disabled=true;
  /* Gemmes placées : elles ont servi à ce tirage (W calculé ci-dessus), elles sont maintenant consommées et disparaissent de l’affichage */
  const gn=gmSum(S.ga);if(gn>0){S.ga={};gmLog('spent',null,gn);rPlay();rInv()}
- for(let j=0;j<n;j++){const k=pick(MUL.map((_,i)=>i),i=>W[i]),m=MUL[k][0],net=Math.round(a*m)-a;RS2.push([k,m,net]);
- S.bal+=net;S.max=Math.max(S.max,S.bal);S.cg[S.cat]++;s.g++;s.bm=Math.max(s.bm,m);qAdd('p',1);if(m==5)qAdd('m5',1);if(m==10)qAdd('m10',1);if(net>0)qAdd('g',net);
+ /* j = 0 : bulle principale (cotes normales) · j ≥ 1 : bulles bonus sans risque (cotes WS : aucune perte possible) */
+ for(let j=0;j<n;j++){const PW=j?WS:W,k=pick(MUL.map((_,i)=>i),i=>PW[i]),m=MUL[k][0],net=Math.round(a*m)-a;RS2.push([k,m,net]);
+ S.bal+=net;S.max=Math.max(S.max,S.bal);S.cg[S.cat]=(S.cg[S.cat]||0)+1;s.g++;s.bm=Math.max(s.bm,m);qAdd('p',1);if(m==5)qAdd('m5',1);if(m==10)qAdd('m10',1);if(net>0)qAdd('g',net);
  if(net>0){s.w++;s.gain+=net;s.cs++;s.ms=Math.max(s.ms,s.cs);s.best=Math.max(s.best,net)}else{s.cs=0;if(net<0){s.loss-=net;s.worst=Math.max(s.worst,-net)}}
- S.h.unshift({t:Date.now(),c:S.cat,a,m,n:net,b:S.bal});S.h.length=Math.min(S.h.length,CFG.keep);cvSync()}
+ const hh={t:Date.now(),c:S.cat,a,m,n:net,b:S.bal};if(j)hh.sf=1;S.h.unshift(hh);S.h.length=Math.min(S.h.length,CFG.keep);cvSync()}
  chk(4300);save(); // le résultat est enregistré tout de suite : rien n’est perdu si l’on ferme pendant l’animation
  obN=n;RS2.forEach(([k,m,net],j)=>orbAnim(c,k,m,net,a,j));
 }
@@ -900,11 +915,11 @@ function spin(){
 /* ═══════════════ INVENTAIRE ═══════════════ */
 /* Animation de la bulle : une seule chronologie fluide (montée, ondulation liquide, ralentissement progressif, pose en douceur) */
 function orbAnim(c,k,m,net,a,j=0){
- const sf=j?'2':'',o=$('#orb'+sf),M=$('#oM'+sf),N=$('#oN'+sf),L=$('#oL'+sf),T=3800+j*400,seq=MUL.map(x=>x[0]),fin=mx(m),t0=performance.now(),
+ const sf=j?String(j+1):'',o=$('#orb'+sf),M=$('#oM'+sf),N=$('#oN'+sf),L=$('#oL'+sf),T=3800+j*400,seq=MUL.map(x=>x[0]),fin=mx(m),t0=performance.now(),
   ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
  let nx=0;
  o.className='orb spin';o.querySelectorAll('.rp').forEach(e=>e.remove());
- [M,N,L].forEach(e=>{e.classList.remove('rq');e.style.animationDelay=''});N.innerHTML=`<span class="gv bet">Mise ${fm(a)}</span>`;L.textContent='';
+ [M,N,L].forEach(e=>{e.classList.remove('rq');e.style.animationDelay=''});N.innerHTML=j?'<span class="gv bet">🛡 Sans risque</span>':`<span class="gv bet">Mise ${fm(a)}</span>`;L.textContent='';
  (function fr(now){
   const t=now-t0,p=Math.min(1,t/T),A=ss(0,.18,p)*(1-ss(.55,1,p)),w=t/1000*6.28,sn=(f,ph)=>A*10*Math.sin(w*f+ph),a1=sn(1.1,0),a2=sn(1.3,2),b1=sn(.9,4),b2=sn(1.2,1);
   o.style.borderRadius=`${50+a1}% ${50-a1}% ${50-a2}% ${50+a2}% / ${50+b1}% ${50+b2}% ${50-b2}% ${50-b1}%`;
@@ -1032,7 +1047,7 @@ const adm2=async fn=>{
 /* ═══════════════ HISTORIQUE (modale) ═══════════════ */
 function hist(fl='all'){
  const rl=m=>{const k=MUL.findIndex(x=>x[0]==m);return k<0?'Multiplicateur bonus':OUT[k]},rows=S.h.filter(h=>fl=='all'||(fl=='w'?h.n>0:fl=='l'?h.n<0:h.n==0));
- openM(`<div class="mh"><h2>Historique des paris${dv&&PL[dv]?' · '+esc(nm(dv)):''}</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><div class="fl" style="margin-bottom:12px">${[['all','Tous'],['w','Gains'],['l','Pertes'],['n','Neutres']].map(([k,t])=>`<button class="chip${k==fl?' on':''}" data-a="hf" data-v="${k}">${t}</button>`).join('')}</div><div class="tw"><table><thead><tr><th>Date</th><th>Catégorie</th><th>Mise</th><th>Résultat</th><th>Mult.</th><th>Gain / perte</th><th>Solde</th></tr></thead><tbody>${rows.map(h=>`<tr><td>${new Date(h.t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})}</td><td><i class="dot" style="background:${CAT[h.c].c}"></i>${CAT[h.c].n}</td><td>${f(h.a)}</td><td>${rl(h.m)}</td><td>${mx(h.m)}</td><td class="${h.n>0?'pos':h.n<0?'neg':''}"><b>${sg(h.n)}</b></td><td>${f(h.b)}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center;padding:24px">Aucun pari dans cette catégorie.</td></tr>'}</tbody></table></div><p class="mu sm" style="margin-top:10px">${rows.length} pari${rows.length>1?'s':''} affiché${rows.length>1?'s':''} (${CFG.keep} derniers conservés)</p>`);
+ openM(`<div class="mh"><h2>Historique des paris${dv&&PL[dv]?' · '+esc(nm(dv)):''}</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><div class="fl" style="margin-bottom:12px">${[['all','Tous'],['w','Gains'],['l','Pertes'],['n','Neutres']].map(([k,t])=>`<button class="chip${k==fl?' on':''}" data-a="hf" data-v="${k}">${t}</button>`).join('')}</div><div class="tw"><table><thead><tr><th>Date</th><th>Catégorie</th><th>Mise</th><th>Résultat</th><th>Mult.</th><th>Gain / perte</th><th>Solde</th></tr></thead><tbody>${rows.map(h=>`<tr><td>${new Date(h.t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})}</td><td><i class="dot" style="background:${CAT[h.c].c}"></i>${CAT[h.c].n}</td><td>${f(h.a)}</td><td>${rl(h.m)}${h.sf?' 🛡':''}</td><td>${mx(h.m)}</td><td class="${h.n>0?'pos':h.n<0?'neg':''}"><b>${sg(h.n)}</b></td><td>${f(h.b)}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center;padding:24px">Aucun pari dans cette catégorie.</td></tr>'}</tbody></table></div><p class="mu sm" style="margin-top:10px">${rows.length} pari${rows.length>1?'s':''} affiché${rows.length>1?'s':''} (${CFG.keep} derniers conservés)</p>`);
 }
 
 /* ═══════════════ RENDU ═══════════════ */
@@ -1050,7 +1065,7 @@ function rTop(){
 }
 function rPlay(){
  const G=$('#cats');
- if(!G.children.length)G.innerHTML=CAT.map((c,i)=>`<div class="glass cat${i==4?' top':''}" style="--c:${c.c}" data-a="cat" data-v="${i}" role="button" tabindex="0"><div class="ic">${c.ic}</div><h3>${c.n}</h3><p class="mu sm">${f(c.min)} – ${f(c.max)} ◆</p><p class="mu sm"></p></div>`).join('');
+ if(!G.children.length)G.innerHTML=CAT.map((c,i)=>`<div class="glass cat${i==4||i==CAT.length-1?' top':''}" style="--c:${c.c}" data-a="cat" data-v="${i}" role="button" tabindex="0"><div class="ic">${c.ic}</div><h3>${c.n}</h3><p class="mu sm">${f(c.min)} – ${f(c.max)} ◆</p><p class="mu sm"></p></div>`).join('');
  [...G.children].forEach((e,i)=>{const c=CAT[i],lk=S.bal<c.need;e.classList.toggle('on',i==S.cat);e.classList.toggle('lk',lk);e.lastChild.textContent=lk?`🔒 Il vous manque ${fm(c.need-S.bal)}`:c.d});
  if(S.bal<CAT[S.cat].need){S.cat=CAT.reduce((h,k,i)=>S.bal>=k.need?i:h,0);save()}
  const c=CAT[S.cat],[a,b]=lim();
@@ -1061,8 +1076,8 @@ function rPlay(){
  $('#odds').innerHTML=MUL.map((x,i)=>{const g=(S.ga||{})[i]||0;return `<div class="od${g?' gm':''}"><b>${mx(x[0])}</b>${OUT[i]}<br><span class="odp">${(W[i]*100).toFixed(1).replace('.',',')} %</span>${g?`<small class="odb">💎${g} · +${g*5} pts</small>`:''}${has?`<div class="odg"><button data-a="gmr" data-v="${i}"${g?'':' disabled'} aria-label="Reprendre une gemme">−</button><span>💎${g}</span><button data-a="gmu" data-v="${i}"${(S.gm||0)>0&&gmBase()[i]>0?'':' disabled'} aria-label="Placer une gemme">+</button></div>`:''}</div>`}).join('');
  $('#gmst').textContent=has?`💎 ${S.gm||0} disponible${(S.gm||0)>1?'s':''}`:'';$('#gmst').style.display=has?'':'none';
  $('#gmnote').textContent=has?'Chaque gemme placée ajoute exactement 5 points de probabilité à l’issue choisie ; les autres issues se rééquilibrent (total : 100 %). Les gemmes placées sont consommées au prochain tour.':'';
- const lk=S.bal<c.need,poor=S.bal<c.min*evN();$('#go').disabled=lk||poor||!!busy;
- $('#hint').innerHTML=lk?`🔒 Ce salon demande d’avoir ${fm(c.need)} en poche (il vous manque ${fm(c.need-S.bal)}).`:poor?`Solde insuffisant : mise minimale ${fm(c.min*evN())}${evN()>1?' (2 bulles)':''}.`:'';
+ const lk=S.bal<c.need,poor=S.bal<c.min;$('#go').disabled=lk||poor||!!busy;
+ $('#hint').innerHTML=lk?`🔒 Ce salon demande d’avoir ${fm(c.need)} en poche (il vous manque ${fm(c.need-S.bal)}).`:poor?`Solde insuffisant : mise minimale ${fm(c.min)}.`:evN()>1?'🛡 Les cotes ci-dessus concernent la bulle principale ; les bulles bonus ne font jamais perdre (×0 et ×0,5 deviennent « Mise conservée »).':'';
  rRes();
 }
 function chart(){
@@ -1158,7 +1173,7 @@ let DB=null,ME=null,OWN=false,RO=0,PL={},NM={},online=new Set(),dv=null,admT=nul
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]),
  ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`},
  nm=i=>i===ME?'Moi':(NM[i]||'Joueur'),
- norm=s=>{const d=def();Object.assign(d,s);d.rv=s.rv||1;d.st=Object.assign(def().st,s.st||{});mdMig(d);return d},
+ norm=s=>{const d=def();Object.assign(d,s);d.rv=s.rv||1;d.st=Object.assign(def().st,s.st||{});d.cg=CAT.map((_,i)=>(s.cg&&s.cg[i])||0);mdMig(d);return d},
  withV=fn=>{const my=S,o=dv&&PL[dv];if(o)S=o.n;try{fn()}finally{S=my}}; // exécute fn avec les données du joueur affiché
 function rDash(){rPl();withV(rDash0)}
 function rPl(){
@@ -1860,7 +1875,7 @@ function rIw(){const e=$('#iw');if(!e)return;
 
 /* ═══════════════ DÉMARRAGE ═══════════════ */
 /* ═══════════════ ÉVÉNEMENTS : bannière, retours visuels, synchronisation ═══════════════ */
-const evTxt=fx=>{const a=[];if(fx.b)a.push(`+${fx.b} % sur ×2 ×3 ×5 ×10`);if(fx.p)a.push(EVB.map(i=>MUL[i][0]).filter(m=>fx.p[m]!=null).map(m=>`×${m} ${String(fx.p[m]).replace('.',',')} %`).join(' · '));if(fx.dbl)a.push('2 bulles par mise');if(fx.nz)a.push('×0 désactivé');if(fx.g)a.push('Intérêts toutes les 5 min');return a.join(' · ')||'Aucun bonus'},
+const evTxt=fx=>{const a=[];if(fx.b)a.push(`+${fx.b} pts sur ×2 ×3 ×5 ×10`);if(fx.p)a.push(EVB.map(i=>MUL[i][0]).filter(m=>fx.p[m]!=null).map(m=>`×${m} ${String(fx.p[m]).replace('.',',')} %`).join(' · '));if(fx.bub>2)a.push(`${Math.min(4,Math.floor(fx.bub))} bulles par mise (1 normale + ${Math.min(4,Math.floor(fx.bub))-1} sans risque)`);else if(fx.dbl)a.push('2 bulles par mise (la 2ᵉ sans risque)');if(fx.nz)a.push('×0 désactivé');if(fx.g)a.push('Intérêts toutes les 5 min');return a.join(' · ')||'Aucun bonus'},
  evCol=e=>e.c||(EVP[e.kind]||EVP.custom).c,
  evDt=t=>{const d=new Date(t);return d.toLocaleString('fr-FR',new Date().toDateString()==d.toDateString()?{hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})},
  evDur=m=>m%1440==0?m/1440+' j':m%60==0?m/60+' h':m<60?m+' min':Math.floor(m/60)+' h '+m%60,
@@ -1870,7 +1885,7 @@ function evBanner(e,u){const b=$('#evb');b.className='glass evb'+(u?' up':'');b.
  b.innerHTML=`<div class="evic">${esc(e.ic||'✨')}</div><div class="evm"><b class="evn">${esc(e.name)}</b><span class="evx">${esc(evTxt(e.fx||{}))}</span></div><div class="evt"><small>${u?'Prochain événement dans':'Se termine dans'}</small><b id="evcd">—</b></div><div class="evbar"><i id="evbi"></i></div>`}
 /* Réaction à un changement d’événement : bulles, probabilités, gemmes, banque */
 function evApply(){
- if(!busy){$('#ou2').hidden=evN()<2;$('#oxs').classList.toggle('two',evN()>1)}
+ if(!busy)oxsSet(evN());
  const g=S.ga||{},p=gmBase();let r=0;Object.keys(g).forEach(i=>{if(!(p[i]>0)){r+=g[i];delete g[i]}});
  if(r){S.gm=(S.gm||0)+r;save();toast('💎 Gemmes restituées : cette issue est désactivée.')}
  rPlay();rBank();if(!evQ)pop($('#odds'))}
@@ -1895,9 +1910,9 @@ function evListen(){
 const evOK=()=>!!(OWN&&adminOK&&DB)||(toast('Réservé à l’administrateur.'),false),
  evErr=x=>toast(x&&x.code=='permission-denied'?'⚠ Refusé par Firestore : écriture réservée à l’administrateur (règle « events »).':'⚠ Action impossible pour le moment, réessayez.'),
  evRef=id=>DB.collection('events').doc(id),
- evDef=k=>({id:null,act:0,start0:0,kind:k,fx:{...EVP[k].fx},name:k=='custom'?'':EVP[k].n,p:{2:10,3:7,5:4,10:2},o:{dbl:0,nz:0,g:0},dur:30,mode:'now',inMin:5,at:evL(nowS()+36e5)}),
- evFromE=(e,ed)=>{const fx=e.fx||{};return{id:ed?e.id:null,act:ed&&evSt(e)=='active',start0:e.start,kind:EVP[e.kind]?e.kind:'custom',fx:{...fx},name:e.name,p:Object.assign({2:10,3:7,5:4,10:2},fx.p||{}),o:{dbl:!!fx.dbl,nz:!!fx.nz,g:!!fx.g},dur:Math.round((e.end-e.start)/6e4),mode:ed?'at':'in',inMin:5,at:evL(e.start)}},
- evFxF=f=>{if(f.kind!='custom')return{...f.fx};const fx={p:{}};[2,3,5,10].forEach(m=>fx.p[m]=Math.round(cl(+f.p[m]||0,0,100)*100)/100);['dbl','nz','g'].forEach(k=>{if(f.o[k])fx[k]=1});return fx},
+ evDef=k=>({id:null,act:0,start0:0,kind:k,fx:{...EVP[k].fx},name:k=='custom'?'':EVP[k].n,p:{2:10,3:7,5:4,10:2},o:{dbl:0,xl:0,nz:0,g:0},dur:30,mode:'now',inMin:5,at:evL(nowS()+36e5)}),
+ evFromE=(e,ed)=>{const fx=e.fx||{};return{id:ed?e.id:null,act:ed&&evSt(e)=='active',start0:e.start,kind:EVP[e.kind]?e.kind:'custom',fx:{...fx},name:e.name,p:Object.assign({2:10,3:7,5:4,10:2},fx.p||{}),o:{dbl:!!fx.dbl&&!(fx.bub>2),xl:!!(fx.bub>2),nz:!!fx.nz,g:!!fx.g},dur:Math.round((e.end-e.start)/6e4),mode:ed?'at':'in',inMin:5,at:evL(e.start)}},
+ evFxF=f=>{if(f.kind!='custom')return{...f.fx};const fx={p:{}};[2,3,5,10].forEach(m=>fx.p[m]=Math.round(cl(+f.p[m]||0,0,100)*100)/100);['dbl','nz','g'].forEach(k=>{if(f.o[k])fx[k]=1});if(f.o.xl){delete fx.dbl;fx.bub=4}return fx},
  evTimes=()=>{const f=EF,n=nowS(),s=f.act?f.start0:f.mode=='now'?n:f.mode=='in'?n+Math.max(0,+f.inMin||0)*6e4:new Date(f.at).getTime();return{s,e:s+Math.round(+f.dur||0)*6e4}};
 function evAdmin(){EF=null;evSg='';
  openM(`<div class="mh"><h2>🎉 Événements spéciaux</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><button class="btn s" data-a="admb">← Administration</button><h2 style="margin-top:18px">Créer un événement</h2><div class="evg">${Object.keys(EVP).map(k=>`<button class="evc" style="--ec:${EVP[k].c}" data-a="evn" data-v="${k}"><i>${EVP[k].ic}</i><b>${EVP[k].n}</b><small>${EVP[k].d}</small></button>`).join('')}</div><h2>Événements</h2><div id="evl"></div>`);evList();evCds()}
@@ -1910,7 +1925,7 @@ function evList(){const L=$('#evl');if(!L)return;const n=nowS(),o={active:0,sche
 function evCds(){const n=nowS();document.querySelectorAll('[data-cd]').forEach(el=>{const e=EVL.find(x=>x.id==el.dataset.cd);if(!e)return;const s=evSt(e,n);el.textContent=s=='scheduled'?'Dans '+mmss(e.start-n):s=='active'?'Reste '+mmss(e.end-n):''})}
 function evForm(){const f=EF,cu=f.kind=='custom';
  openM(`<div class="mh"><h2>${EVP[f.kind].ic} ${f.id?'Modifier l’événement':'Nouvel événement'}</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><div class="evf"><label class="evl" for="evn">Nom</label><input class="in" id="evn" maxlength="30" placeholder="Nom de l’événement" autocomplete="off" value="${esc(f.name)}">
- ${cu?`<label class="evl">Probabilité de chaque multiplicateur</label><div class="evq">${[2,3,5,10].map(m=>`<label class="od">×${m}<span class="evpc"><input class="in" id="evp${m}" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="${f.p[m]}" aria-label="Probabilité du ×${m} en pourcent">%</span></label>`).join('')}</div><div class="evpv" id="evpv"></div><div class="chips">${[['dbl','🫧 Multi Bulle'],['nz','🛡️ Sans ×0'],['g','🪙 Intérêts 5 min']].map(([k,t])=>`<button class="chip" data-a="evox" data-v="${k}">${t}</button>`).join('')}</div>`:`<p class="mu sm" style="margin:4px 0 0">${EVP[f.kind].d}</p>`}
+ ${cu?`<label class="evl">Probabilité de chaque multiplicateur</label><div class="evq">${[2,3,5,10].map(m=>`<label class="od">×${m}<span class="evpc"><input class="in" id="evp${m}" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="${f.p[m]}" aria-label="Probabilité du ×${m} en pourcent">%</span></label>`).join('')}</div><div class="evpv" id="evpv"></div><div class="chips">${[['dbl','🫧 Multi Bulle'],['xl','🫧 Multi Bulle XL'],['nz','🛡️ Sans ×0'],['g','🪙 Intérêts 5 min']].map(([k,t])=>`<button class="chip" data-a="evox" data-v="${k}">${t}</button>`).join('')}</div>`:`<p class="mu sm" style="margin:4px 0 0">${EVP[f.kind].d}</p>`}
  <label class="evl" for="evm">Durée</label><div class="chips" style="margin:0 0 8px">${[15,30,60,120,1440].map(m=>`<button class="chip" data-a="evd" data-v="${m}">${evDur(m)}</button>`).join('')}</div><div class="evpc"><input class="in sh" id="evm" type="number" min="1" max="10080" value="${f.dur}" aria-label="Durée en minutes"> min</div>
  ${f.act?'':`<label class="evl">Début</label><div class="chips" style="margin:0 0 8px">${[['now','Maintenant'],['in','Dans…'],['at','À une date']].map(([k,t])=>`<button class="chip" data-a="evmd" data-v="${k}">${t}</button>`).join('')}</div><div id="evsw"></div>`}
  <p class="sm" id="evsum" style="margin:10px 0 0"></p><p class="neg sm" id="eve" style="min-height:22px"></p><div class="bt"><button class="btn" data-a="evsv">${f.id?'Enregistrer':'Programmer'}</button><button class="btn s" data-a="evo">Retour</button></div></div>`);evSw();evSync()}
@@ -1950,7 +1965,7 @@ Object.assign(A,{
  evn:k=>{if(evOK()&&EVP[k]){EF=evDef(k);evForm()}},
  eved:id=>{const e=EVL.find(x=>x.id==id);if(evOK()&&e&&['scheduled','active'].includes(evSt(e))){EF=evFromE(e,1);evForm()}},
  evdup:id=>{const e=EVL.find(x=>x.id==id);if(evOK()&&e){EF=evFromE(e,0);evForm()}},
- evd:v=>{EF.dur=+v;$('#evm').value=v;evSync()},evmd:v=>{EF.mode=v;evSw();evSync()},evox:k=>{EF.o[k]=!EF.o[k];evSync()},evsv:()=>evSv(),
+ evd:v=>{EF.dur=+v;$('#evm').value=v;evSync()},evmd:v=>{EF.mode=v;evSw();evSync()},evox:k=>{EF.o[k]=!EF.o[k];if(EF.o[k]){if(k=='dbl')EF.o.xl=0;if(k=='xl')EF.o.dbl=0}evSync()},evsv:()=>evSv(),
  evgo:id=>evArm(()=>evLaunch(id)),evstop:id=>evArm(()=>evUp(id,{end:nowS()},'⏹ Événement terminé')),
  evcan:id=>evArm(()=>evUp(id,{st:'cancelled',ts:Date.now()},'🚫 Événement annulé')),evdel:id=>evArm(()=>evUp(id,null,'🗑 Événement supprimé'))});
 
