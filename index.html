@@ -247,14 +247,15 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 /* ═══ POKER : table ovale horizontale en verre liquide (tout est dimensionné en cqw : proportions toujours cohérentes) ═══ */
 .kw{container-type:inline-size;width:100%;max-width:1040px;margin:0 auto}
 .kh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 4px}.kh span{color:var(--mu);font-weight:700}
-.kt{--cw:7.1cqw;position:relative;aspect-ratio:2/1;margin:7cqw 0 10.5cqw;border-radius:50%;border:1px solid var(--bd);background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.14),inset 0 0 5cqw rgba(255,255,255,.07),0 3cqw 7cqw var(--sh);animation:up .8s cubic-bezier(.2,.8,.2,1) both}
+.kt{--cw:7.1cqw;position:relative;aspect-ratio:2/1;margin:7cqw 0 13cqw;border-radius:50%;border:1px solid var(--bd);background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.14),inset 0 0 5cqw rgba(255,255,255,.07),0 3cqw 7cqw var(--sh);animation:up .8s cubic-bezier(.2,.8,.2,1) both}
 .kf{position:absolute;inset:2.4cqw;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,rgba(52,211,153,.55),rgba(5,120,100,.5) 55%,rgba(4,60,70,.62));box-shadow:inset 0 .8cqw 2.4cqw rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.3)}
 .kf::after{content:'';position:absolute;inset:7%;border-radius:50%;border:1px dashed rgba(255,255,255,.2)}
 
-.km{position:absolute;inset:0;z-index:1;padding-right:6cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3cqw;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.45)}
-.kcm{display:flex;gap:1.2cqw;perspective:90cqw}
-.kg{min-height:1.4em;max-width:54cqw;font-size:max(12px,1.5cqw);font-weight:700;line-height:1.3;color:#ffe9a8}.kg.an{animation:fi .8s}
-/* Cartes : face, dos ; un emplacement pas encore distribué reste invisible (il garde seulement sa place) */
+.km{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3cqw;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.kcm{--cn:0;display:flex;gap:1.2cqw;perspective:90cqw;transform:translateX(calc((5 - var(--cn)) * (var(--cw) + 1.2cqw) / 2));transition:transform .7s cubic-bezier(.2,.9,.3,1)}
+
+.kg{min-height:1.4em;max-width:62cqw;font-size:max(12px,1.5cqw);font-weight:700;line-height:1.3;color:#ffe9a8}.kg.an{animation:fi .8s}
+/* Cartes : face, dos, emplacement vide (invisible : il garde seulement la place de la carte à venir) */
 .kc{--w:var(--cw);position:relative;flex:none;width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.14);color:#161b33;background:linear-gradient(160deg,#fff 0%,#f4f6fc 60%,#e4e8f5 100%);box-shadow:inset 0 0 0 1px rgba(20,30,70,.09),0 .6cqw 1.8cqw rgba(0,0,0,.4);backface-visibility:hidden;transition:transform .7s cubic-bezier(.2,.9,.3,1.1),opacity .6s,filter .6s,box-shadow .6s}
 .kc::after{content:'';position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 40%)}
 .ci{position:absolute;top:7%;left:11%;z-index:1;font-weight:800;line-height:1;font-size:max(11px,calc(var(--w)*.34))}
@@ -262,11 +263,12 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 .kc.bk{background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.28),transparent 58%),repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 1px,transparent 1px 7px),repeating-linear-gradient(-45deg,rgba(255,255,255,.14) 0 1px,transparent 1px 7px),linear-gradient(145deg,var(--o1),var(--o3));border:calc(var(--w)*.06) solid #fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 .6cqw 1.8cqw rgba(0,0,0,.4)}
 .kc.bk::before{content:'◆';position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--w)*.46);color:rgba(255,255,255,.7);text-shadow:0 1px 6px rgba(0,0,0,.35)}
 .kc.em{visibility:hidden}
+
 .kdl{animation:kdl 1.05s cubic-bezier(.22,.8,.24,1) backwards}.kfl{animation:kfl .95s cubic-bezier(.22,.8,.24,1) backwards}
 @keyframes kdl{from{opacity:0;transform:translateY(-9cqw) rotate(-7deg) scale(.82)}}@keyframes kfl{from{transform:rotateY(88deg) scale(.96)}}
 /* Sièges : plaque de verre (avatar, pseudo, rôle, jetons), cartes, pastille donneur */
 .ks{position:absolute;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:1cqw}
-.ks.t{top:-5.5cqw}.ks.b{bottom:-5.5cqw;flex-direction:column-reverse}
+.ks.t{top:-5.5cqw}.ks.b{bottom:-9.9cqw;flex-direction:column-reverse}
 .kcs{display:flex;gap:.8cqw;perspective:60cqw;transition:opacity .5s,filter .5s}.kcs .kc{--w:calc(var(--cw)*.88)}.ks.lose .kcs{opacity:.35;filter:grayscale(.6)}
 .kn{display:flex;align-items:center;gap:1.1cqw;max-width:46cqw;padding:.7cqw 1.6cqw .7cqw .8cqw;border-radius:99px;border:1px solid var(--bd);font-size:max(12px,1.55cqw);background:linear-gradient(135deg,var(--g1),var(--g2)),var(--mb);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 1cqw 2.6cqw var(--sh);transition:box-shadow .4s}
 .kav{position:relative;flex:none;width:3.6cqw;height:3.6cqw;min-width:30px;min-height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.7),transparent 45%),linear-gradient(145deg,var(--o2),var(--o1));box-shadow:inset 0 1px 1px rgba(255,255,255,.7)}
@@ -281,11 +283,37 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 .kb{position:absolute;left:calc(50% + 12cqw);z-index:2;display:flex;align-items:center;gap:1.2cqw;padding:.8cqw 2.2cqw .8cqw 1.3cqw;border-radius:99px;color:#fff;border:1px solid rgba(255,225,140,.75);background:linear-gradient(135deg,rgba(255,214,102,.34),rgba(0,0,0,.46));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 .8cqw 2.2cqw rgba(0,0,0,.4),0 0 3cqw -.5cqw rgba(255,214,102,.55);opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .6s,transform .9s cubic-bezier(.2,1,.3,1)}
 .kch{flex:none;width:max(20px,3cqw);height:max(20px,3cqw);margin-bottom:max(5px,.9cqw);border-radius:50%;border:2px solid #b07d00;background:radial-gradient(circle,#ffe9a0 0 32%,transparent 34%),repeating-conic-gradient(#fff 0 12deg,#e0a100 12deg 30deg);box-shadow:0 max(3px,.45cqw) 0 #a06c00,0 max(6px,.9cqw) 0 #7c5200,0 max(9px,1.4cqw) 1.2cqw rgba(0,0,0,.45)}
 .kbv{display:grid;line-height:1.05;text-shadow:0 1px 3px rgba(0,0,0,.5)}.kbv small{font-size:max(9px,1.05cqw);letter-spacing:.12em;text-transform:uppercase;color:#ffe9a0;font-weight:800}.kbv b{font-size:max(15px,2.3cqw);font-weight:800;font-variant-numeric:tabular-nums}
-.kb.t{top:7cqw;--m:6cqw}.kb.b{bottom:7cqw;--m:-6cqw}.kb.on{opacity:1;transform:none}.kb.sw{opacity:0;transform:translate(var(--sx,20cqw),var(--sy,0px)) scale(.5)}
+.kb.t{top:7cqw;--m:6cqw}.kb.b{bottom:7cqw;--m:-6cqw}.kb.on{opacity:1;transform:none}.kb.sw{opacity:0;transform:translate(-12cqw,var(--m)) scale(.5)}
 .kb.bin{animation:kbi .95s cubic-bezier(.22,.8,.24,1) backwards}.kb.bpp{animation:kbp .75s cubic-bezier(.3,1.1,.4,1)}
 .kb.ai{border-color:#ffd45e;background:linear-gradient(135deg,rgba(255,170,60,.55),rgba(120,20,20,.55));box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 .8cqw 2.2cqw rgba(0,0,0,.4),0 0 4cqw rgba(255,190,70,.85)}.kb.ai small{color:#fff}
 .kb.ai::after{content:'';position:absolute;inset:-3px;border-radius:inherit;border:2px solid #ffd45e;pointer-events:none;animation:kai 1.3s ease-in-out infinite}
 @keyframes kbi{from{opacity:0;transform:translate(-12cqw,calc(var(--m)*-1.6)) scale(.35)}}@keyframes kbp{40%{transform:scale(1.12)}}@keyframes kai{50%{opacity:.2;transform:scale(1.06)}}
+/* ═══ POT : bulle tout à droite de la table, de plus en plus grande et luxueuse avec la part des jetons en jeu (l0 verre → l1 bronze → l2 argent → l3 or → l4 rubis → l5 holographique) ═══ */
+.kpot{--pc:rgba(255,255,255,.5);--pa:rgba(255,255,255,.4);--pbg:linear-gradient(145deg,rgba(255,255,255,.2),rgba(0,0,0,.5));--sc:1;position:absolute;right:2.4cqw;top:50%;z-index:4;display:grid;justify-items:center;gap:.25cqw;min-width:11cqw;padding:1.05cqw 2.2cqw 1.2cqw;border-radius:2.6cqw;color:#fff;text-align:center;font-variant-numeric:tabular-nums;border:1px solid var(--pa);background:var(--pbg),rgba(10,14,34,.62);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 1cqw 2.8cqw rgba(0,0,0,.45),0 0 2.4cqw -.4cqw var(--pc);transform:translateY(-50%) scale(var(--sc));transform-origin:100% 50%;transition:transform .9s cubic-bezier(.2,1.25,.3,1),border-color .8s,box-shadow .8s,opacity .5s}
+.kpot.z{opacity:.55}
+.kpot.l1{--pc:#e08a4a;--pa:#eba26d;--pbg:linear-gradient(145deg,rgba(224,138,74,.4),rgba(0,0,0,.55))}
+.kpot.l2{--pc:#d6deef;--pa:#f1f4fb;--pbg:linear-gradient(145deg,rgba(226,233,248,.42),rgba(16,22,48,.62))}
+.kpot.l3{--pc:#ffd45e;--pa:#ffe58f;--pbg:linear-gradient(145deg,rgba(255,212,94,.55),rgba(64,38,0,.66))}
+.kpot.l4{--pc:#ff4d6d;--pa:#ff9fb2;--pbg:linear-gradient(145deg,rgba(255,77,109,.55),rgba(74,0,22,.7))}
+.kpot.l5{--pc:#ff7be5;--pa:transparent;--pbg:radial-gradient(circle at 30% 18%,rgba(255,255,255,.3),transparent 55%),linear-gradient(145deg,rgba(176,107,255,.62),rgba(22,0,64,.78))}
+.kpot::before,.kpot::after{content:'';position:absolute;border-radius:inherit;pointer-events:none;opacity:0}
+.kpot::before{inset:-1px;padding:max(2px,.38cqw);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.kpot::after{inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%) 0 0/260% 100%;animation:kpots 4.5s ease-in-out infinite}
+.kpot.l2::before,.kpot.l3::before,.kpot.l4::before,.kpot.l5::before,.kpot.l2::after,.kpot.l3::after,.kpot.l4::after,.kpot.l5::after{opacity:1}
+.kpot.l2::before{background:linear-gradient(135deg,#fff,#a9b4cc 45%,#fff 60%,#8995ad)}
+.kpot.l3::before{background:linear-gradient(135deg,#fff3b0,#e9a317 40%,#fff3b0 60%,#b9780a)}
+.kpot.l4::before{background:linear-gradient(135deg,#ffc9d4,#e0143c 45%,#ffc9d4 60%,#7a0620)}
+.kpot.l5::before{background:conic-gradient(from var(--mxa,0deg),#ffe27a,#ff7be5,#9a6bff,#5fd8ff,#6bffb0,#ffe27a);animation:mxr 7s linear infinite}
+.kpot.l4,.kpot.l5{animation:kpotg 1.8s ease-in-out infinite alternate}
+.kplb{display:flex;align-items:center;gap:.7cqw;font-size:max(10px,1.2cqw);font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--pc);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.kplb::before{content:'';flex:none;width:max(10px,1.5cqw);height:max(10px,1.5cqw);border-radius:50%;background:radial-gradient(circle,#ffe9a0 0 32%,transparent 34%),repeating-conic-gradient(#fff 0 12deg,var(--pc) 12deg 30deg);box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.kpa2{display:flex;align-items:baseline;gap:.5cqw;text-shadow:0 1px 4px rgba(0,0,0,.55),0 0 1.6cqw var(--pc)}.kpa2 b{font-size:max(15px,3.7cqw);font-weight:800;line-height:1}.kpa2 span{font-size:max(11px,1.9cqw);font-weight:800;color:var(--pc)}
+.kpa2.bp{animation:kpotb .6s cubic-bezier(.3,1.4,.4,1)}
+@keyframes kpots{0%{background-position:0% 0}60%,100%{background-position:100% 0}}@keyframes kpotb{40%{transform:scale(1.16)}}
+@keyframes kpotg{from{box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 1cqw 2.8cqw rgba(0,0,0,.45),0 0 2.6cqw -.2cqw var(--pc)}to{box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 1cqw 2.8cqw rgba(0,0,0,.45),0 0 6cqw .6cqw var(--pc)}}
+/* Ma combinaison en cours, sous la plaque de mon pseudo : une couleur par main */
+.khd{--hc:#aab2c5;visibility:hidden;display:grid;place-items:center;min-height:max(20px,3.3cqw);padding:.35cqw 1.9cqw;border-radius:99px;border:1px solid var(--hc);color:var(--hc);background:rgba(10,14,34,.74);font-size:max(11px,1.5cqw);font-weight:800;letter-spacing:.02em;line-height:1.25;white-space:nowrap;box-shadow:0 0 1.8cqw -.4cqw var(--hc),inset 0 1px 1px rgba(255,255,255,.22);transition:color .5s,border-color .5s,box-shadow .5s}
+.khd.on{visibility:visible}.khd.up{animation:khup .6s cubic-bezier(.3,1.4,.4,1)}@keyframes khup{40%{transform:scale(1.18)}}
 /* Actions : Se coucher · Check · Parier. Le panneau de mise s’ouvre vers le haut depuis « Parier », à la même largeur que le bouton */
 .kA{display:grid;gap:14px;margin-top:4px}
 .kbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
@@ -308,36 +336,7 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 @media(max-width:700px){.kpn{height:min(46vh,290px);padding:8px;gap:6px}.kps{width:30px}.kbt{height:56px;font-size:14px;border-radius:18px}.kbar{gap:8px}}
 /* Salon (avant la partie) */
 .lbr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-top:8px;border-radius:16px;background:var(--g2);border:1px solid var(--bd)}.pc2{display:inline-flex;align-items:center;gap:4px;min-width:0}
-@container (max-width:640px){.kt{--cw:9.8cqw;aspect-ratio:1.42/1;margin:10cqw 0 17cqw}.km{padding-right:16cqw}.kcs .kc{--w:calc(var(--cw)*.8)}.kn{max-width:64cqw}.km{gap:1.6cqw}.kb{left:calc(50% + 10cqw)}.kb.t{top:5cqw}.kb.b{bottom:5cqw}.ks.t{top:-6.5cqw}.ks.b{bottom:-6.5cqw}.kg{max-width:60cqw}}
-/* ═══ POKER : pot à droite de la table, de plus en plus gros et premium selon la somme en jeu (paliers 0 à 4) ═══ */
-@property --pa{syntax:'<angle>';inherits:false;initial-value:0deg}
-.kpot{--s:1;--n:3;--ch:#e0485f;--cd:#8f1f35;position:absolute;right:-1.5cqw;top:50%;z-index:0;transform:translateY(-50%);display:grid;justify-items:center;gap:.25em;min-width:min(9.4em,28cqw);max-width:30cqw;padding:.8em 1em .75em;border-radius:1.6em;font-size:calc(max(9px,1.35cqw)*var(--s));color:#fff;text-align:center;isolation:isolate;border:.16em solid transparent;background:linear-gradient(160deg,rgba(40,50,88,.96),rgba(10,14,32,.96)) padding-box,linear-gradient(160deg,rgba(255,255,255,.75),rgba(255,255,255,.22)) border-box;box-shadow:0 .8em 2em rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.35);transition:font-size .9s cubic-bezier(.2,1.3,.3,1),color .4s}
-.kpot small{font-size:.82em;font-weight:900;letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;opacity:.85;line-height:1.2}
-.kpv{display:flex;align-items:baseline;justify-content:center;gap:.18em;white-space:nowrap;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;font-size:min(1.8em,calc((30cqw - 2.4em)/var(--n)/.62))}.kpv b{font-weight:900}.kpv em{font-style:normal;font-size:.6em}
-.kpi{display:flex;align-items:flex-end;justify-content:center;gap:.28em;height:2.1em;padding-bottom:.1em}
-.kpi i{position:relative;display:none;width:1.35em;height:var(--h);border-radius:0 0 50% 50%/0 0 .26em .26em;background:repeating-linear-gradient(0deg,var(--cd) 0 .1em,var(--ch) .1em .3em);filter:drop-shadow(0 .15em .15em rgba(0,0,0,.4))}
-.kpi i::before{content:'';position:absolute;left:0;right:0;top:-.26em;height:.52em;border-radius:50%;background:radial-gradient(ellipse closest-side,#fff 0 30%,var(--ch) 34% 62%,#fff 66% 78%,var(--cd) 82%)}
-.kpi i:nth-child(1){--h:.65em}.kpi i:nth-child(2){--h:.45em;display:block}.kpi i:nth-child(3){--h:.85em}
-.kpot[data-l="1"] .kpi i:nth-child(1){display:block}.kpot[data-l="1"] .kpi i:nth-child(2){--h:.9em}
-.kpot[data-l="2"] .kpi i,.kpot[data-l="3"] .kpi i,.kpot[data-l="4"] .kpi i{display:block}.kpot[data-l="2"] .kpi i:nth-child(2){--h:1.15em}
-.kpot[data-l="3"] .kpi i:nth-child(1),.kpot[data-l="4"] .kpi i:nth-child(1){--h:1.05em}.kpot[data-l="3"] .kpi i:nth-child(2),.kpot[data-l="4"] .kpi i:nth-child(2){--h:1.55em}.kpot[data-l="3"] .kpi i:nth-child(3),.kpot[data-l="4"] .kpi i:nth-child(3){--h:1.25em}
-/* Palier 1 : bronze · 2 : argent · 3 : or · 4 : noir et or à liseré animé, couronne */
-.kpot[data-l="1"]{--ch:#e09458;--cd:#7a3f1c;color:#ffe6d0;background:linear-gradient(160deg,#9a5429,#522810 60%,#2e1508) padding-box,linear-gradient(140deg,#ffe0c2,#c07a45 40%,#6e3716 68%,#f0b98a) border-box;box-shadow:0 .8em 2em rgba(0,0,0,.45),0 0 1.9em -.2em rgba(232,146,84,.8),inset 0 1px 1px rgba(255,255,255,.4)}
-.kpot[data-l="2"]{--ch:#5f86e8;--cd:#29408a;color:#141b35;background:linear-gradient(160deg,#fff,#dbe3f2 45%,#9dabc9) padding-box,linear-gradient(140deg,#fff,#6f7e9f 38%,#fff 62%,#8fb8ff) border-box;box-shadow:0 .8em 2em rgba(0,0,0,.45),0 0 2.4em -.2em rgba(175,208,255,.95),inset 0 1px 1px #fff}
-.kpot[data-l="3"]{--ch:#f2b312;--cd:#8a5c00;color:#3a2500;border-width:.2em;background:linear-gradient(160deg,#fff8d6,#ffd75f 46%,#dd9d0c) padding-box,linear-gradient(140deg,#fffbe2,#a06e00 34%,#fff1a8 60%,#a87400) border-box;box-shadow:0 .8em 2em rgba(0,0,0,.45),0 0 3em -.1em rgba(255,205,70,.95),inset 0 1px 1px #fff}
-.kpot[data-l="4"]{--ch:#ffd45e;--cd:#8a5c00;color:#ffe9a0;border-width:.26em;text-shadow:0 0 .6em rgba(255,200,60,.75);background:radial-gradient(120% 90% at 50% 0,#4a360c,#171022 58%,#06050c) padding-box,conic-gradient(from var(--pa),#ffd45e,#fff8d6,#a87400,#ffd45e,#7ee8ff,#c79bff,#ffd45e) border-box;animation:kpr 3s linear infinite,kpg 1.5s ease-in-out infinite alternate}
-.kpot::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.85) 50%,transparent 62%) 110% 0/250% 100% no-repeat}
-.kpot[data-l="2"]::after,.kpot[data-l="3"]::after{opacity:1;animation:ksh 3.2s ease-in-out infinite}.kpot[data-l="4"]::after{opacity:.3;animation:ksh 2.2s ease-in-out infinite}
-.kpk{position:absolute;left:50%;top:-1em;translate:-50% 0;font-style:normal;font-size:1.7em;line-height:1;color:#ffd45e;text-shadow:0 0 .5em #ffb800,0 2px 3px rgba(0,0,0,.6);opacity:0;scale:.4;transition:opacity .4s,scale .6s cubic-bezier(.2,1.6,.3,1)}.kpot[data-l="4"] .kpk{opacity:1;scale:1}
-.kpot[data-l="4"]::before{content:'✦';position:absolute;right:.45em;top:.45em;font-size:1.1em;color:#fff;animation:ktw 1.3s ease-in-out infinite}
-.kpot.up{animation:kpu .8s cubic-bezier(.3,1.4,.4,1)}.kpot[data-l="2"].up,.kpot[data-l="3"].up{animation:kpu .8s cubic-bezier(.3,1.4,.4,1)}.kpot[data-l="4"].up{animation:kpr 3s linear infinite,kpg 1.5s ease-in-out infinite alternate,kpu .8s cubic-bezier(.3,1.4,.4,1)}
-@keyframes kpu{40%{scale:1.16}}@keyframes kpr{to{--pa:360deg}}@keyframes ksh{55%,100%{background-position:-10% 0}}@keyframes ktw{50%{opacity:.15;transform:scale(.5) rotate(90deg)}}
-@keyframes kpg{from{box-shadow:0 .8em 2em rgba(0,0,0,.5),0 0 2em -.2em rgba(255,200,60,.75)}to{box-shadow:0 .8em 2em rgba(0,0,0,.5),0 0 4em .25em rgba(255,200,60,1)}}
-/* ═══ POKER : combinaison en cours, sous votre pseudo (une couleur par combinaison) ═══ */
-.kcomb{--k:#cbd5e1;position:absolute;left:50%;top:calc(100% + max(5px,.8cqw));translate:-50% 0;width:max-content;max-width:92cqw;padding:.3em 1.1em;border-radius:99px;font-size:max(12px,1.5cqw);font-weight:800;line-height:1.35;color:#0b1026;background:var(--k);border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 1px rgba(255,255,255,.65),0 .5em 1.4em -.35em var(--k);opacity:0;transform:translateY(-5px);pointer-events:none;transition:opacity .4s,transform .4s,background-color .4s}
-.kcomb.on{opacity:1;transform:none}.kcomb.pop{animation:kcp .6s cubic-bezier(.3,1.4,.4,1)}@keyframes kcp{45%{scale:1.15}}
-.kcomb[data-k="1"]{--k:#4ade80}.kcomb[data-k="2"]{--k:#22d3ee}.kcomb[data-k="3"]{--k:#60a5fa}.kcomb[data-k="4"]{--k:#c084fc}.kcomb[data-k="5"]{--k:#f472b6}.kcomb[data-k="6"]{--k:#fb923c}.kcomb[data-k="7"]{--k:#f87171}
-.kcomb[data-k="8"]{--k:#ffc933;background-image:linear-gradient(120deg,#fff6c9,#ffd45e 45%,#ffaa1d)}
+@container (max-width:640px){.kt{--cw:9.8cqw;aspect-ratio:1.42/1;margin:10cqw 0 11cqw}.kcs .kc{--w:calc(var(--cw)*.8)}.kn{max-width:64cqw}.km{gap:1.6cqw}.kb{left:calc(50% + 10cqw)}.kb.t{top:5cqw}.kb.b{bottom:5cqw}.ks.t{top:-6.5cqw}.ks.b{bottom:-6.5cqw}.kg{max-width:80cqw}}
 
 /* ═══ MISES À JOUR : journal en frise verticale, verre liquide ═══ */
 .ul{position:relative;display:grid;gap:16px;padding-left:36px;margin-top:16px}
@@ -483,23 +482,6 @@ body.arena .bg u{opacity:1}
 .snw3{background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 2.2px,transparent 3.2px);background-size:61px 67px;animation:xsn3 6.5s linear infinite}
 @keyframes xsn1{to{background-position:12px 41px}}@keyframes xsn2{to{background-position:-9px 29px}}@keyframes xsn3{to{background-position:18px 67px}}
 @media(max-width:560px){.glass.dr.dual{padding:18px 10px 16px}.dws{gap:8px}.dr.dual .dwc{padding:28px 6px 10px}.dr.dual .dl li{font-size:clamp(16px,4.6vw,24px)}}
-/* ═══ PRÊT : demande d’argent à son frère ═══ */
-.lnw{max-width:720px;margin:0 auto;display:grid;gap:16px}
-.lnh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.lnh>div{min-width:0}.lnh b{font-size:17px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lns{flex:none;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;color:var(--mu);border:1px solid var(--bd);background:var(--g2);white-space:nowrap}
-.lns.w{color:#d98a00;border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.14)}
-.lns.ok{color:var(--ok);border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.14)}
-.lns.ko{color:var(--ko);border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.14)}
-.lnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
-.lnt>div{min-width:0;padding:10px 14px;border-radius:16px;background:var(--g2);border:1px solid var(--bd)}
-.lnt b{display:block;font-size:clamp(15px,2vw,19px);line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.lnt .hl{border-color:#6aa8ff;box-shadow:0 0 0 2px rgba(106,168,255,.22),0 8px 22px -10px #6aa8ff}
-.lnc.act{box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 0 2px rgba(245,158,11,.55),0 18px 44px var(--sh)}
-.lnc p+p,.lnx p+p{margin-top:8px}
-.lnl{display:block;margin:12px 0 6px}
-.lnc .bt,.lnx .bt,.mod .bt{margin-top:12px}
-/* Tablette : le 9e onglet ne doit pas ajouter une ligne à l’en-tête */
-@media(min-width:761px) and (max-width:900px){.tab{padding:8px 5px;font-size:12px}header.glass{gap:6px}}
 </style>
 </head>
 <body>
@@ -573,12 +555,6 @@ body.arena .bg u{opacity:1}
   <p class="mu" style="margin:-8px 4px 16px">Échangez de l’argent, des tours de roue et des jetons avec un autre joueur, en toute sécurité.</p>
   <div id="xt"></div>
  </section>
- <!-- ═ PRÊT ═ -->
- <section class="v" id="v-loan">
-  <h1>Prêt</h1>
-  <p class="mu" style="margin:-8px 4px 16px">Demandez de l’argent à votre frère : il accepte ou refuse et fixe librement son taux d’intérêt, puis vous confirmez (ou annulez) les conditions avant que la somme ne vous soit versée.</p>
-  <div id="ln"></div>
- </section>
  <section class="v" id="v-bank">
   <h1>Banque</h1>
   <p class="mu" style="margin:-8px 4px 16px">Placez des jetons en banque : ils rapportent des intérêts chaque heure, même quand le site est fermé. Plus la somme placée est grande, plus le taux baisse (de 3 % à 0,09 % par tranche). La banque est limitée à 10 M ◆ : une fois la limite atteinte, les intérêts s’arrêtent.</p>
@@ -636,7 +612,7 @@ body.arena .bg u{opacity:1}
 /* ═══════════════ CONFIGURATION (tout se règle ici) ═══════════════ */
 const CFG={key:'liquid-bets-v1',start:10000,rescue:1000,wait:36e5,keep:1000};
 /* Mot de passe administrateur : modifiez simplement la valeur ci-dessous. */
-const ADMIN_PASSWORD='Dark_apCR7.76.';
+const ADMIN_PASSWORD='Verre#Admin2026';
 /* 5 salons : min/max = intervalle de mise, st = pas, need = solde ACTUEL requis pour entrer */
 const CAT=[
 {n:'Éclat',ic:'✦',c:'#5ee0d0',min:100,max:10000,st:100,need:0,d:'Accès libre'},
@@ -704,7 +680,7 @@ let qSl=qSlot();
 function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick();xTick()}
 
 /* ═══════════════ ÉTAT + PERSISTANCE (localStorage, sauvegarde à chaque action) ═══════════════ */
-const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:[0,0,0,0,0],inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,us:null,gift:null,bk:{a:0,t:0,e:0},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
+const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:[0,0,0,0,0],inv:{},done:{},cv:null,tr:null,trD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,us:null,gift:null,bk:{a:0,t:0,e:0},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
 function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.rv=o.rv||1;d.st=Object.assign(def().st,o.st);rvMig(d)}}catch(e){}return d}
 let S=load(),busy=0,wb=0,am=0,sel=0,admSel=0,admBo=2,admMu='noel',adminOK=0;
 const saveLocal=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}};
@@ -997,16 +973,16 @@ function rInv(){
  if(sw){pop($('#dtk'));pop($('#dif'),{delay:60});pop($('#dtb'),{delay:120})}
  rIw();
 }
-function render(){if(mdMig(S))saveLocal();rTop();rPlay();rDash();rRew();rInv();pkR();rBank();rTrad();rLoan()}
-const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠'],['trad','Trad','⇄'],['loan','Prêt','⇨'],['bank','Banque','⌂'],['upd','Mise à jour','↻']];
+function render(){if(mdMig(S))saveLocal();rTop();rPlay();rDash();rRew();rInv();pkR();rBank();rTrad()}
+const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠'],['trad','Trad','⇄'],['bank','Banque','⌂'],['upd','Mise à jour','↻']];
 let entT=0;
 /* Entrée d’une page : les cartes arrivent en cascade ; le pavé de navigation glisse vers l’onglet actif */
 function entry(v){const e=$('#v-'+v);e.querySelectorAll('.cat,.tile,.it,.ob,.p').forEach((x,i)=>x.style.setProperty('--k',i));e.classList.add('ent');clearTimeout(entT);entT=setTimeout(()=>e.classList.remove('ent'),1500)}
 function mvTi(first){document.querySelectorAll('nav').forEach(n=>{const t=n.querySelector('.tab.on'),i=n.querySelector('.ti');if(!t||!i)return;if(first)i.style.transition='none';i.style.left=t.offsetLeft+'px';i.style.top=t.offsetTop+'px';i.style.width=t.offsetWidth+'px';i.style.height=t.offsetHeight+'px';if(first){void i.offsetWidth;i.style.transition=''}})}
-function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.body.classList.toggle('arena',v=='play');document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v==v));mvTi();xNavScroll();entry(v);if(v=='upd')uSeen();lnBadge();scrollTo({top:0,behavior:'smooth'})}
+function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.body.classList.toggle('arena',v=='play');document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v==v));mvTi();xNavScroll();entry(v);if(v=='upd')uSeen();scrollTo({top:0,behavior:'smooth'})}
 
 /* ═══════════════ ACTIONS (délégation d’événements : data-a="nom") ═══════════════ */
-const A={lnsend:lnSend,lnto:v=>{lnTo=v;rLoan()},lnq:v=>{const i=$('#lna');if(i)i.value=v},lnrq:v=>{const [id,p,r]=v.split('|'),i=$('#lnr-'+p+'-'+id);if(i){i.value=r;lnPrev(i)}},lnok:lnAccept,lnno:lnDecline,lnyes:lnConfirm,lnx:lnCancelAsk,lnx2:lnCancel,lnrp:lnRepayAsk,lnrp2:lnRepay,pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,gmu:gmUse,gmr:gmRet,mua:v=>modApply('k',v),mdb:v=>{const [m,...k]=v.split('|');modApply('b',m,k.join('|'))},mdm:v=>{const [m,...k]=v.split('|');modApply('k',m,k.join('|'))},xm:v=>{trM=v;rTrad()},xt:v=>{trT=v;rTrad()},xq:v=>{const i=$('#xq');if(i)i.value=Math.max(1,Math.floor(+i.max*v))},xop:v=>trOp(v=='+'?1:-1),xcf:v=>trConfirm(v!='0'),xcan:trCancelAsk,xcan2:trCancel,xinv:trInvite,xok:trAccept,xno:trDecline,xdone:xDoneClose,upub:uSave,ucan:uReset,uedit:uEdit,udel:uDel,udel2:uDel2,unv:()=>go('upd'),unx:uSeen,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,gok:giftClose,go,bet,spin,use:v=>use(v),close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
+const A={pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,gmu:gmUse,gmr:gmRet,mua:v=>modApply('k',v),mdb:v=>{const [m,...k]=v.split('|');modApply('b',m,k.join('|'))},mdm:v=>{const [m,...k]=v.split('|');modApply('k',m,k.join('|'))},xm:v=>{trM=v;rTrad()},xt:v=>{trT=v;rTrad()},xq:v=>{const i=$('#xq');if(i)i.value=Math.max(1,Math.floor(+i.max*v))},xop:v=>trOp(v=='+'?1:-1),xcf:v=>trConfirm(v!='0'),xcan:trCancelAsk,xcan2:trCancel,xinv:trInvite,xok:trAccept,xno:trDecline,xdone:xDoneClose,upub:uSave,ucan:uReset,uedit:uEdit,udel:uDel,udel2:uDel2,unv:()=>go('upd'),unx:uSeen,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,gok:giftClose,go,bet,spin,use:v=>use(v),close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
  cat:v=>{S.cat=+v;save();rPlay();pop($('#odds'));pop($('#cn'))},
  q:v=>{const [a,b]=lim();setAmt(a+(b-a)*v)},
  sel:v=>{sel=+v;rInv()},
@@ -1039,7 +1015,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'){closeM();A.dok()}if(
 document.addEventListener('input',e=>{if(e.target.id=='rng')setAmt(e.target.value)});
 /* Appui : onde lumineuse sur tout élément interactif ; boutons − / + avec répétition quand on maintient */
 let rep=0,rp2=0;
-const stepIt=b=>{const i=b.parentElement.querySelector('input'),st=+i.step||1,v=cl((+i.value||0)+(+b.dataset.s)*st,i.min===''?-1e12:+i.min,i.max===''?1e12:+i.max);i.value=v;if(i.id=='amt')setAmt(v);if(i.classList.contains('lnr'))lnPrev(i)},stopS=()=>{clearTimeout(rep);clearTimeout(rp2)};
+const stepIt=b=>{const i=b.parentElement.querySelector('input'),st=+i.step||1,v=cl((+i.value||0)+(+b.dataset.s)*st,i.min===''?-1e12:+i.min,i.max===''?1e12:+i.max);i.value=v;if(i.id=='amt')setAmt(v)},stopS=()=>{clearTimeout(rep);clearTimeout(rp2)};
 document.addEventListener('pointerdown',e=>{
  const t=e.target.closest&&e.target.closest('.btn,.chip,.tab,.x,.sb,.cat,.it');if(!t||t.disabled)return;
  const r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('i');
@@ -1077,7 +1053,7 @@ async function pushCloud(){
  cb=1;try{await DB.doc('players/'+ME).set({s:JSON.parse(JSON.stringify(S)),ts:S.ts||(S.ts=Date.now()),seen:nowS(),lt:Date.now(),dv:DEVID,srv:srvTs(),name:MYNAME})}catch(e){cloudErr(e)}cb=0}
 function markSeen(){if(!DB||!ME||RO||cb)return;DB.doc('players/'+ME).update({seen:nowS(),lt:Date.now(),dv:DEVID,srv:srvTs()}).catch(e=>{if(e&&e.code=='not-found')pushCloud()})}
 function cloudErr(e){if(RO||!e)return;if(['invalid_argument','revoked','permission-denied'].includes(e.code)){RO=1;toast('⚠ Enregistrement partagé refusé : votre e-mail n’est pas autorisé dans les règles Firebase. Votre partie reste sauvegardée sur cet appareil.')}}
-function adopt(v){S=norm(JSON.parse(JSON.stringify(v.s)));S.ts=v.ts;S.uid=ME;saveLocal();if(S.theme)document.documentElement.dataset.theme=S.theme;render();uNoteSoon();giftCheck();trAttach();lnSweep()}
+function adopt(v){S=norm(JSON.parse(JSON.stringify(v.s)));S.ts=v.ts;S.uid=ME;saveLocal();if(S.theme)document.documentElement.dataset.theme=S.theme;render();uNoteSoon();giftCheck();trAttach()}
 function onPlayers(snap){
  if(firstSnap&&snap.metadata.fromCache)return; // on attend la première réponse définitive du serveur
  let mine=0;const ids=new Set();
@@ -1088,7 +1064,7 @@ function onPlayers(snap){
   else PL[d.id]={s:v.s,n:norm(v.s),ts:v.ts||0,seen:v.seen||0,name:v.name||''}});
  Object.keys(PL).forEach(i=>{if(!ids.has(i))delete PL[i]});
  if(firstSnap){firstSnap=0;if(!mine){S.uid=ME;S.ts=S.ts||Date.now();pushCloud()}} // première visite : création du compte avec la partie locale
- resolveNames();asm();lnSweep()}
+ resolveNames();asm()}
 function resolveNames(){Object.keys(PL).forEach(i=>{NM[i]=PL[i].name||''});presUpdate(true)}
 /* ── À REMPLIR : réglages Firebase (voir le guide) et e-mail de l’administrateur ── */
 const FB={apiKey:'AIzaSyCvjacJskITUq9sDS30PBY8J_Cyi4o_x8s',authDomain:'poker-7dbf5.firebaseapp.com',projectId:'poker-7dbf5',storageBucket:'poker-7dbf5.firebasestorage.app',messagingSenderId:'173552382822',appId:'1:173552382822:web:b39c07b0ef05d429954ea7'};
@@ -1113,7 +1089,7 @@ function cloudStart(u){
  ME=u.uid;MYNAME=u.displayName||(u.email||'').split('@')[0];
  OWN=!!ADMIN_EMAIL&&(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();
  DB=firebase.firestore();firstSnap=1;RO=0;
- DB.collection('players').onSnapshot(onPlayers,cloudErr);pokerInit();uStart();rUpd();trListen();lnListen();
+ DB.collection('players').onSnapshot(onPlayers,cloudErr);pokerInit();uStart();rUpd();trListen();
  presStart();
  toast('☁ Compte synchronisé : '+MYNAME,400)}
 function cloudInit(){
@@ -1126,7 +1102,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id&&/^l[mpn]
 
 /* ═══════════════ POKER : Texas Hold'em à deux (l'hôte = croupier) ═══════════════ */
 const RK='23456789TJQKA',SU='shdc',SY={s:'♠',h:'♥',d:'♦',c:'♣'},HN=['Carte haute','Paire','Double paire','Brelan','Quinte','Couleur','Full','Carré','Quinte flush'];
-let TID=null,T=null,HOLE=[],HOLEH=-1,DK=[],H0=[[],[]],lastReq=0,nt=0,unT=null,unH=null,pkInv=null,hs=0,tBrd=0;const INV={};
+let TID=null,T=null,HOLE=[],HOLEH=-1,DK=[],H0=[[],[]],lastReq=0,nt=0,unT=null,unH=null,pkInv=null,hs=0;const INV={};
 const rnd=n=>{const m=Math.floor(4294967296/n)*n;let x;do{x=crypto.getRandomValues(new Uint32Array(1))[0]}while(x>=m);return x%n};
 function shuf(){const d=[];for(const r of RK)for(const s of SU)d.push(r+s);for(let i=51;i>0;i--){const j=rnd(i+1);[d[i],d[j]]=[d[j],d[i]]}return d}
 function sc5(c){const r=c.map(x=>RK.indexOf(x[0])).sort((a,b)=>b-a),fl=c.every(x=>x[1]==c[0][1]),n={};r.forEach(v=>n[v]=(n[v]||0)+1);
@@ -1157,28 +1133,26 @@ function act(i,t,a){
 function street(){
  const lo=Math.min(T.bets[0],T.bets[1]);for(const j of[0,1]){const x=T.bets[j]-lo;T.stk[j]+=x;T.ct[j]-=x}
  T.pot+=2*lo;T.bets=[0,0];T.acted=[0,0];T.lr=0;T.street++;T.n++;
- const pre=T.comm.length,end=T.street>3||T.stk[0]==0||T.stk[1]==0,need=end?5:[0,3,4,5][T.street];
- while(T.comm.length<need)T.comm.push(DK.pop());
- if(T.comm.length>pre)tBrd=Date.now()+(T.comm.length-pre-1)*550+1400; /* durée de la distribution à l’écran */
- if(!end){T.turn=1-T.d;return push()}
- const w=tBrd-Date.now();if(w<=0)return showD();
- /* phase « run » : mains retournées et cartes distribuées, mais ni gagnant, ni gains, ni message avant la dernière carte */
- T.ph='run';T.show=[H0[0].join(' '),H0[1].join(' ')];push();clearTimeout(nt);nt=setTimeout(showD,w)}
+ if(T.street>3)return showD();
+ const c0=T.comm.length,need=[0,3,4,5][T.street];while(T.comm.length<need)T.comm.push(DK.pop());
+ if(T.stk[0]==0||T.stk[1]==0){while(T.comm.length<5)T.comm.push(DK.pop());return runout(5-c0)}
+ T.turn=1-T.d;push()}
+/* Tapis : les cartes restantes sont distribuées à l’écran une à une (ph « run », ni gagnant, ni mains révélées, ni mouvement de jetons).
+   Le résultat n’est calculé et publié qu’une fois toutes les cartes communes posées. Pas de carte à distribuer (dernier tour de mises) : résultat immédiat. */
+function runout(nn){if(nn<=0)return showD();T.ph='run';push();clearTimeout(nt);nt=setTimeout(()=>{if(T&&T.st=='play'&&T.ph=='run')showD()},(nn-1)*550+1050+1000)}
 function showD(){
- if(!T||T.st!='play'||T.ph=='over')return;
- if(T.ph!='run')T.show=[H0[0].join(' '),H0[1].join(' ')];
- const s=T.show.map(h=>best([...h.split(' '),...T.comm]));
+ const s=[0,1].map(i=>best([...H0[i],...T.comm]));T.show=[H0[0].join(' '),H0[1].join(' ')];
  if(s[0]==s[1]){const h=Math.floor(T.pot/2);T.stk[0]+=h;T.stk[1]+=T.pot-h;T.msg=`Égalité (${hd(s[0])}) : le pot est partagé`;T.pot=0;T.ct=[0,0];T.ph='over';T.n++;push();nt=setTimeout(nextH,6500);return}
  const w=s[0]>s[1]?0:1;award(w,hd(s[w]))}
 function award(w,why){
  const g=T.pot+T.bets[0]+T.bets[1];T.stk[w]+=g;T.pot=0;T.bets=[0,0];T.ct=[0,0];T.ph='over';T.wn=w;T.n++;
  T.msg=`${T.nm[w]} remporte ${f(g)} ◆ (${why})`;push();nt=setTimeout(nextH,6500)}
 function nextH(){if(!T||T.st!='play')return;if(T.stk[0]<=0||T.stk[1]<=0){T.st='closed';push();return}startHand()}
-function leave(i){if(!T||T.st!='play')return;if(T.ph=='bet')award(1-i,`${T.nm[i]} a quitté la table`);else if(T.ph=='run')showD();clearTimeout(nt);T.st='closed';push()}
+function leave(i){if(!T||T.st!='play')return;if(T.ph=='run'){clearTimeout(nt);showD()}else if(T.ph=='bet')award(1-i,`${T.nm[i]} a quitté la table`);clearTimeout(nt);T.st='closed';push()}
 function hReq(r){if(!T||T.st!='play')return;if(r.t=='leave')leave(1);else if(r.k==T.n)act(1,r.t,r.a)}
 function onT(s){
  const d=s.data();if(!d)return;const host=d.p[0]==ME;
- if(host&&!hs){hs=1;T=d;if(T.st=='play'){if(T.ph=='run')showD();else{if(T.ph=='bet'){[0,1].forEach(k=>T.stk[k]+=T.ct[k]);T.pot=0;T.bets=[0,0];T.ct=[0,0];T.ph='over';T.msg='Main annulée (reconnexion), mises rendues';T.n++;push()}nt=setTimeout(nextH,3000)}}}
+ if(host&&!hs){hs=1;T=d;if(T.st=='play'){if(T.ph=='bet'||T.ph=='run'){[0,1].forEach(k=>T.stk[k]+=T.ct[k]);T.pot=0;T.bets=[0,0];T.ct=[0,0];T.ph='over';T.msg='Main annulée (reconnexion), mises rendues';T.n++;push()}nt=setTimeout(nextH,3000)}}
  else if(!host||!T)T=d;
  if(host&&d.req&&d.req.n>lastReq){lastReq=d.req.n;hReq(d.req)}
  if(T.st=='closed')return pkEnd();pkR()}
@@ -1227,33 +1201,17 @@ function pokerInit(){
 function pkAct(t,amt){
  if(!T||T.ph!='bet'||kLk===T.n)return;const i=T.p.indexOf(ME);if(T.turn!=i)return;const a=t=='raise'?Math.round(amt!=null?amt:kAmt):0,n=T.n;kLk=n;kClose();setTimeout(()=>{if(kLk===n){kLk=-1;if(T)pkUp()}},4000);
  if(i==0)act(0,t,a);else DB.doc('tables/'+TID).update({req:{n:Date.now(),s:1,t,a,k:T.n}}).catch(cloudErr);if(T)pkUp()}
-function pkQuit(){if(!T)return;openM(`<div class="mh"><h2>Quitter la table ?</h2></div><p class="mu" style="margin-bottom:16px">${T.ph=='run'?'La main en cours sera réglée avant votre départ, puis vous récupérez vos jetons.':`${T.ph=='bet'?'La main en cours sera perdue. ':''}Vous récupérez vos jetons restants (${fm(T.stk[T.p.indexOf(ME)])}).`}</p><div class="row" style="justify-content:flex-end"><button class="btn s" data-a="close">Rester</button><button class="btn" style="--c:#e11d48" data-a="pkq2">Quitter</button></div>`)}
+function pkQuit(){if(!T)return;openM(`<div class="mh"><h2>Quitter la table ?</h2></div><p class="mu" style="margin-bottom:16px">${T.ph=='bet'?'La main en cours sera perdue. ':''}Vous récupérez vos jetons restants (${fm(T.stk[T.p.indexOf(ME)])}).</p><div class="row" style="justify-content:flex-end"><button class="btn s" data-a="close">Rester</button><button class="btn" style="--c:#e11d48" data-a="pkq2">Quitter</button></div>`)}
 function pkLeave(){closeM();if(!T)return;const i=T.p.indexOf(ME);if(i==0)leave(0);else DB.doc('tables/'+TID).update({req:{n:Date.now(),s:1,t:'leave',a:0,k:-1}}).catch(cloudErr)}
 /* ═══ POKER : interface (DOM persistant, mises à jour animées) ═══ */
-let kLk=-1,invOpen=null;
-const RN=['2','3','4','5','6','7','8','9','10','Valet','Dame','Roi','As'],RP=['2','3','4','5','6','7','8','9','10','Valets','Dames','Rois','As'],au=r=>r==12?'à l’As':'au '+RN[r],de=r=>r==12?'d’As':'de '+RP[r];
+let kLk=-1,invOpen=null,kMine=[],kVis=[0,0,0,0,0];
+const RN=['2','3','4','5','6','7','8','9','10','Valet','Dame','Roi','As'],RP=['2','3','4','5','6','7','8','9','10','Valets','Dames','Rois','As'],au=r=>r==12?'à l’As':'au '+RN[r],de=r=>r==12?'d’As':'de '+RP[r],STR=['Avant le flop','Flop','Turn','River'];
 /* Meilleure main de 5 cartes parmi 5 à 7 : [score, cartes retenues] */
 function ev(c){let b=-1,s=[];(function g(st,a){if(a.length==5){const v=sc5(a);if(v>b){b=v;s=a.slice()}return}for(let i=st;i<c.length;i++){a.push(c[i]);g(i+1,a);a.pop()}})(0,[]);return[b,s]}
 /* Nom détaillé d’une main : « Paire de Rois », « Quinte à l’As »… */
 function hd(v){const k=Math.floor(v/371293),x=[28561,2197,169,13,1].map(d=>Math.floor(v/d)%13);
  return[`Carte haute : ${RN[x[0]]}`,`Paire ${de(x[0])}`,`Double paire (${RP[x[0]]} et ${RP[x[1]]})`,`Brelan ${de(x[0])}`,`Quinte ${au(x[0])}`,`Couleur ${au(x[0])}`,`Full (${RP[x[0]]} et ${RP[x[1]]})`,`Carré ${de(x[0])}`,x[0]==12?'Quinte flush royale':`Quinte flush ${au(x[0])}`][k]}
-/* Combinaison en cours : avec moins de 5 cartes, seules les cartes de même valeur comptent */
-function comb(c){if(c.length>=5)return ev(c)[0];const n={};c.forEach(x=>{const r=RK.indexOf(x[0]);n[r]=(n[r]||0)+1});
- const g=Object.keys(n).map(Number).sort((a,b)=>n[b]-n[a]||b-a),m=g.map(r=>n[r]).join('');
- let v=m[0]=='4'?7:m[0]=='3'?3:m.startsWith('22')?2:m[0]=='2'?1:0;for(let i=0;i<5;i++)v=v*13+(g[i]||0);return v}
-/* Pastille sous votre pseudo : ne compte que les cartes déjà posées à l’écran, elle suit donc la distribution carte après carte */
-function kCombo(){const e=$('#kco');if(!e||!T)return;const now=Date.now(),seen=q=>[...document.querySelectorAll(q)].filter(c=>c.dataset.c&&!(c._at>now)).map(c=>c.dataset.c),mine=seen('#ksb .kc');
- if(mine.length<2){e.classList.remove('on');return}
- const v=comb([...mine,...seen('#kcm .kc')]),k=String(Math.floor(v/371293)),t=hd(v);
- if(e.textContent!==t)e.textContent=t;
- if(e.dataset.k!==k){e.dataset.k=k;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
- e.classList.add('on')}
-const kLand=(c,ms)=>{c._at=Date.now()+ms;setTimeout(kCombo,ms+30)};
-/* Pot : taille continue et palier 0 à 4, selon la somme en jeu rapportée au plus gros pot possible avec les mises de départ */
-function potUp(v){const e=$('#kPb'),r=cl(v/(2*Math.min(T.buy,T.buy2||T.buy)||1),0,1),l=r<.06?0:r<.16?1:r<.34?2:r<.64?3:4,was=+e.dataset.l;
- e.style.setProperty('--s',(1+.6*Math.sqrt(r)).toFixed(3));e.style.setProperty('--n',f(v).length+1);
- if(l!==was){e.dataset.l=l;e.classList.remove('up');if(l>was){void e.offsetWidth;e.classList.add('up')}}
- kTw($('#kPot'),v)}
+const pf=c=>{const a=c.map(x=>RK.indexOf(x[0])).sort((p,q)=>q-p);return a[0]==a[1]?`Paire ${de(a[0])}`:`${RN[a[0]]} ${RN[a[1]]}${c[0][1]==c[1][1]?' assortis':''}`};
 /* Encaissement unique (fin de table, récupération après coupure) : solde + statistiques */
 function settle(k){const net=k-S.pk.buy;S.bal+=k;S.max=Math.max(S.max,S.bal);if(net>0)S.st.gain+=net;else S.st.loss-=net;if(net>0){qAdd('g',net);chk()}delete S.pk;save();return net}
 /* Compteur animé */
@@ -1261,9 +1219,28 @@ const kTw=(e,to,pre='')=>{const from=e._v===undefined?to:e._v;e._v=to;cancelAnim
 /* Carte : c = 'Ah' (face) · '' (dos) · null (emplacement vide) */
 const kc=(c,x='',d=0)=>{const r=c&&'hd'.includes(c[1]),k=c?(c[0]=='T'?'10':c[0]):'',y=c?SY[c[1]]:'';return `<div class="kc${c?(r?' r':''):c===null?' em':' bk'}${x?' '+x:''}" data-c="${c||''}"${d?` style="animation-delay:${d}s"`:''}>${c?`<span class="ci">${k}</span><em>${y}</em>`:''}</div>`};
 function kSet(box,cs,off){const sig=cs.join(','),pv=box._s;if(pv===sig)return;const nh=box._h!==T.hand||!box.children.length;box._s=sig;box._h=T.hand;
- if(nh){box.innerHTML=cs.map((c,j)=>kc(c,'kdl',(j*2+off)*.55)).join('');cs.forEach((c,j)=>c&&kLand(box.children[j],(j*2+off)*550+750));return} /* distribution une carte à la fois : adversaire, vous, adversaire, vous */
- cs.forEach((c,j)=>{const ps=pv.split(',')[j];if(ps===c)return;const t=document.createElement('div');t.innerHTML=kc(c,c&&!ps?'kfl':'');const el=t.firstChild;box.children[j].replaceWith(el);if(c&&!ps)kLand(el,600)})}
-function kComm(){const b=$('#kcm');let n=0;for(let i=0;i<5;i++){const c=T.comm[i]||'',s=b.children[i];if(s.dataset.c===c)continue;const t=document.createElement('div');const d=c?n++*.55:0;t.innerHTML=kc(c||null,c?'kdl':'',d);const el=t.firstChild;s.replaceWith(el);if(c)kLand(el,d*1000+750)}}
+ if(nh){box.innerHTML=cs.map((c,j)=>kc(c,'kdl',(j*2+off)*.55)).join('');return} /* distribution une carte à la fois : adversaire, vous, adversaire, vous */
+ cs.forEach((c,j)=>{const ps=pv.split(',')[j];if(ps===c)return;const t=document.createElement('div');t.innerHTML=kc(c,c&&!ps?'kfl':'');box.children[j].replaceWith(t.firstChild)})}
+function kComm(){const b=$('#kcm');let n=0;b.style.setProperty('--cn',T.comm.length);for(let i=0;i<5;i++){const c=T.comm[i]||'',s=b.children[i];if(s.dataset.c===c)continue;const d=c?n++*.55:0,t=document.createElement('div');t.innerHTML=kc(c||null,c?'kdl':'',d);s.replaceWith(t.firstChild);
+  if(c){kVis[i]=Date.now()+d*1000+520;setTimeout(kHand,d*1000+560)}else kVis[i]=0}}
+/* Pot : niveau (0 → 5) selon la part des jetons de la table qui sont en jeu */
+const KSC=[1,1.08,1.18,1.3,1.42,1.55];
+function kPotUp(tot){const b=$('#kpot'),all=T.stk[0]+T.stk[1]+tot,r=all>0?tot/all:0,lv=r>=.75?5:r>=.45?4:r>=.25?3:r>=.12?2:r>=.05?1:0,pv=b._v||0;
+ b.className='kpot l'+lv+(tot?'':' z');
+ /* l’échelle monte avec le niveau, mais la bulle reste dans la place libre à droite des cartes (jamais dessus), quel que soit le montant */
+ const e=$('#kPot'),sv=e.textContent;e.textContent=f(tot);const w=b.offsetWidth;e.textContent=sv;
+ const tw=b.parentElement.clientWidth,av=tw/2-$('#kcm').offsetWidth/2-tw*.036; /* place libre entre la dernière carte commune et le bord droit */
+ b.style.setProperty('--sc',Math.max(.5,Math.min(KSC[lv],w?av/w:1)).toFixed(3));
+ if(tot>pv){const a=b.querySelector('.kpa2');a.classList.remove('bp');void a.offsetWidth;a.classList.add('bp')}b._v=tot}
+/* Ma combinaison actuelle (avec seulement les cartes communes déjà visibles), sous mon pseudo */
+const KHC=['#aab2c5','#79c2ff','#4fe3d3','#7be36b','#e3e84f','#ffab4a','#ff6f8e','#e060ff','#ffd45e'];
+function kVisN(){let n=0;while(n<T.comm.length&&kVis[n]&&kVis[n]<=Date.now())n++;return n}
+function kHand(){const el=$('#khd');if(!el)return;
+ if(!T||!kMine||kMine.length<2){el.classList.remove('on');el.dataset.k='';return}
+ const c=[...kMine,...T.comm.slice(0,kVisN())];let k,tx;
+ if(c.length<5){k=kMine[0][0]==kMine[1][0]?1:0;tx=HN[k]}else{const v=ev(c)[0];k=Math.floor(v/371293);tx=k==8&&Math.floor(v/28561)%13==12?'Quinte flush royale':HN[k]}
+ el.textContent=tx;el.style.setProperty('--hc',KHC[k]);el.classList.add('on');
+ if(el.dataset.k!==String(k)){const had=el.dataset.k!=='';el.dataset.k=k;if(had){el.classList.remove('up');void el.offsetWidth;el.classList.add('up')}}}
 /* Mise : un panneau vertical qui s’ouvre vers le haut depuis « Parier » ; 1/2, POT et TAPIS jouent immédiatement, le curseur choisit librement */
 let kAmt=0,kMn=0,kMx=0,kOpen=0;
 function kOpenSet(on){kOpen=on;const p=$('#kpn'),b=$('#kBet');if(!p)return;p.classList.toggle('open',!!on);p.setAttribute('aria-hidden',on?'false':'true');b.textContent=on?'Confirmer':'Parier';b.classList.toggle('cf2',!!on)}
@@ -1281,8 +1258,8 @@ function kPre(v){if(!T)return;const i=T.p.indexOf(ME),o=1-i,tc=Math.max(0,T.bets
 document.addEventListener('pointerdown',e=>{if(kOpen&&!e.target.closest('#kpn,#kBet'))kClose()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&kOpen)kClose()});
 function pkBuild(e){
- const seat=p=>`<div class="ks ${p}" id="ks${p}"><div class="kn"><span class="kav"><b></b><i class="sd"></i></span><span class="kin"><b class="knm"></b><small class="krl mu"></small></span><span class="kst"></span><span class="kd">D</span></div><div class="kcs"></div>${p=='b'?'<span class="kcomb" id="kco" aria-live="polite"></span>':''}</div>`;
- e.innerHTML=`<div class="kw"><div class="kh"><span id="kHd"></span><button class="chip" data-a="pkq">Quitter la table</button></div><div class="kt"><div class="kf"></div><div class="km"><div class="kcm" id="kcm">${kc(null).repeat(5)}</div><div class="kg" id="kMsg"></div></div><div class="kpot" id="kPb" data-l="0"><i class="kpk" aria-hidden="true">♛</i><span class="kpi" aria-hidden="true"><i></i><i></i><i></i></span><small>Pot</small><span class="kpv"><b id="kPot">0</b><em>◆</em></span></div><div class="kb t" id="kbt"><i class="kch"></i><span class="kbv"><small></small><b></b></span></div><div class="kb b" id="kbb"><i class="kch"></i><span class="kbv"><small></small><b></b></span></div>${seat('t')}${seat('b')}</div>
+ const seat=p=>`<div class="ks ${p}" id="ks${p}">${p=='b'?'<div class="khd" id="khd"></div>':''}<div class="kn"><span class="kav"><b></b><i class="sd"></i></span><span class="kin"><b class="knm"></b><small class="krl mu"></small></span><span class="kst"></span><span class="kd">D</span></div><div class="kcs"></div></div>`;
+ e.innerHTML=`<div class="kw"><div class="kh"><span id="kHd"></span><button class="chip" data-a="pkq">Quitter la table</button></div><div class="kt"><div class="kf"></div><div class="km"><div class="kcm" id="kcm">${kc(null).repeat(5)}</div><div class="kg" id="kMsg"></div></div><div class="kpot l0 z" id="kpot"><small class="kplb">Pot</small><div class="kpa2"><b id="kPot">0</b><span>◆</span></div></div><div class="kb t" id="kbt"><i class="kch"></i><span class="kbv"><small></small><b></b></span></div><div class="kb b" id="kbb"><i class="kch"></i><span class="kbv"><small></small><b></b></span></div>${seat('t')}${seat('b')}</div>
 <div class="kA" id="kA"><div class="kbar"><button class="kbt kfd" data-a="pka" data-v="fold">Se coucher</button><button class="kbt kck" id="kCall" data-a="pka" data-v="call">Check</button><div class="kpw"><div class="kpn" id="kpn" aria-hidden="true"><div class="kpa" id="kpa">0 ◆</div><div class="kpb"><div class="kpp"><button data-a="pkp" data-v="half">1/2</button><button data-a="pkp" data-v="pot">POT</button><button data-a="pkp" data-v="all">TAPIS</button></div><div class="kps" id="kps" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Montant de la mise" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i class="krl2"></i><i class="kfl2"></i><i class="kth"></i></div></div></div><button class="kbt kbp" id="kBet" data-a="kbet">Parier</button></div></div><div class="kcd" id="kCd"><i></i></div></div></div>`;kBind()}
 function pkUp(){
  const i=T.p.indexOf(ME),o=1-i,over=T.ph=='over',myT=T.turn==i&&T.ph=='bet',tc=Math.max(0,T.bets[o]-T.bets[i]),sh=T.show&&T.show.length,tot=T.pot+T.bets[0]+T.bets[1],lk=kLk===T.n,
@@ -1292,17 +1269,17 @@ function pkUp(){
   const el=$('#ks'+p),q=s=>el.querySelector(s),b=$('#kb'+p),amt=T.bets[k];
   q('.knm').textContent=T.nm[k]+(k==i?' (vous)':'');q('.kav b').textContent=(T.nm[k]||'?')[0].toUpperCase();
   kSet(q('.kcs'),cs,p=='t'?0:1);kTw(q('.kst'),T.stk[k],'◆ ');
-  q('.krl').textContent=sh&&over&&k==o?hd(ev([...T.show[k].split(' '),...T.comm])[0]):(T.stk[k]==0&&(T.ph=='run'||T.bets[k]>0&&!over)?'Tapis':T.d==k?'Petite blind':'Grosse blind');
+  q('.krl').textContent=sh?hd(ev([...T.show[k].split(' '),...T.comm])[0]):(T.stk[k]==0&&T.bets[k]>0&&!over?'Tapis':T.d==k?'Petite blind':'Grosse blind');
   q('.kd').classList.toggle('on',T.d==k);q('.sd').classList.toggle('on',k==i||isOn(T.p[k]));
   el.classList.toggle('turn',T.turn==k&&T.ph=='bet');el.classList.toggle('win',over&&T.wn==k);el.classList.toggle('lose',over&&T.wn>=0&&T.wn!=k&&!sh);
   const bv=b.querySelector('b'),ai=T.stk[k]==0&&amt>0;
   if(amt){const was=b.classList.contains('on'),pv=bv._v||0;kTw(bv,amt);b.querySelector('small').textContent=ai?'Tapis':'Mise';b.classList.remove('sw');b.classList.add('on');b.classList.toggle('ai',ai);
    if(amt>pv){b.classList.remove('bpp','bin');void b.offsetWidth;b.classList.add(was?'bpp':'bin')}}
-  else if(b.classList.contains('on')){const m=b.getBoundingClientRect(),z=$('#kPb').getBoundingClientRect(); /* la mise glisse jusqu’au pot */
-   b.style.setProperty('--sx',(z.left+z.width/2-m.left-m.width/2)+'px');b.style.setProperty('--sy',(z.top+z.height/2-m.top-m.height/2)+'px');b.classList.remove('on','ai');b.classList.add('sw');bv._v=undefined;clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('sw'),1000)}});
- potUp(tot);kComm();kCombo();
+  else if(b.classList.contains('on')){b.classList.remove('on','ai');b.classList.add('sw');bv._v=undefined;clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('sw'),1000)}});
+ kTw($('#kPot'),tot);kPotUp(tot);kComm();kMine=mine;kHand();
  const m=$('#kMsg'),mt=T.msg||'';if(m._t!==mt){m._t=mt;m.textContent=mt;m.classList.remove('an');void m.offsetWidth;m.classList.add('an')}
  const ka=$('#kA'),mx=Math.min(T.bets[o]+T.stk[o],T.bets[i]+T.stk[i]),mn=Math.min(mx,T.bets[o]+Math.max(T.lr,T.bb)),can=myT&&mx>T.bets[o],cb2=$('#kCall');
+ ka.classList.toggle('my',myT);
  cb2.textContent=tc?(tc>=T.stk[i]?`Tapis ${f(T.stk[i])} ◆`:`Suivre ${f(tc)} ◆`):'Check';
  ka.querySelector('.kfd').disabled=cb2.disabled=!myT||lk;$('#kBet').disabled=!can||lk;$('#kpn').querySelectorAll('button').forEach(b=>b.disabled=lk);
  if(myT){kMn=mn;kMx=mx;if(kOpen)kShow(kAmt)}
@@ -1561,7 +1538,7 @@ const PRES={beat:20000,ttl:90000},DEVID=Math.random().toString(36).slice(2,10);l
 const srvTs=()=>{try{return firebase.firestore.FieldValue.serverTimestamp()}catch(e){return null}};
 const nowS=()=>Date.now()+clockOff,isOn=i=>i===ME||!!(PL[i]&&nowS()-(PL[i].seen||0)<PRES.ttl);
 function presUpdate(force){const nx=new Set(Object.keys(PL).filter(isOn)),sg=JSON.stringify([...nx].sort()),ch=force===true||sg!==PRES.sg;PRES.sg=sg;online=nx;if(ch)rPres()}
-function rPres(){rDash();pkR();rTrad();rLoan();admInfo()}
+function rPres(){rDash();pkR();rTrad();admInfo()}
 function presStart(){markSeen();setInterval(markSeen,PRES.beat);setInterval(presUpdate,5000);
  const wake=()=>{markSeen();presUpdate(true)};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});addEventListener('online',wake);addEventListener('focus',wake);addEventListener('pageshow',wake);
@@ -1570,162 +1547,6 @@ function presStart(){markSeen();setInterval(markSeen,PRES.beat);setInterval(pres
 function xTick(){const n=nowS();
  if(trD&&trD.st=='invite'&&trD.a===ME&&n-(trD.ts||0)>18e4)trCancel();
  if(pkInv&&pkInvT&&n-pkInvT>18e4){const id=pkInv;pkInv=null;pkInvT=0;DB.collection('invites').doc(id).update({st:'cancel'}).catch(()=>{});pkR();toast('Invitation au poker expirée.')}}
-
-/* ═══════════════ PRÊT : demander de l’argent à son frère ═══════════════
-   Collection Firestore « loans » (règles à ajouter dans la console Firebase). Chaque joueur n’écrit que SON compte :
-   le document sert de messagerie et chaque côté applique sa part UNE seule fois (marques S.lnD).
-   a = emprunteur (le demandeur) · b = prêteur (le frère).
-   req    : demande envoyée
-   offer  : le frère accepte et fixe son taux ; la somme est mise en séquestre chez lui (S.lnE)
-   active : l’emprunteur confirme les conditions et reçoit la somme
-   repaid : remboursé (le prêteur reçoit somme + intérêts)
-   declined : refus du frère · cancel : annulé (le séquestre revient au prêteur) */
-const LNM=1e9,LNR=1000,lnN=x=>Math.max(0,Math.floor(+x||0)),lnInt=(a,r)=>Math.round(a*r/100),lnPc=r=>String(r).replace('.',','),
- lnRate=v=>{const r=parseFloat(String(v).replace(',','.'));return isFinite(r)&&r>=0&&r<=LNR?Math.round(r*100)/100:null};
-let LN={},lnUn=[],lnTo=null,lnBusy=0,lnLast=5,lnWarn=0;const lnNote=new Set();
-const lnDone=k=>(S.lnD||[]).includes(k),lnMark=k=>{const a=S.lnD||(S.lnD=[]);if(!a.includes(k)){a.unshift(k);if(a.length>150)a.length=150}},
- lnAct=d=>(d.b===ME&&d.st=='req')||(d.a===ME&&d.st=='offer'),
- lnTarget=()=>{const ids=Object.keys(PL);return lnTo&&PL[lnTo]?lnTo:ids[0]||null},
- lnErr=e=>{const c=e&&e.code;toast(c=='permission-denied'?'⚠ Prêt refusé par Firebase : ajoutez les règles de la collection « loans ».':c=='state'?'Ce prêt a déjà changé d’état : la page est à jour.':'⚠ Action impossible pour le moment, réessayez.')},
- lnDate=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
-
-/* ── Écoute des prêts où je suis emprunteur (a) ou prêteur (b) ── */
-function lnListen(){lnUn.forEach(u=>u());lnUn=[];LN={};
- const h=q=>{q.docChanges().forEach(c=>{if(c.type=='removed')delete LN[c.doc.id];else LN[c.doc.id]=Object.assign({},c.doc.data(),{id:c.doc.id})});lnSweep()},
-  er=e=>{if(!lnWarn){lnWarn=1;lnErr(e)}};
- lnUn=[DB.collection('loans').where('a','==',ME).onSnapshot(h,er),DB.collection('loans').where('b','==',ME).onSnapshot(h,er)]}
-/* Applique ma part de chaque prêt (idempotent), notifie, puis rafraîchit. Attend que mon compte soit chargé (firstSnap) pour ne rien écraser. */
-function lnSweep(){
- if(!DB||!ME||firstSnap)return;
- const L=Object.values(LN);let ch=0;
- L.forEach(d=>{ch|=lnApply(d)});L.forEach(d=>{ch|=lnNotify(d)});
- if(ch){save();render()}else rLoan();
- const mh=document.querySelector('#ov.on #mod [data-lnm]');if(mh){const d=LN[mh.dataset.lnm];if(!d||d.st!=mh.dataset.lns)closeM()} /* la fenêtre ouverte ne correspond plus à l’état du prêt */}
-function lnApply(d){const id=d.id,E=S.lnE||(S.lnE={});let ch=0;
- if(d.b===ME){
-  if((d.st=='active'||d.st=='repaid')&&E[id]!=null){delete E[id];ch=1} /* le séquestre a été versé à l’emprunteur */
-  if(d.st=='cancel'&&E[id]!=null){S.bal+=lnN(E[id]);delete E[id];balQuiet=1;ch=1} /* annulé : le séquestre me revient */
-  if(d.st=='repaid'&&!lnDone(id+':out')){S.bal+=lnN(d.tot);lnMark(id+':out');ch=1}}
- if(d.a===ME&&(d.st=='active'||d.st=='repaid')&&!lnDone(id+':in')){S.bal+=lnN(d.amt);lnMark(id+':in');ch=1}
- return ch}
-function lnNotify(d){const id=d.id,me=d.a===ME?'a':d.b===ME?'b':'';if(!me)return 0;
- const raw=(me=='a'?d.nb:d.na)||'Votre frère',k='n:'+id+':'+d.st;
- if((d.st=='req'&&me=='b')||(d.st=='offer'&&me=='a')){ /* à traiter : annoncé une fois par session (la carte et le point rouge restent) */
-  if(lnNote.has(k))return 0;lnNote.add(k);
-  toast(me=='b'?`💸 ${raw} vous demande ${fm(lnN(d.amt))}`:`📩 ${raw} vous propose des conditions de prêt`);
-  if(!document.querySelector('#ov.on'))lnModal(d);
-  return 0}
- const m=me=='a'?(d.st=='declined'?`${raw} a refusé votre demande de prêt.`:d.st=='cancel'&&d.by=='b'?`${raw} a retiré son offre de prêt.`:'')
-  :(d.st=='cancel'&&d.by=='a'?(d.rate!=null?`${raw} a annulé le prêt : votre argent vous est rendu.`:`${raw} a annulé sa demande.`):d.st=='active'?`✔ ${raw} a accepté vos conditions : ${fm(lnN(d.tot))} à recevoir.`:d.st=='repaid'?`💰 ${raw} vous a remboursé ${fm(lnN(d.tot))}.`:'');
- if(m&&!lnDone(k)){lnMark(k);toast(m);return 1}
- return 0}
-
-/* ── Affichage ── */
-const lnTiles=a=>`<div class="lnt">${a.map(x=>`<div${x[2]?' class="hl"':''}><small class="mu">${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>`,
- lnTerms=d=>lnTiles([['Montant',fm(lnN(d.amt))],['Taux',lnPc(d.rate)+' %'],['Intérêts',fm(lnN(d.itr))],['À rembourser',fm(lnN(d.tot)),1]]),
- lnPv=(d,r)=>r==null?`<p class="neg sm">Taux invalide : entre 0 et ${f(LNR)} %.</p>`:lnTiles([['Prêté',fm(lnN(d.amt))],['Intérêts · '+lnPc(r)+' %',fm(lnInt(lnN(d.amt),r))],['À rembourser',fm(lnN(d.amt)+lnInt(lnN(d.amt),r)),1]]);
-function lnPrev(t){const d=LN[t.dataset.id],o=t.closest('.lnx'),v=o&&o.querySelector('.lnpv');if(d&&v){const r=lnRate(t.value);if(r!=null)lnLast=r;v.innerHTML=lnPv(d,r)}}
-document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('lnr'))lnPrev(t)});
-function lnHead(d){const me=d.a===ME?'a':'b',ot=esc((me=='a'?d.nb:d.na)||'—'),
- pl={req:me=='b'?['À traiter','w']:['En attente','w'],offer:me=='a'?['À confirmer','w']:['En attente','w'],active:['En cours',''],repaid:['Remboursé','ok'],declined:['Refusé','ko'],cancel:['Annulé','ko']}[d.st]||['—',''];
- return `<div class="lnh"><div><small class="mu">${me=='a'?'Prêt demandé à':'Demande de'} · ${lnDate(d.ts)}</small><b>${ot}</b></div><span class="lns ${pl[1]}">${pl[0]}</span></div>`}
-/* Contenu d’un prêt selon mon rôle et son état. p = « p » (page) ou « m » (fenêtre de notification) : sert à distinguer les identifiants des champs */
-function lnBody(d,p){
- const id=esc(d.id),me=d.a===ME?'a':'b',ot=esc((me=='a'?d.nb:d.na)||(me=='a'?'Votre frère':'Un joueur')),amt=lnN(d.amt),tot=lnN(d.tot),st=d.st,ok=S.bal>=tot;
- if(st=='req'){
-  if(me=='a')return `<p>Vous demandez <b>${fm(amt)}</b> à <b>${ot}</b>.</p><p class="mu sm">⏳ En attente de sa réponse : il peut accepter ou refuser, et fixera son taux d’intérêt. Rien n’est débité ni versé tant que vous n’avez pas confirmé ses conditions.</p><div class="bt"><button class="btn s" data-a="lnx" data-v="${id}">Annuler la demande</button></div>`;
-  const can=S.bal>=amt,iid=`lnr-${p}-${id}`;
-  return `<div class="lnx"><p><b>${ot}</b> vous demande <b>${fm(amt)}</b>.</p>${can?'<p class="mu sm">Fixez librement votre taux d’intérêt : un seul versement, calculé sur le montant prêté. La somme est mise de côté dès que vous envoyez vos conditions.</p>':`<p class="neg sm">Solde insuffisant : vous avez ${fm(S.bal)}. Vous pouvez seulement refuser.</p>`}<label class="mu sm lnl" for="${iid}">Taux d’intérêt (%)</label><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer le taux">−</button><input class="in lnr" id="${iid}" data-id="${id}" data-keep type="number" inputmode="decimal" min="0" max="${LNR}" step="any" value="${lnLast}" aria-label="Taux d’intérêt en pourcentage"><button class="sb" data-s="1" aria-label="Augmenter le taux">+</button></div><div class="q4">${[0,5,10,20].map(r=>`<button class="btn s" data-a="lnrq" data-v="${id}|${p}|${r}">${r} %</button>`).join('')}</div><div class="lnpv">${lnPv(d,lnLast)}</div><div class="bt"><button class="btn" style="--c:#16a34a" data-a="lnok" data-v="${id}|${p}"${can?'':' disabled'}>Accepter et proposer ces conditions</button><button class="btn s" data-a="lnno" data-v="${id}">Refuser</button></div></div>`}
- if(st=='offer'){
-  if(me=='a')return `<p><b>${ot}</b> accepte de vous prêter <b>${fm(amt)}</b> aux conditions suivantes :</p>${lnTerms(d)}<p class="mu sm">En acceptant, ${fm(amt)} sont versés sur votre solde et vous vous engagez à rembourser <b>${fm(tot)}</b> à ${ot}, quand vous le souhaitez, depuis cette page. En annulant, le prêt est supprimé définitivement et rien n’est versé.</p><div class="bt"><button class="btn" style="--c:#16a34a" data-a="lnyes" data-v="${id}">Accepter et m’engager à rembourser</button><button class="btn" style="--c:#e11d48" data-a="lnx" data-v="${id}">Annuler le prêt</button></div>`;
-  return `<p>Vos conditions ont été envoyées à <b>${ot}</b>. ⏳ En attente de sa confirmation.</p>${lnTerms(d)}<p class="mu sm">🔒 ${fm(amt)} sont mis de côté jusqu’à sa réponse.</p><div class="bt"><button class="btn s" data-a="lnx" data-v="${id}">Retirer mon offre</button></div>`}
- if(st=='active')return me=='a'
-  ?`${lnTerms(d)}<p class="mu sm">Prêt confirmé${d.ta?' le '+lnDate(d.ta):''}. Vous pouvez rembourser quand vous voulez.</p>${ok?'':`<p class="neg sm">Il vous manque ${fm(tot-S.bal)} pour rembourser.</p>`}<div class="bt"><button class="btn" data-a="lnrp" data-v="${id}"${ok?'':' disabled'}>Rembourser ${fm(tot)}</button></div>`
-  :`${lnTerms(d)}<p class="mu sm">Prêt confirmé${d.ta?' le '+lnDate(d.ta):''} : <b>${ot}</b> vous doit <b>${fm(tot)}</b>. Le remboursement arrivera sur votre solde.</p>`;
- if(st=='repaid')return `${lnTerms(d)}<p class="pos">✓ Remboursé${d.tr?' le '+lnDate(d.tr):''} : ${me=='a'?'−':'+'}${fm(tot)}.</p>`;
- if(st=='declined')return `<p class="mu">${me=='a'?`${ot} a refusé votre demande de ${fm(amt)}.`:`Vous avez refusé la demande de ${ot} (${fm(amt)}).`}</p>`;
- return `<p class="mu">${d.by==me?'Vous avez annulé':ot+' a annulé'} ${d.rate!=null?'ce prêt':'cette demande'} (${fm(amt)}).${d.rate!=null&&me=='b'?' Votre argent vous a été rendu.':''}</p>`}
-/* Notification : demande reçue (frère) ou récapitulatif des conditions (demandeur) */
-function lnModal(d){const req=d.st=='req';
- openM(`<div class="mh" data-lnm="${esc(d.id)}" data-lns="${d.st}"><h2>${req?'💸 Demande de prêt':'📩 Conditions de votre prêt'}</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div>${lnBody(d,'m')}`)}
-function lnForm(L){
- const ids=Object.keys(PL),to=lnTarget(),pend=L.some(d=>d.a===ME&&(d.st=='req'||d.st=='offer'));
- if(!ids.length)return `<div class="glass p"><h2>Demander un prêt</h2><p class="mu">Aucun autre joueur pour l’instant : votre frère doit d’abord se connecter avec son compte (icône 👤).</p></div>`;
- if(pend)return `<div class="glass p"><h2>Demander un prêt</h2><p class="mu">Une demande est déjà en cours : terminez-la (ci-dessous) avant d’en faire une nouvelle.</p></div>`;
- const pick=ids.length>1?`<div class="chips" style="margin:0 0 12px">${ids.map(i=>`<button class="chip pc${i===to?' on':''}" data-a="lnto" data-v="${esc(i)}"><i class="sd${isOn(i)?' on':''}"></i><span class="pn">${esc(nm(i))}</span></button>`).join('')}</div>`
-  :`<div class="lbr" style="margin:0 0 12px"><span class="pc2"><i class="sd${isOn(to)?' on':''}"></i><b class="pn">${esc(nm(to))}</b><span class="mu sm">${isOn(to)?'en ligne':'hors ligne'}</span></span></div>`;
- return `<div class="glass p"><h2>Demander un prêt${ids.length>1?'':' à votre frère'}</h2>${pick}<div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer le montant">−</button><input class="in" id="lna" data-keep type="number" inputmode="numeric" min="1" max="${LNM}" step="100" placeholder="Montant (◆)" aria-label="Montant demandé"><button class="sb" data-s="1" aria-label="Augmenter le montant">+</button></div><div class="q4">${[1e3,5e3,1e4,5e4].map(n=>`<button class="btn s" data-a="lnq" data-v="${n}">${f(n)}</button>`).join('')}</div><p class="mu sm" style="margin-bottom:4px">Votre frère reçoit la demande, l’accepte ou la refuse et fixe son taux d’intérêt. Vous voyez ensuite le récapitulatif et confirmez (ou annulez) : tant que vous n’avez pas confirmé, rien n’est versé.</p><button class="btn big" data-a="lnsend">Envoyer la demande</button></div>`}
-function lnBadge(){const n=Object.values(LN).filter(lnAct).length,on=n>0&&!$('#v-loan').classList.contains('on');document.querySelectorAll('.tab[data-v=loan]').forEach(t=>t.classList.toggle('nw',on))}
-function rLoan(){const e=$('#ln');if(!e)return;
- if(!ME){const h='<div class="lnw"><div class="glass p"><h2>Prêt</h2><p class="mu">Connectez-vous (icône 👤) pour emprunter à votre frère ou lui prêter de l’argent.</p></div></div>';if(e._s!==h){e._s=h;e.innerHTML=h}lnBadge();return}
- const L=Object.values(LN).sort((a,b)=>(lnAct(b)-lnAct(a))||((b.ts||0)-(a.ts||0))).slice(0,30),
-  sig=JSON.stringify([L.map(d=>[d.id,d.st,d.amt,d.rate,d.tot,d.by||'',d.ta||0,d.tr||0]),Object.keys(PL).map(i=>[i,nm(i),isOn(i)]),lnTarget(),S.bal]);
- if(e._s===sig){lnBadge();return}
- const keep={},fa=document.activeElement&&e.contains(document.activeElement)?document.activeElement.id:'';
- e.querySelectorAll('input[data-keep]').forEach(i=>{keep[i.id]=i.value});
- e._s=sig;
- e.innerHTML=`<div class="lnw">${lnForm(L)}${L.length?'<h2 style="margin:6px 4px -6px">Mes prêts</h2>'+L.map(d=>`<div class="glass p lnc${lnAct(d)?' act':''}">${lnHead(d)}${lnBody(d,'p')}</div>`).join(''):'<p class="mu" style="text-align:center">Aucun prêt pour l’instant.</p>'}</div>`;
- Object.keys(keep).forEach(k=>{const i=document.getElementById(k);if(i){i.value=keep[k];if(i.classList.contains('lnr'))lnPrev(i)}});
- if(fa){const i=document.getElementById(fa);if(i)i.focus()}
- lnBadge()}
-
-/* ── Actions ── */
-/* Changement d’état atomique : échoue (code « state ») si le prêt n’est plus dans l’un des états attendus */
-function lnTx(id,from,patch){return DB.runTransaction(async tx=>{const r=DB.doc('loans/'+id),q=await tx.get(r);if(!q.exists)throw{code:'state'};if(!from.includes(q.data().st))throw{code:'state'};tx.update(r,patch)})}
-function lnAsk(t,p,ok,act,id,danger){openM(`<div class="mh"><h2>${t}</h2></div><p class="mu" style="margin-bottom:16px">${p}</p><div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn s" data-a="close">Retour</button><button class="btn" style="--c:${danger?'#e11d48':'#16a34a'}" data-a="${act}" data-v="${esc(id)}">${ok}</button></div>`)}
-/* 1. L’emprunteur envoie sa demande */
-async function lnSend(){
- if(!DB||!ME)return toast('Connectez-vous pour demander un prêt.');
- const to=lnTarget();if(!to)return toast('Aucun frère à qui demander.');
- const amt=Math.floor(+($('#lna')||{}).value||0);
- if(amt<1||amt>LNM)return toast(`Indiquez un montant entre 1 et ${f(LNM)} ◆.`);
- if(lnBusy||Object.values(LN).some(d=>d.a===ME&&(d.st=='req'||d.st=='offer')))return toast('Une demande est déjà en cours.');
- lnBusy=1;
- try{const id='ln_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
-  await DB.doc('loans/'+id).set({id,a:ME,b:to,na:MYNAME,nb:nm(to),amt,st:'req',ts:nowS()});
-  toast(`💸 Demande de ${fm(amt)} envoyée à ${nm(to)}`)}
- catch(e){lnErr(e)}
- lnBusy=0}
-/* 2. Le frère accepte (taux libre ; la somme est mise en séquestre) ou refuse */
-async function lnAccept(v){
- const [id,p]=String(v).split('|'),d=LN[id];if(lnBusy)return;
- if(!d||d.b!==ME||d.st!='req'){closeM();return toast('Cette demande n’est plus en attente.')}
- const rate=lnRate(($('#lnr-'+p+'-'+id)||{}).value),amt=lnN(d.amt);
- if(rate==null)return toast(`Taux invalide : entre 0 et ${f(LNR)} %.`);
- if(S.bal<amt)return toast('Solde insuffisant pour prêter cette somme.');
- const itr=lnInt(amt,rate);
- lnBusy=1;S.lnE=S.lnE||{};S.lnE[id]=amt;S.bal-=amt;balQuiet=1;save();render();
- try{await lnTx(id,['req'],{st:'offer',rate,itr,tot:amt+itr,to:nowS()});closeM();toast(`✔ Conditions envoyées à ${d.na||'votre frère'}`)}
- catch(e){if(S.lnE&&S.lnE[id]!=null){S.bal+=lnN(S.lnE[id]);delete S.lnE[id];balQuiet=1;save();render()}lnErr(e)} /* échec : le séquestre est rendu (une seule fois) */
- lnBusy=0}
-async function lnDecline(id){const d=LN[id];
- if(!d||d.b!==ME||d.st!='req'){closeM();return toast('Cette demande n’est plus en attente.')}
- try{await lnTx(id,['req'],{st:'declined',tc:nowS()});closeM();toast('Demande refusée.')}catch(e){lnErr(e)}}
-/* 3. L’emprunteur confirme : la somme lui est versée (au retour du serveur, via lnApply) */
-async function lnConfirm(id){const d=LN[id];if(lnBusy)return;
- if(!d||d.a!==ME||d.st!='offer'){closeM();return toast('Cette offre n’est plus valable.')}
- lnBusy=1;
- try{await lnTx(id,['offer'],{st:'active',ta:nowS()});closeM();toast(`✔ Prêt confirmé : ${fm(lnN(d.amt))} reçus. Pensez à rembourser ${fm(lnN(d.tot))}.`)}
- catch(e){lnErr(e)}
- lnBusy=0}
-/* 3 bis. Annulation définitive (demande, offre refusée ou offre retirée) : le séquestre revient au prêteur */
-function lnCancelAsk(id){const d=LN[id];if(!d)return;const me=d.a===ME;
- lnAsk(d.st=='req'?'Annuler la demande ?':me?'Annuler définitivement le prêt ?':'Retirer votre offre ?',
-  d.st=='req'?'Votre frère ne pourra plus y répondre.':me?'Les conditions proposées seront refusées : rien ne vous sera versé et ce prêt ne pourra plus être rétabli.':'La somme mise de côté vous sera rendue et ce prêt ne pourra plus être rétabli.',
-  d.st=='req'?'Annuler la demande':me?'Annuler le prêt':'Retirer l’offre','lnx2',id,1)}
-async function lnCancel(id){const d=LN[id];closeM();if(!d||lnBusy)return;lnBusy=1;
- try{await lnTx(id,['req','offer'],{st:'cancel',by:d.a===ME?'a':'b',tc:nowS()});toast(d.a===ME?'Prêt annulé.':'Offre retirée : votre argent vous est rendu.')}
- catch(e){lnErr(e)}
- lnBusy=0}
-/* 4. Remboursement (somme + intérêts) quand l’emprunteur le souhaite */
-function lnRepayAsk(id){const d=LN[id];if(!d)return;lnAsk('Rembourser le prêt ?',`Vous allez verser ${fm(lnN(d.tot))} à ${esc(d.nb||'votre frère')} (${fm(lnN(d.amt))} empruntés + ${fm(lnN(d.itr))} d’intérêts).`,`Rembourser ${fm(lnN(d.tot))}`,'lnrp2',id)}
-async function lnRepay(id){const d=LN[id];closeM();if(lnBusy)return;
- if(!d||d.a!==ME||d.st!='active')return toast('Ce prêt n’est plus à rembourser.');
- const tot=lnN(d.tot);if(S.bal<tot)return toast(`Solde insuffisant : il vous faut ${fm(tot)}.`);
- lnBusy=1;S.bal-=tot;balQuiet=1;save();render();
- try{await lnTx(id,['active'],{st:'repaid',tr:nowS()});toast(`✔ Prêt remboursé à ${d.nb||'votre frère'} : −${fm(tot)}`)}
- catch(e){S.bal+=tot;balQuiet=1;save();render();lnErr(e)}
- lnBusy=0}
 
 /* ═══════════════ MUTATIONS (définition) et outils d’administration ═══════════════ */
 const MUT={noel:{n:'Noël',ic:'🎄',d:'Duplique la roue quand le jeton est utilisé : une seconde roue, au décor de Noël, ajoute son propre gain.'}};
