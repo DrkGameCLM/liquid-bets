@@ -537,6 +537,47 @@ body.arena .bg u{opacity:1}
 .snw3{background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 2.2px,transparent 3.2px);background-size:61px 67px;animation:xsn3 6.5s linear infinite}
 @keyframes xsn1{to{background-position:12px 41px}}@keyframes xsn2{to{background-position:-9px 29px}}@keyframes xsn3{to{background-position:18px 67px}}
 @media(max-width:560px){.glass.dr.dual{padding:18px 10px 16px}.dws{gap:8px}.dr.dual .dwc{padding:28px 6px 10px}.dr.dual .dl li{font-size:clamp(16px,4.6vw,24px)}}
+/* ═══ ÉVÉNEMENTS SPÉCIAUX : bannière, fenêtre d’administration, bulles doubles ═══ */
+#evw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s cubic-bezier(.2,.8,.2,1),margin-bottom .7s cubic-bezier(.2,.8,.2,1)}
+#evw.on{grid-template-rows:1fr;margin-bottom:18px}
+.evi{min-height:0;overflow:hidden;padding:18px;margin:-18px}
+.evb{--ec:#ffd45e;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 16px;padding:14px 20px 18px;border-radius:26px;border-color:color-mix(in srgb,var(--ec) 65%,transparent);background:linear-gradient(115deg,color-mix(in srgb,var(--ec) 36%,transparent),var(--g2) 70%);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 34px -12px var(--ec),0 12px 26px -16px var(--sh);transition:border-color .6s,box-shadow .6s}
+.evb::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);animation:evs 7s ease-in-out 1s infinite}
+.evb.up{--ec:#8ec5ff}
+.evic{width:50px;height:50px;border-radius:17px;display:grid;place-items:center;font-size:27px;background:linear-gradient(145deg,var(--ec),transparent 160%);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 0 26px -4px var(--ec);animation:evf 3.4s ease-in-out infinite}
+.evm{min-width:0}.evn{display:block;font-size:18px;font-weight:800;line-height:1.2}.evx{display:block;color:var(--mu);font-size:13px;margin-top:2px}
+.evt{text-align:right}.evt small{display:block;color:var(--mu);font-size:11px;font-weight:700}.evt b{display:block;font-size:28px;line-height:1.05;font-variant-numeric:tabular-nums}
+.evbar{grid-column:1/-1;height:5px;border-radius:9px;background:rgba(255,255,255,.16);overflow:hidden}
+.evbar i{display:block;height:100%;transform-origin:left;transform:scaleX(var(--pr,1));background:linear-gradient(90deg,var(--ec),#fff);border-radius:9px;transition:transform 1s linear}
+.evb.in{animation:evi .9s cubic-bezier(.2,1.2,.3,1)}
+.evb.low .evt b{color:var(--ko);animation:evl 1s ease-in-out infinite}
+@keyframes evs{0%,70%,100%{transform:translateX(-120%)}85%{transform:translateX(120%)}}
+@keyframes evf{50%{transform:translateY(-3px) rotate(-4deg)}}
+@keyframes evi{from{opacity:0;transform:translateY(-16px) scale(.94);filter:blur(6px)}60%{transform:scale(1.015)}}
+@keyframes evl{50%{opacity:.45}}
+.evg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 20px}
+.evc{--ec:#6aa8ff;display:grid;gap:3px;justify-items:start;text-align:left;padding:14px;border-radius:18px;border:1px solid var(--bd);background:linear-gradient(135deg,color-mix(in srgb,var(--ec) 26%,transparent),var(--g2));color:var(--tx);transition:transform .3s cubic-bezier(.2,.9,.3,1.2),box-shadow .3s}
+.evc:hover{transform:translateY(-3px);box-shadow:0 0 28px -6px var(--ec)}.evc:active{transform:scale(.97)}
+.evc i{font-style:normal;font-size:24px}.evc b{font-size:15px}.evc small{color:var(--mu);font-size:12px;line-height:1.35}
+.evr{--ec:#6aa8ff;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 12px;padding:12px;margin-bottom:8px;border-radius:18px;border:1px solid var(--bd);border-left:4px solid var(--ec);background:var(--g2);animation:fi .4s}
+.evr.ended,.evr.cancelled{opacity:.62}
+.evri{font-size:22px;font-style:normal}.evrm{min-width:0}.evrm small{display:block;font-size:12px}
+.evs{margin-left:8px;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;background:var(--g1);border:1px solid var(--bd)}
+.evr.active .evs{background:rgba(74,222,128,.25);color:var(--ok)}.evr.scheduled .evs{background:rgba(142,197,255,.25)}.evr.cancelled .evs{color:var(--ko)}
+.evcd{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;text-align:right}
+.evr .bt{grid-column:1/-1;justify-content:flex-end}
+.btn.s.arm{background:rgba(251,113,133,.4);color:var(--tx)}
+.evl{display:block;font-size:12px;font-weight:700;color:var(--mu);margin:12px 0 4px}
+.evf .in{font-size:16px;padding:10px 14px;margin:0 0 6px}.evf .in.sh{width:120px}
+.evpc{display:flex;align-items:center;gap:8px}.evpc .in{margin:0;text-align:center}
+.evq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:520px){.evq{grid-template-columns:1fr 1fr}}.evq .od{text-align:left;font-size:14px;font-weight:700}.evq .evpc{margin-top:6px}
+.evpb{display:flex;gap:2px;height:12px;border-radius:9px;overflow:hidden;margin:12px 0 6px}.evpb i{display:block;transition:flex .4s}
+.evpv small{display:block;line-height:1.5}
+.oxs{display:flex;gap:18px 28px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+.ou{display:flex;flex-direction:column;align-items:center;gap:26px}.ou[hidden]{display:none}
+.oxs.two .orb{width:min(176px,36vw);height:min(176px,36vw)}.oxs.two .orb b{font-size:38px}.oxs.two .gv{font-size:clamp(22px,5vw,32px);padding:6px 18px}.oxs.two .gv.bet{font-size:14px;padding:5px 12px}
+@media(max-width:560px){.evb{grid-template-columns:auto 1fr;padding:12px 14px 16px}.evic{width:44px;height:44px;font-size:23px}.evt{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;text-align:left}.evt b{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.evb,.evb *,.evb::after,.evic{animation:none!important}}
 </style>
 </head>
 <body>
@@ -551,6 +592,7 @@ body.arena .bg u{opacity:1}
   <button class="chip" data-a="acct" title="Compte en ligne" aria-label="Compte en ligne">👤</button>
   <button class="chip" data-a="adm" title="Administration" aria-label="Administration">🔒</button>
  </header>
+ <div id="evw" aria-live="polite"><div class="evi"><div class="glass evb" id="evb"></div></div></div>
 
  <!-- ═ JOUER ═ -->
  <section class="v on" id="v-play">
@@ -568,7 +610,7 @@ body.arena .bg u{opacity:1}
     <p class="mu sm" id="hint" style="margin-top:10px"></p>
     <div id="rsq" style="margin-top:10px"></div>
    </div>
-   <div class="glass p stage"><div class="orb" id="orb"><div><b id="oM">?</b><small id="oL" class="mu"></small></div></div><div class="gain" id="oN"></div></div>
+   <div class="glass p stage"><div class="oxs" id="oxs"><div class="ou"><div class="orb" id="orb"><div><b id="oM">?</b><small id="oL" class="mu"></small></div></div><div class="gain" id="oN"></div></div><div class="ou" id="ou2" hidden><div class="orb" id="orb2"><div><b id="oM2">?</b><small id="oL2" class="mu"></small></div></div><div class="gain" id="oN2"></div></div></div></div>
   </div>
  </section>
 
@@ -679,6 +721,30 @@ const CAT=[
 /* Multiplicateurs communs à tous les salons : [multiplicateur, poids]. Les poids sont automatiquement rééquilibrés pour totaliser 100 %. */
 const MUL=[[0,25],[.5,20],[1,15],[1.5,10],[2,7.5],[3,5],[5,2.5],[10,1]],MS=MUL.reduce((t,x)=>t+x[1],0);
 const OUT=['Tout perdu','Moitié perdue','Mise conservée','Petit gain','Mise doublée','Mise triplée','Gros gain','Jackpot'];
+
+/* ═══════════════ ÉVÉNEMENTS SPÉCIAUX : moteur (Firestore « events », identique pour tous les joueurs) ═══════════════
+   Document : {name,ic,c,kind,fx,start,end,dur,st,by,ts} · dates en ms, horloge SERVEUR (nowS).
+   Le statut est DÉDUIT du temps : planifié (now<start) · en cours · terminé (now≥end) · annulé (st='cancelled') : aucun script serveur nécessaire.
+   fx : b = +% relatif sur ×2/×3/×5/×10 · p = probabilités exactes {2,3,5,10} en % · dbl = seconde bulle · nz = ×0 désactivé · g = intérêts toutes les 5 min */
+const EVP={lucky:{n:'Lucky Lucky',ic:'🍀',c:'#4ade80',d:'+10 % de chances sur les ×2, ×3, ×5 et ×10.',fx:{b:10}},
+ multi:{n:'Multi Bulle',ic:'🫧',c:'#6aa8ff',d:'Une seconde bulle : chaque mise est jouée deux fois.',fx:{dbl:1}},
+ nozero:{n:'No All Lost',ic:'🛡️',c:'#b784ff',d:'Le ×0 « Tout perdu » est désactivé.',fx:{nz:1}},
+ gold:{n:'Ruée vers l’or',ic:'🪙',c:'#ffd45e',d:'Intérêts bancaires toutes les 5 min au lieu de 1 h.',fx:{g:1}},
+ custom:{n:'Personnalisé',ic:'✨',c:'#ff7be5',d:'Vos probabilités et vos options.',fx:{}}};
+const EVB=[4,5,6,7],BQG=3e5;let EVL=[],EA=null,EAk='',EBk='',EF=null,EB=null,evSg='',evErrT=0,evGot=0,evQ=0,obN=0;
+const evSt=(e,n=nowS())=>e.st=='cancelled'?'cancelled':n<e.start?'scheduled':n<e.end?'active':'ended',
+ evCur=()=>{const n=nowS();return EVL.filter(e=>evSt(e,n)=='active').sort((a,b)=>b.start-a.start||(a.id<b.id?1:-1))[0]||null},
+ evN=()=>{const e=evCur();return e&&e.fx&&e.fx.dbl?2:1};
+/* Probabilités des 8 issues (somme = 1) : base, puis bonus relatif, ×0 retiré, probabilités exactes ; le reste est réparti proportionnellement */
+function evProbs(e){const w=MUL.map(x=>x[1]/MS),fx=(e&&e.fx)||{};
+ if(fx.b)EVB.forEach(i=>w[i]*=1+fx.b/100);
+ if(fx.nz)w[0]=0;
+ if(fx.p){const fi=EVB.filter(i=>fx.p[MUL[i][0]]!=null),F=fi.reduce((a,i)=>a+fx.p[MUL[i][0]]/100,0),k=F>1?1/F:1,o=w.map((_,i)=>i).filter(i=>!fi.includes(i)),O=o.reduce((a,i)=>a+w[i],0);
+  fi.forEach(i=>w[i]=fx.p[MUL[i][0]]/100*k);o.forEach(i=>w[i]=O>0?w[i]*(1-F*k)/O:0)}
+ const T=w.reduce((a,b)=>a+b,0);return w.map(x=>x/T)}
+/* Banque : prochain versement depuis t (horloge locale). « Ruée vers l’or » : 5 min pendant la fenêtre, y compris pour les intérêts dus hors connexion */
+function bqNext(t){let n=t+BQ.h;for(const e of EVL){if(e.st=='cancelled'||!e.fx||!e.fx.g)continue;const s=e.start-clockOff,en=e.end-clockOff;if(t>=s&&t<en)return Math.min(n,t+BQG);if(s>t&&s<n)n=Math.min(n,s+BQG)}return n}
+function bqWalk(t0,t1){let t=t0,n=0;while(n<5e3){const x=bqNext(t);if(x>t1)break;t=x;n++}return{n,t}}
 /* 8 raretés (0 Bronze · 1 Argent · 2 Or · 3 Diamant · 4 Émeraude · 5 Rubis · 6 Saphir · 7 Maître) : w = poids sur la roue, pay = [poids, gain min, gain max] à l’utilisation du jeton */
 const R=[
 {n:'Bronze',w:50,a:'#b8733c',b:'#f0b27a',c:'#6b3a17',g:'#e08a4a',tt:'none',pay:[[70,200,800],[25,800,2500],[5,2500,6000]]},
@@ -733,7 +799,7 @@ function rRes(){const e=$('#rsq');if(!e)return;
  if(!w){if(e.dataset.k!='r'){e.dataset.k='r';e.innerHTML=`<button class="btn s" data-a="rescue">Recevoir un coup de pouce (+${fm(CFG.rescue)})</button>`}}
  else{if(e.dataset.k!='w'){e.dataset.k='w';e.innerHTML=`<p class="mu sm">⏳ Prochain coup de pouce de ${fm(CFG.rescue)} dans <b id="rsc"></b></p>`}$('#rsc').textContent=mmss(w)}}
 let qSl=qSlot();
-function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick();xTick()}
+function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick();xTick();evTick()}
 
 /* ═══════════════ ÉTAT + PERSISTANCE (localStorage, sauvegarde à chaque action) ═══════════════ */
 const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:[0,0,0,0,0],inv:{},done:{},cv:null,tr:null,trD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,us:null,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
@@ -765,19 +831,20 @@ function closeM(){adminOK=0;const ov=$('#ov');if(!ov.classList.contains('on')||o
 
 
 /* ═══════════════ JEU : PARIS ═══════════════ */
-const lim=()=>{const c=CAT[S.cat];return [c.min,Math.max(c.min,Math.min(c.max,Math.floor(S.bal/c.st)*c.st))]};
-function setAmt(v){const c=CAT[S.cat],[a,b]=lim();am=cl(Math.round((+v||a)/c.st)*c.st,a,b);$('#amt').value=am;$('#rng').value=am;$('#rng').style.setProperty('--p',(b>a?(am-a)/(b-a)*100:100)+'%');$('#pot').textContent=`Gain maximal : ${fm(am*10)} (×10)`}
+const lim=()=>{const c=CAT[S.cat];return [c.min,Math.max(c.min,Math.min(c.max,Math.floor(S.bal/evN()/c.st)*c.st))]};
+function setAmt(v){const c=CAT[S.cat],[a,b]=lim();am=cl(Math.round((+v||a)/c.st)*c.st,a,b);$('#amt').value=am;$('#rng').value=am;$('#rng').style.setProperty('--p',(b>a?(am-a)/(b-a)*100:100)+'%');$('#pot').textContent=evN()>1?`Gain maximal : ${fm(am*20)} (×10 sur chaque bulle) · mise totale ${fm(am*2)}`:`Gain maximal : ${fm(am*10)} (×10)`}
 function bet(){
- const c=CAT[S.cat];if(busy||S.bal<c.need||S.bal<c.min)return;
- const a=am,W=gmW(),k=pick(MUL.map((_,i)=>i),i=>W[i]),m=MUL[k][0],net=Math.round(a*m)-a,s=S.st;
+ const c=CAT[S.cat],n=evN();if(busy||S.bal<c.need||S.bal<c.min*n||am*n>S.bal)return;
+ const a=am,W=gmW(),s=S.st,RS2=[];$('#ou2').hidden=n<2;$('#oxs').classList.toggle('two',n>1);
  busy=1;$('#go').disabled=true;
  /* Gemmes placées : elles ont servi à ce tirage (W calculé ci-dessus), elles sont maintenant consommées et disparaissent de l’affichage */
  const gn=gmSum(S.ga);if(gn>0){S.ga={};gmLog('spent',null,gn);rPlay();rInv()}
+ for(let j=0;j<n;j++){const k=pick(MUL.map((_,i)=>i),i=>W[i]),m=MUL[k][0],net=Math.round(a*m)-a;RS2.push([k,m,net]);
  S.bal+=net;S.max=Math.max(S.max,S.bal);S.cg[S.cat]++;s.g++;s.bm=Math.max(s.bm,m);qAdd('p',1);if(m==5)qAdd('m5',1);if(m==10)qAdd('m10',1);if(net>0)qAdd('g',net);
  if(net>0){s.w++;s.gain+=net;s.cs++;s.ms=Math.max(s.ms,s.cs);s.best=Math.max(s.best,net)}else{s.cs=0;if(net<0){s.loss-=net;s.worst=Math.max(s.worst,-net)}}
- S.h.unshift({t:Date.now(),c:S.cat,a,m,n:net,b:S.bal});S.h.length=Math.min(S.h.length,CFG.keep);cvSync();
+ S.h.unshift({t:Date.now(),c:S.cat,a,m,n:net,b:S.bal});S.h.length=Math.min(S.h.length,CFG.keep);cvSync()}
  chk(4300);save(); // le résultat est enregistré tout de suite : rien n’est perdu si l’on ferme pendant l’animation
- orbAnim(c,k,m,net,a);
+ obN=n;RS2.forEach(([k,m,net],j)=>orbAnim(c,k,m,net,a,j));
 }
 /* Quêtes : valide celles qui sont atteintes et offre la récompense */
 function chk(d=0){const q=qSync();qSet(q.s).forEach((id,i)=>{const o=QP[id];if(!q.d[i]&&q[o.k]>=o.g){q.d[i]=1;
@@ -832,8 +899,8 @@ function spin(){
 
 /* ═══════════════ INVENTAIRE ═══════════════ */
 /* Animation de la bulle : une seule chronologie fluide (montée, ondulation liquide, ralentissement progressif, pose en douceur) */
-function orbAnim(c,k,m,net,a){
- const o=$('#orb'),M=$('#oM'),N=$('#oN'),L=$('#oL'),T=3800,seq=MUL.map(x=>x[0]),fin=mx(m),t0=performance.now(),
+function orbAnim(c,k,m,net,a,j=0){
+ const sf=j?'2':'',o=$('#orb'+sf),M=$('#oM'+sf),N=$('#oN'+sf),L=$('#oL'+sf),T=3800+j*400,seq=MUL.map(x=>x[0]),fin=mx(m),t0=performance.now(),
   ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
  let nx=0;
  o.className='orb spin';o.querySelectorAll('.rp').forEach(e=>e.remove());
@@ -854,7 +921,7 @@ function orbAnim(c,k,m,net,a){
   L.textContent=OUT[k];
   [M,N,L].forEach((e,i)=>{e.style.animationDelay=i*.12+'s';e.classList.add('rq')});
   for(let i=0;i<2;i++){const r=document.createElement('i');r.className='rp';r.style.animationDelay=i*.25+'s';o.append(r);setTimeout(()=>r.remove(),2300)}
-  busy=0;if(m>=2)burst(o,m>=3?44:24);render();
+  if(--obN<=0)busy=0;if(m>=2)burst(o,m>=3?44:24);render();
  }
 }
 
@@ -950,7 +1017,7 @@ function login(){
  if(++a.f>=5){a.u=Date.now()+60000;a.f=0}save();pe.textContent='Mot de passe incorrect.';
 }
 /* Panneau complet, accessible uniquement après saisie du mot de passe */
-function admPanel(){adminOK=1;openM(`<div class="mh"><h2>⚙ Administration</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div>${admTargets()}<p class="mu sm" id="asm" style="margin:-6px 0 12px"></p><h2>Jetons</h2><div class="inv sm4">${R.map((r,i)=>`<div class="glass it${i==admSel?' on':''}" style="--g:${r.g}" data-a="ar" data-v="${i}">${tk(i,52)}<span class="sm">${r.n}</span></div>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="aq" type="number" min="1" max="999" value="1" aria-label="Quantité"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="ag">Attribuer</button><button class="btn s" data-a="ar2">Retirer</button></span></div><h2>Tours de roue</h2><div class="bt ad"><button class="btn s" data-a="as" data-v="1">+1</button><button class="btn s" data-a="as" data-v="5">+5</button><button class="btn s" data-a="as" data-v="-1">−1</button></div><h2>Boosts</h2><div class="chips" id="abc" style="margin:0 0 8px">${[2,4,8,16].map(m=>`<button class="chip${m==admBo?' on':''}" data-a="abs" data-v="${m}">×${m}</button>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="abq" type="number" min="1" max="999" value="1" aria-label="Quantité de boosts"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="abg">Attribuer</button><button class="btn s" data-a="abr">Retirer</button></span></div><p class="mu sm" id="abi" style="margin:6px 0 0"></p><h2>Mutations</h2><div class="chips" id="amc" style="margin:0 0 8px">${Object.keys(MUT).map(k=>`<button class="chip${k==admMu?' on':''}" data-a="ams" data-v="${k}">${MUT[k].ic} ${MUT[k].n}</button>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="amq" type="number" min="1" max="999" value="1" aria-label="Quantité de mutations"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="amg">Attribuer</button><button class="btn s" data-a="amr">Retirer</button></span></div><p class="mu sm" id="ami" style="margin:6px 0 0"></p><h2>Gemmes</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="agq" type="number" min="1" max="999" value="1" aria-label="Quantité de gemmes"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="agg">Attribuer</button><button class="btn s" data-a="agr">Retirer</button></span></div><p class="mu sm" id="agi" style="margin:6px 0 0"></p><p class="mu sm" style="margin:4px 0 0">Seule l’administration peut donner ou retirer des gemmes. Chaque gemme placée par le joueur sur une issue ajoute exactement 5 points de probabilité à cette issue.</p><h2>Solde</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="ab" type="number" min="0" step="10000" value="100000" aria-label="Montant"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn s" data-a="ab" data-v="+">Ajouter</button><button class="btn s" data-a="ab" data-v="-">Retirer</button><button class="btn s" data-a="ab" data-v="=">Définir</button></span></div><h2>Données</h2><div class="bt"><button class="btn s" data-a="hc">Vider l’historique</button><button class="btn s" data-a="rs" style="color:var(--ko)">Réinitialiser la partie</button></div>`);asm()}
+function admPanel(){adminOK=1;openM(`<div class="mh"><h2>⚙ Administration</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div>${admTargets()}<p class="mu sm" id="asm" style="margin:-6px 0 12px"></p>${OWN?`<button class="btn big" data-a="evo" style="margin:0 0 18px;--c:#ff9f5a">🎉 Événements spéciaux</button>`:`<p class="mu sm" style="margin:0 0 16px">🎉 Événements : connectez-vous avec le compte administrateur pour les gérer.</p>`}<h2>Jetons</h2><div class="inv sm4">${R.map((r,i)=>`<div class="glass it${i==admSel?' on':''}" style="--g:${r.g}" data-a="ar" data-v="${i}">${tk(i,52)}<span class="sm">${r.n}</span></div>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="aq" type="number" min="1" max="999" value="1" aria-label="Quantité"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="ag">Attribuer</button><button class="btn s" data-a="ar2">Retirer</button></span></div><h2>Tours de roue</h2><div class="bt ad"><button class="btn s" data-a="as" data-v="1">+1</button><button class="btn s" data-a="as" data-v="5">+5</button><button class="btn s" data-a="as" data-v="-1">−1</button></div><h2>Boosts</h2><div class="chips" id="abc" style="margin:0 0 8px">${[2,4,8,16].map(m=>`<button class="chip${m==admBo?' on':''}" data-a="abs" data-v="${m}">×${m}</button>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="abq" type="number" min="1" max="999" value="1" aria-label="Quantité de boosts"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="abg">Attribuer</button><button class="btn s" data-a="abr">Retirer</button></span></div><p class="mu sm" id="abi" style="margin:6px 0 0"></p><h2>Mutations</h2><div class="chips" id="amc" style="margin:0 0 8px">${Object.keys(MUT).map(k=>`<button class="chip${k==admMu?' on':''}" data-a="ams" data-v="${k}">${MUT[k].ic} ${MUT[k].n}</button>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="amq" type="number" min="1" max="999" value="1" aria-label="Quantité de mutations"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="amg">Attribuer</button><button class="btn s" data-a="amr">Retirer</button></span></div><p class="mu sm" id="ami" style="margin:6px 0 0"></p><h2>Gemmes</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="agq" type="number" min="1" max="999" value="1" aria-label="Quantité de gemmes"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="agg">Attribuer</button><button class="btn s" data-a="agr">Retirer</button></span></div><p class="mu sm" id="agi" style="margin:6px 0 0"></p><p class="mu sm" style="margin:4px 0 0">Seule l’administration peut donner ou retirer des gemmes. Chaque gemme placée par le joueur sur une issue ajoute exactement 5 points de probabilité à cette issue.</p><h2>Solde</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="ab" type="number" min="0" step="10000" value="100000" aria-label="Montant"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn s" data-a="ab" data-v="+">Ajouter</button><button class="btn s" data-a="ab" data-v="-">Retirer</button><button class="btn s" data-a="ab" data-v="=">Définir</button></span></div><h2>Données</h2><div class="bt"><button class="btn s" data-a="hc">Vider l’historique</button><button class="btn s" data-a="rs" style="color:var(--ko)">Réinitialiser la partie</button></div>`);asm()}
 const adm2=async fn=>{
  if(!adminOK)return;
  if(!admT||!PL[admT]){fn();save();render();asm();return}
@@ -991,11 +1058,11 @@ function rPlay(){
  $('#bet').style.setProperty('--c',c.c);$('#cn').textContent=c.n;$('#cn').style.color=c.c;
  const r=$('#rng');r.min=a;r.max=b;r.step=c.st;$('#amt').step=c.st;$('#amt').min=a;$('#amt').max=b;setAmt(am||a);
  const W=gmW(),has=(S.gm||0)>0||gmSum(S.ga)>0;
- $('#odds').innerHTML=MUL.map((x,i)=>{const g=(S.ga||{})[i]||0;return `<div class="od${g?' gm':''}"><b>${mx(x[0])}</b>${OUT[i]}<br><span class="odp">${(W[i]*100).toFixed(1).replace('.',',')} %</span>${g?`<small class="odb">💎${g} · +${g*5} pts</small>`:''}${has?`<div class="odg"><button data-a="gmr" data-v="${i}"${g?'':' disabled'} aria-label="Reprendre une gemme">−</button><span>💎${g}</span><button data-a="gmu" data-v="${i}"${(S.gm||0)>0?'':' disabled'} aria-label="Placer une gemme">+</button></div>`:''}</div>`}).join('');
+ $('#odds').innerHTML=MUL.map((x,i)=>{const g=(S.ga||{})[i]||0;return `<div class="od${g?' gm':''}"><b>${mx(x[0])}</b>${OUT[i]}<br><span class="odp">${(W[i]*100).toFixed(1).replace('.',',')} %</span>${g?`<small class="odb">💎${g} · +${g*5} pts</small>`:''}${has?`<div class="odg"><button data-a="gmr" data-v="${i}"${g?'':' disabled'} aria-label="Reprendre une gemme">−</button><span>💎${g}</span><button data-a="gmu" data-v="${i}"${(S.gm||0)>0&&gmBase()[i]>0?'':' disabled'} aria-label="Placer une gemme">+</button></div>`:''}</div>`}).join('');
  $('#gmst').textContent=has?`💎 ${S.gm||0} disponible${(S.gm||0)>1?'s':''}`:'';$('#gmst').style.display=has?'':'none';
  $('#gmnote').textContent=has?'Chaque gemme placée ajoute exactement 5 points de probabilité à l’issue choisie ; les autres issues se rééquilibrent (total : 100 %). Les gemmes placées sont consommées au prochain tour.':'';
- const lk=S.bal<c.need,poor=S.bal<c.min;$('#go').disabled=lk||poor||!!busy;
- $('#hint').innerHTML=lk?`🔒 Ce salon demande d’avoir ${fm(c.need)} en poche (il vous manque ${fm(c.need-S.bal)}).`:poor?`Solde insuffisant : mise minimale ${fm(c.min)}.`:'';
+ const lk=S.bal<c.need,poor=S.bal<c.min*evN();$('#go').disabled=lk||poor||!!busy;
+ $('#hint').innerHTML=lk?`🔒 Ce salon demande d’avoir ${fm(c.need)} en poche (il vous manque ${fm(c.need-S.bal)}).`:poor?`Solde insuffisant : mise minimale ${fm(c.min*evN())}${evN()>1?' (2 bulles)':''}.`:'';
  rRes();
 }
 function chart(){
@@ -1145,7 +1212,7 @@ function cloudStart(u){
  ME=u.uid;MYNAME=u.displayName||(u.email||'').split('@')[0];
  OWN=!!ADMIN_EMAIL&&(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();
  DB=firebase.firestore();firstSnap=1;RO=0;
- DB.collection('players').onSnapshot(onPlayers,cloudErr);pokerInit();uStart();rUpd();trListen();
+ DB.collection('players').onSnapshot(onPlayers,cloudErr);pokerInit();uStart();rUpd();trListen();evListen();
  presStart();
  toast('☁ Compte synchronisé : '+MYNAME,400)}
 function cloudInit(){
@@ -1490,10 +1557,10 @@ const bqInt=a=>{if(!(a>0)||a>=BQ.cap)return 0;let i=0,lo=0;for(const[hi,r]of BQ.
 const bqGrow=(a,n)=>{for(let i=0;i<n&&a<BQ.cap;i++)a=Math.min(a+bqInt(a),BQ.cap);return a};
 const kM=x=>x>=1e6?`${+(x/1e6).toFixed(2)} M`:`${x/1e3} k`,pcs=r=>(+(r*100).toFixed(2)).toString().replace('.',',')+' %';
 /* Valeur d’une banque, intérêts déjà dus inclus (sert aussi à afficher la banque des autres joueurs) */
-const bqVal=b=>{if(!b||!(b.a>0))return 0;return bqGrow(b.a,Math.max(0,Math.floor((Date.now()-b.t)/BQ.h)))};
+const bqVal=b=>{if(!b||!(b.a>0))return 0;return bqGrow(b.a,bqWalk(b.t,Date.now()).n)};
 const bqMax=()=>bqM=='d'?Math.max(0,Math.min(Math.floor(S.bal),Math.floor(BQ.cap-S.bk.a))):Math.floor(S.bk.a);
-function bqAccrue(){const b=S.bk;if(!(b.a>0)){b.a=0;return 0}const n=Math.floor((Date.now()-b.t)/BQ.h);if(n<1)return 0;const a0=b.a,a1=bqGrow(a0,n);b.e+=a1-a0;b.a=a1;b.t+=n*BQ.h;return Math.floor(a1)-Math.floor(a0)}
-function bqRing(){const c=$('#bqc'),t=$('#bqt');if(!c)return;const b=S.bk;if(b.a>0&&b.a<BQ.cap){const el=Math.max(0,Date.now()-b.t);c.style.strokeDashoffset=(326.7*(1-cl(el/BQ.h,0,1))).toFixed(1)+'px';t.textContent=mmss(Math.max(0,BQ.h-el))}else{c.style.strokeDashoffset='326.7px';t.textContent='—'}}
+function bqAccrue(){const b=S.bk;if(!(b.a>0)){b.a=0;return 0}if(DB&&!evGot)return 0;const w=bqWalk(b.t,Date.now()),n=w.n;if(n<1)return 0;const a0=b.a,a1=bqGrow(a0,n);b.e+=a1-a0;b.a=a1;b.t=w.t;return Math.floor(a1)-Math.floor(a0)}
+function bqRing(){const c=$('#bqc'),t=$('#bqt');if(!c)return;const b=S.bk;if(b.a>0&&b.a<BQ.cap){const nx=bqNext(b.t),el=Math.max(0,Date.now()-b.t),sp=Math.max(1,nx-b.t);c.style.strokeDashoffset=(326.7*(1-cl(el/sp,0,1))).toFixed(1)+'px';t.textContent=mmss(Math.max(0,nx-Date.now()))}else{c.style.strokeDashoffset='326.7px';t.textContent='—'}}
 /* Tableau des tranches ; la tranche actuelle (d’après la somme en banque) est mise en évidence */
 function bqTiers(a){const e=$('#bqz');if(!e)return;let lo=0;const cur=a>0?BQ.T.findIndex(t=>a<=t[0]):-1,
  h=BQ.T.map(([hi,r],i)=>{const o=`<div class="glass tile${i==cur?' cur':''}"><small class="mu">${kM(lo)} – ${kM(hi)} ◆</small><b>${pcs(r)}</b>${i==cur?'<small class="mu">Tranche actuelle</small>':''}</div>`;lo=hi;return o}).join('');
@@ -1515,7 +1582,7 @@ function bqGo(){bqAccrue();const mx=bqMax(),n=Math.floor(+$('#bqx').value||0);
  else{S.bal+=n;S.max=Math.max(S.max,S.bal);b.a=b.a-n<1?0:b.a-n;toast(`🏦 ${fm(n)} retirés de la banque`)}
  $('#bqx').value='';balQuiet=1;save();render()}
 function bqTick(){const b=S.bk;if(!b)return;
- if(b.a>0&&Date.now()>=b.t+BQ.h){const g=bqAccrue();save();if(g>0)toast(`🏦 Intérêts reçus : +${fm(g)}`);rBank();return}
+ if(b.a>0&&(!DB||evGot)&&Date.now()>=bqNext(b.t)){const g=bqAccrue();save();if(g>0)toast(`🏦 Intérêts reçus : +${fm(g)}`);rBank();return}
  bqRing()}
 
 /* ═══════════════ CADEAUX : fenêtre centrale (3 s) quand l’administrateur crédite ce compte ═══════════════ */
@@ -1710,16 +1777,16 @@ function admInfo(){const T=admT&&PL[admT]?PL[admT].n:S,set=(id,t)=>{const e=$('#
    S.gm = gemmes disponibles · S.ga = gemmes placées par issue {indice : nombre} · S.gl = journal des opérations.
    Chaque gemme ajoute EXACTEMENT 5 points à son issue ; les issues sans gemme se répartissent le reste proportionnellement à leur probabilité d’origine, pour un total de 100 %.
    Une gemme n’est consommée que si l’allocation est valide (jamais plus de 100 %) ; en cas d’échec, rien n’est modifié. */
-const GEM=.05,gmBase=()=>MUL.map(x=>x[1]/MS);
+const GEM=.05,gmBase=()=>evProbs(evCur());
 function gmProbs(ga){const p0=gmBase(),n=p0.length,t=p0.slice(),bo=[];let B=0;
- for(let i=0;i<n;i++){const g=Math.max(0,Math.floor(+(ga||{})[i]||0));if(g){t[i]=p0[i]+GEM*g;bo.push(i);B+=t[i]}}
+ for(let i=0;i<n;i++){const g=Math.max(0,Math.floor(+(ga||{})[i]||0));if(g&&p0[i]>0){t[i]=p0[i]+GEM*g;bo.push(i);B+=t[i]}}
  if(!bo.length)return t;
  const ot=p0.map((_,i)=>i).filter(i=>!bo.includes(i)),P0=ot.reduce((a,i)=>a+p0[i],0),Rm=1-B;
  if(Rm<-1e-9||(!ot.length&&Math.abs(Rm)>1e-9))return null;
  ot.forEach(i=>t[i]=P0>0?p0[i]*Math.max(0,Rm)/P0:0);return t}
 const gmW=()=>gmProbs(S.ga)||gmBase();
 function gmLog(a,k,n){S.gl=S.gl||[];S.gl.unshift({t:Date.now(),a,k,n});S.gl.length=Math.min(S.gl.length,30)}
-function gmUse(v){const k=+v;if(!MUL[k])return;
+function gmUse(v){const k=+v;if(!MUL[k])return;if(!(gmBase()[k]>0))return toast('Cette issue est désactivée pendant l’événement.');
  if(!((S.gm||0)>0)){toast('Aucune gemme disponible.');return}
  const ga=Object.assign({},S.ga);ga[k]=(ga[k]||0)+1;
  if(!gmProbs(ga)){toast('Probabilité maximale atteinte : gemme conservée.');return}
@@ -1792,6 +1859,101 @@ function rIw(){const e=$('#iw');if(!e)return;
  const h=aside+boost+muta+gems;if(e._h!==h){e._h=h;e.innerHTML=h}}
 
 /* ═══════════════ DÉMARRAGE ═══════════════ */
+/* ═══════════════ ÉVÉNEMENTS : bannière, retours visuels, synchronisation ═══════════════ */
+const evTxt=fx=>{const a=[];if(fx.b)a.push(`+${fx.b} % sur ×2 ×3 ×5 ×10`);if(fx.p)a.push(EVB.map(i=>MUL[i][0]).filter(m=>fx.p[m]!=null).map(m=>`×${m} ${String(fx.p[m]).replace('.',',')} %`).join(' · '));if(fx.dbl)a.push('2 bulles par mise');if(fx.nz)a.push('×0 désactivé');if(fx.g)a.push('Intérêts toutes les 5 min');return a.join(' · ')||'Aucun bonus'},
+ evCol=e=>e.c||(EVP[e.kind]||EVP.custom).c,
+ evDt=t=>{const d=new Date(t);return d.toLocaleString('fr-FR',new Date().toDateString()==d.toDateString()?{hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})},
+ evDur=m=>m%1440==0?m/1440+' j':m%60==0?m/60+' h':m<60?m+' min':Math.floor(m/60)+' h '+m%60,
+ evL=t=>new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16),
+ evLbl={scheduled:'Planifié',active:'En cours',ended:'Terminé',cancelled:'Annulé'};
+function evBanner(e,u){const b=$('#evb');b.className='glass evb'+(u?' up':'');b.style.setProperty('--ec',u?'#8ec5ff':evCol(e));
+ b.innerHTML=`<div class="evic">${esc(e.ic||'✨')}</div><div class="evm"><b class="evn">${esc(e.name)}</b><span class="evx">${esc(evTxt(e.fx||{}))}</span></div><div class="evt"><small>${u?'Prochain événement dans':'Se termine dans'}</small><b id="evcd">—</b></div><div class="evbar"><i id="evbi"></i></div>`}
+/* Réaction à un changement d’événement : bulles, probabilités, gemmes, banque */
+function evApply(){
+ if(!busy){$('#ou2').hidden=evN()<2;$('#oxs').classList.toggle('two',evN()>1)}
+ const g=S.ga||{},p=gmBase();let r=0;Object.keys(g).forEach(i=>{if(!(p[i]>0)){r+=g[i];delete g[i]}});
+ if(r){S.gm=(S.gm||0)+r;save();toast('💎 Gemmes restituées : cette issue est désactivée.')}
+ rPlay();rBank();if(!evQ)pop($('#odds'))}
+function evTick(){
+ const w=$('#evw'),b=$('#evb');if(!w)return;
+ const n=nowS(),a=evCur(),u=a?null:EVL.filter(e=>evSt(e,n)=='scheduled'&&e.start-n<9e5).sort((p,q)=>p.start-q.start)[0]||null,
+  k=a?'a'+a.id:u?'u'+u.id:'',sg=a?a.name+JSON.stringify(a.fx):'';
+ if(k!==EBk){const p=EA;EBk=k;EA=a;EAk=sg;
+  if(a||u){evBanner(a||u,!a);w.classList.add('on');b.classList.remove('in');void b.offsetWidth;b.classList.add('in')}else w.classList.remove('on');
+  if(!evQ){if(a){toast(`${a.ic||'🎉'} ${a.name} : ${evTxt(a.fx)}`);setTimeout(()=>burst(b,34),350)}else if(p)toast(`Fin de l’événement « ${p.name} »`)}
+  evApply()}
+ else if(a&&sg!==EAk){EAk=sg;EA=a;evBanner(a,0);if(!evQ)toast(`🔄 « ${a.name} » mis à jour`);evApply()}
+ const e=a||u;if(e){const t=a?a.end-n:e.start-n;$('#evcd').textContent=mmss(Math.max(0,t));$('#evbi').style.setProperty('--pr',a?cl(t/(a.end-a.start),0,1):cl(1-t/9e5,0,1));b.classList.toggle('low',!!a&&t<6e4)}
+ evList();evCds()}
+function evListen(){
+ DB.collection('events').orderBy('start','desc').limit(80).onSnapshot(q=>{
+  EVL=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(e=>e&&e.fx&&typeof e.fx=='object'&&e.start>0&&e.end>e.start);
+  if(!evGot)evQ=1;evGot=1;evTick();evQ=0},
+ e=>{evGot=1;if(OWN&&!evErrT){evErrT=1;toast('⚠ Événements : ajoutez la règle Firestore « events » (lecture : connectés · écriture : administrateur).')}})}
+
+/* ═══════════════ ÉVÉNEMENTS : administration (compte administrateur uniquement) ═══════════════ */
+const evOK=()=>!!(OWN&&adminOK&&DB)||(toast('Réservé à l’administrateur.'),false),
+ evErr=x=>toast(x&&x.code=='permission-denied'?'⚠ Refusé par Firestore : écriture réservée à l’administrateur (règle « events »).':'⚠ Action impossible pour le moment, réessayez.'),
+ evRef=id=>DB.collection('events').doc(id),
+ evDef=k=>({id:null,act:0,start0:0,kind:k,fx:{...EVP[k].fx},name:k=='custom'?'':EVP[k].n,p:{2:10,3:7,5:4,10:2},o:{dbl:0,nz:0,g:0},dur:30,mode:'now',inMin:5,at:evL(nowS()+36e5)}),
+ evFromE=(e,ed)=>{const fx=e.fx||{};return{id:ed?e.id:null,act:ed&&evSt(e)=='active',start0:e.start,kind:EVP[e.kind]?e.kind:'custom',fx:{...fx},name:e.name,p:Object.assign({2:10,3:7,5:4,10:2},fx.p||{}),o:{dbl:!!fx.dbl,nz:!!fx.nz,g:!!fx.g},dur:Math.round((e.end-e.start)/6e4),mode:ed?'at':'in',inMin:5,at:evL(e.start)}},
+ evFxF=f=>{if(f.kind!='custom')return{...f.fx};const fx={p:{}};[2,3,5,10].forEach(m=>fx.p[m]=Math.round(cl(+f.p[m]||0,0,100)*100)/100);['dbl','nz','g'].forEach(k=>{if(f.o[k])fx[k]=1});return fx},
+ evTimes=()=>{const f=EF,n=nowS(),s=f.act?f.start0:f.mode=='now'?n:f.mode=='in'?n+Math.max(0,+f.inMin||0)*6e4:new Date(f.at).getTime();return{s,e:s+Math.round(+f.dur||0)*6e4}};
+function evAdmin(){EF=null;evSg='';
+ openM(`<div class="mh"><h2>🎉 Événements spéciaux</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><button class="btn s" data-a="admb">← Administration</button><h2 style="margin-top:18px">Créer un événement</h2><div class="evg">${Object.keys(EVP).map(k=>`<button class="evc" style="--ec:${EVP[k].c}" data-a="evn" data-v="${k}"><i>${EVP[k].ic}</i><b>${EVP[k].n}</b><small>${EVP[k].d}</small></button>`).join('')}</div><h2>Événements</h2><div id="evl"></div>`);evList();evCds()}
+function evList(){const L=$('#evl');if(!L)return;const n=nowS(),o={active:0,scheduled:1,ended:2,cancelled:3},
+ a=EVL.slice().sort((p,q)=>o[evSt(p,n)]-o[evSt(q,n)]||(evSt(p,n)=='scheduled'?p.start-q.start:q.start-p.start)),
+ sg=a.map(e=>[e.id,evSt(e,n),e.start,e.end,e.name,JSON.stringify(e.fx)].join()).join('|');
+ if(sg===evSg)return;evSg=sg;
+ L.innerHTML=a.length?a.map(e=>{const s=evSt(e,n),B=s=='scheduled'?`<button class="btn s" data-a="evgo" data-v="${e.id}">Lancer maintenant</button><button class="btn s" data-a="eved" data-v="${e.id}">Modifier</button><button class="btn s" data-a="evcan" data-v="${e.id}">Annuler</button>`:s=='active'?`<button class="btn s" data-a="eved" data-v="${e.id}">Modifier</button><button class="btn s" data-a="evstop" data-v="${e.id}">Terminer</button>`:`<button class="btn s" data-a="evdup" data-v="${e.id}">Dupliquer</button><button class="btn s" data-a="evdel" data-v="${e.id}">Supprimer</button>`;
+  return `<div class="evr ${s}" style="--ec:${evCol(e)}"><i class="evri">${esc(e.ic||'✨')}</i><div class="evrm"><b>${esc(e.name)}</b><span class="evs">${evLbl[s]}</span><small class="mu">${evDt(e.start)} → ${evDt(e.end)} · ${evDur(Math.round((e.end-e.start)/6e4))}</small><small class="mu">${esc(evTxt(e.fx))}</small></div><span class="evcd" data-cd="${e.id}"></span><div class="bt">${B}</div></div>`}).join(''):'<p class="mu sm">Aucun événement pour le moment : choisissez-en un ci-dessus.</p>'}
+function evCds(){const n=nowS();document.querySelectorAll('[data-cd]').forEach(el=>{const e=EVL.find(x=>x.id==el.dataset.cd);if(!e)return;const s=evSt(e,n);el.textContent=s=='scheduled'?'Dans '+mmss(e.start-n):s=='active'?'Reste '+mmss(e.end-n):''})}
+function evForm(){const f=EF,cu=f.kind=='custom';
+ openM(`<div class="mh"><h2>${EVP[f.kind].ic} ${f.id?'Modifier l’événement':'Nouvel événement'}</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><div class="evf"><label class="evl" for="evn">Nom</label><input class="in" id="evn" maxlength="30" placeholder="Nom de l’événement" autocomplete="off" value="${esc(f.name)}">
+ ${cu?`<label class="evl">Probabilité de chaque multiplicateur</label><div class="evq">${[2,3,5,10].map(m=>`<label class="od">×${m}<span class="evpc"><input class="in" id="evp${m}" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="${f.p[m]}" aria-label="Probabilité du ×${m} en pourcent">%</span></label>`).join('')}</div><div class="evpv" id="evpv"></div><div class="chips">${[['dbl','🫧 Multi Bulle'],['nz','🛡️ Sans ×0'],['g','🪙 Intérêts 5 min']].map(([k,t])=>`<button class="chip" data-a="evox" data-v="${k}">${t}</button>`).join('')}</div>`:`<p class="mu sm" style="margin:4px 0 0">${EVP[f.kind].d}</p>`}
+ <label class="evl" for="evm">Durée</label><div class="chips" style="margin:0 0 8px">${[15,30,60,120,1440].map(m=>`<button class="chip" data-a="evd" data-v="${m}">${evDur(m)}</button>`).join('')}</div><div class="evpc"><input class="in sh" id="evm" type="number" min="1" max="10080" value="${f.dur}" aria-label="Durée en minutes"> min</div>
+ ${f.act?'':`<label class="evl">Début</label><div class="chips" style="margin:0 0 8px">${[['now','Maintenant'],['in','Dans…'],['at','À une date']].map(([k,t])=>`<button class="chip" data-a="evmd" data-v="${k}">${t}</button>`).join('')}</div><div id="evsw"></div>`}
+ <p class="sm" id="evsum" style="margin:10px 0 0"></p><p class="neg sm" id="eve" style="min-height:22px"></p><div class="bt"><button class="btn" data-a="evsv">${f.id?'Enregistrer':'Programmer'}</button><button class="btn s" data-a="evo">Retour</button></div></div>`);evSw();evSync()}
+function evSw(){const f=EF,e=$('#evsw');if(!e)return;e.innerHTML=f.mode=='in'?`<div class="evpc"><input class="in sh" id="evs" type="number" min="0" max="10080" value="${f.inMin}" aria-label="Délai avant le début en minutes"> min avant le début</div>`:f.mode=='at'?`<input class="in" id="evt" type="datetime-local" value="${f.at}" aria-label="Date et heure de début">`:'';pop(e)}
+function evSync(){const f=EF;if(!f||!$('#evsum'))return;
+ document.querySelectorAll('[data-a=evd]').forEach(b=>b.classList.toggle('on',+b.dataset.v==f.dur));
+ document.querySelectorAll('[data-a=evmd]').forEach(b=>b.classList.toggle('on',b.dataset.v==f.mode));
+ document.querySelectorAll('[data-a=evox]').forEach(b=>b.classList.toggle('on',!!f.o[b.dataset.v]));
+ const{s,e}=evTimes();$('#evsum').textContent=isFinite(s)&&f.dur>0?`Début ${f.mode=='now'&&!f.act?'immédiat':evDt(s)} · fin ${evDt(e)}`:'Renseignez la durée et la date de début.';
+ if(f.kind=='custom'){const fx=evFxF(f),W=evProbs({fx}),t=[2,3,5,10].reduce((a,m)=>a+fx.p[m],0),H=[350,20,45,75,150,175,215,275];
+  $('#evpv').innerHTML=`<div class="evpb">${W.map((w,i)=>`<i style="flex:${w};background:hsl(${H[i]} 75% 62%)"></i>`).join('')}</div><small class="mu">${W.map((w,i)=>mx(MUL[i][0])+' '+(w*100).toFixed(1).replace('.',',')+' %').join(' · ')}</small>${t>100?`<small class="neg">Total ×2 à ×10 : ${String(+t.toFixed(2)).replace('.',',')} % — maximum 100 %.</small>`:''}`}}
+async function evSv(){
+ if(!evOK())return;const f=EF,E=$('#eve'),n=nowS(),nm=f.name.trim(),fx=evFxF(f),{s,e}=evTimes(),er=m=>{E.textContent=m;pop(E);return 0};
+ if(nm.length<2)return er('Donnez un nom à l’événement (2 caractères minimum).');
+ if(!(f.dur>=1&&f.dur<=10080)||f.dur%1)return er('Durée : un nombre entier de minutes, de 1 à 10 080 (7 jours).');
+ if(f.kind=='custom'){if([2,3,5,10].some(m=>!(+f.p[m]>=0&&+f.p[m]<=100)))return er('Chaque probabilité doit être comprise entre 0 et 100 %.');const t=[2,3,5,10].reduce((a,m)=>a+fx.p[m],0);if(t>100)return er(`Le total des probabilités ×2 à ×10 est de ${String(+t.toFixed(2)).replace('.',',')} % : maximum 100 %.`)}
+ if(!isFinite(s))return er('Choisissez une date de début.');
+ if(!f.act&&s<n-3000)return er('La date de début est déjà passée.');
+ if(f.act&&e<=n)return er('Cette durée met fin à l’événement tout de suite : utilisez plutôt « Terminer ».');
+ const cut=[];for(const x of EVL.filter(x=>x.id!=f.id&&x.st!='cancelled'&&x.end>n&&x.start<e&&s<x.end)){if(x.start<=n&&s<=n+3000)cut.push(x);else return er(`Chevauche « ${x.name} » (${evDt(x.start)} → ${evDt(x.end)}) : un seul événement à la fois.`)}
+ const d={name:nm,ic:EVP[f.kind].ic,c:EVP[f.kind].c,kind:f.kind,fx,start:s,end:e,dur:f.dur,st:'ok',by:MYNAME,ts:Date.now()},b=DB.batch();
+ cut.forEach(x=>b.update(evRef(x.id),{end:n}));f.id?b.update(evRef(f.id),d):b.set(DB.collection('events').doc(),d);
+ try{await b.commit();toast(f.id?'✔ Événement modifié':f.mode=='now'?'🎉 Événement lancé'+(cut.length?' (remplace « '+cut[0].name+' »)':''):'📅 Événement programmé');evAdmin()}catch(x){evErr(x)}}
+async function evLaunch(id){const e=EVL.find(x=>x.id==id);if(!evOK()||!e||evSt(e)!='scheduled')return;const n=nowS(),en=n+e.end-e.start,bad=EVL.find(x=>x.id!=id&&evSt(x,n)=='scheduled'&&x.start<en);
+ if(bad)return toast(`Impossible : « ${bad.name} » est planifié pendant cette durée.`);
+ const b=DB.batch();EVL.filter(x=>x.id!=id&&evSt(x,n)=='active').forEach(x=>b.update(evRef(x.id),{end:n}));b.update(evRef(id),{start:n,end:en});
+ try{await b.commit();toast('🎉 Événement lancé')}catch(x){evErr(x)}}
+async function evUp(id,d,ok){if(!evOK())return;try{d==null?await evRef(id).delete():await evRef(id).update(d);toast(ok)}catch(x){evErr(x)}}
+/* Actions destructrices : un premier appui arme le bouton (« Confirmer ? »), un second appui dans les 3 s exécute */
+function evArm(fn){const b=EB;if(!b||b.dataset.arm)return fn();b.dataset.arm=1;const t=b.textContent;b.textContent='Confirmer ?';b.classList.add('arm');setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=t;b.classList.remove('arm')}},3000)}
+document.addEventListener('click',e=>{EB=e.target.closest('[data-a]')},true);
+document.addEventListener('input',e=>{const t=e.target,f=EF;if(!f||!/^ev/.test(t.id||''))return;
+ if(t.id=='evn')f.name=t.value;else if(t.id=='evm')f.dur=+t.value;else if(t.id=='evs')f.inMin=+t.value;else if(t.id=='evt')f.at=t.value;else if(/^evp\d+$/.test(t.id))f.p[t.id.slice(3)]=t.value;
+ evSync()});
+Object.assign(A,{
+ evo:()=>evOK()&&evAdmin(),admb:()=>OWN&&admPanel(),
+ evn:k=>{if(evOK()&&EVP[k]){EF=evDef(k);evForm()}},
+ eved:id=>{const e=EVL.find(x=>x.id==id);if(evOK()&&e&&['scheduled','active'].includes(evSt(e))){EF=evFromE(e,1);evForm()}},
+ evdup:id=>{const e=EVL.find(x=>x.id==id);if(evOK()&&e){EF=evFromE(e,0);evForm()}},
+ evd:v=>{EF.dur=+v;$('#evm').value=v;evSync()},evmd:v=>{EF.mode=v;evSw();evSync()},evox:k=>{EF.o[k]=!EF.o[k];evSync()},evsv:()=>evSv(),
+ evgo:id=>evArm(()=>evLaunch(id)),evstop:id=>evArm(()=>evUp(id,{end:nowS()},'⏹ Événement terminé')),
+ evcan:id=>evArm(()=>evUp(id,{st:'cancelled',ts:Date.now()},'🚫 Événement annulé')),evdel:id=>evArm(()=>evUp(id,null,'🗑 Événement supprimé'))});
+
 if(S.theme)document.documentElement.dataset.theme=S.theme;
 const navH='<i class="ti"></i>'+V.map((v,i)=>`<button class="tab${i?'':' on'}" data-a="go" data-v="${v[0]}"><b>${v[2]}</b><span>${v[1]}</span></button>`).join('');
 $('#nav').innerHTML=navH;$('#bnav').innerHTML=navH;mvTi(1);setTimeout(mvTi,200);
