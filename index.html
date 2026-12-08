@@ -28,9 +28,12 @@ h2{font-size:12px;color:var(--mu);font-weight:700;letter-spacing:.08em;margin:0 
 .glass{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;border:1px solid var(--bd);background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.12),inset 0 0 30px rgba(255,255,255,.05),0 18px 44px var(--sh)}
 .glass::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 30%)}
 .wrap{max-width:1180px;margin:0 auto;padding:16px 16px 120px}
-header.glass{display:flex;align-items:center;gap:10px;padding:10px 18px;margin-bottom:18px;border-radius:999px;flex-wrap:wrap}
+header.glass{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:10px 16px;margin-bottom:18px;border-radius:30px}
 .logo{font-weight:800;font-size:18px;margin-right:auto}
 nav{display:flex;gap:4px}
+/* En-tête en deux rangées fixes : logo à gauche, solde et boutons à droite ; onglets centrés sur toute la largeur en dessous */
+.hs,.hi{display:flex;align-items:center;gap:8px}
+header #nav{order:3;flex:1 0 100%;flex-wrap:nowrap;justify-content:center;gap:2px;margin-top:2px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--bd) 55%,transparent)}
 .tab{display:flex;gap:6px;align-items:center;background:none;border:0;color:var(--mu);padding:8px 14px;border-radius:99px;font-weight:600;transition:.25s}
 .tab.on{color:var(--tx);background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.08));box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 4px 14px var(--sh)}
 .chip{padding:6px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--g1);font-weight:700;font-variant-numeric:tabular-nums}
@@ -238,7 +241,7 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 @media(max-width:760px){
  #nav{display:none}#bnav{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20;justify-content:space-around;padding:6px;border-radius:26px;border:1px solid var(--bd);background:var(--mb);-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:0 10px 30px var(--sh)}
  .tab{flex:1;min-width:0;flex-direction:column;gap:0;padding:6px 2px;font-size:9.5px;white-space:nowrap}.tab.nw::before{right:calc(50% - 20px);top:3px}.tab b{font-size:17px}
- header.glass{border-radius:26px}
+ header.glass{border-radius:26px}.hi{order:2}.hs{order:3;flex:1 0 100%}.hs .chip{flex:1;text-align:center}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 /* ═══ Correctifs : pastilles de joueurs et statistiques ═══ */
@@ -406,8 +409,8 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 .ue0{text-align:center;padding:36px 20px}.fr{animation:up .8s cubic-bezier(.2,.8,.2,1)}.ent .uw{animation:up .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0)*45ms)}
 .us{font-size:16px;font-weight:600}textarea.in{display:block;resize:vertical;min-height:110px;line-height:1.5;font-weight:500}
 .tab.nw::before{content:'';position:absolute;top:6px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--ko);box-shadow:0 0 10px var(--ko);animation:udp2 1.6s ease-in-out infinite}
-/* Navigation à 6 onglets : tient sur une seule ligne (bureau) et sans libellé rogné (mobile) */
-@media(min-width:761px){.tab{padding:8px 8px;gap:3px;font-size:13px}header.glass{gap:8px;padding:10px 14px}nav{gap:1px}.logo{font-size:17px}}
+/* Onglets : tiennent toujours sur une seule rangée (bureau) et sans libellé rogné (mobile) */
+@media(min-width:761px){.tab{padding:8px clamp(4px,1vw,11px);gap:5px;font-size:13px;white-space:nowrap}.logo{font-size:17px}}
 @media(max-width:760px){#bnav{left:6px;right:6px;padding:6px 4px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}#bnav::-webkit-scrollbar{display:none}.tab{flex:0 0 66px;font-size:9.5px;letter-spacing:0;overflow:visible}}
 .od{padding:8px 4px;font-size:11px;line-height:1.3}.od b{font-size:15px}
 /* ═══ Publication à rubriques, banque, notification, cadeau ═══ */
@@ -466,15 +469,61 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 .xt:hover:not(:disabled){transform:translateY(-2px)}.xt.on{box-shadow:0 0 0 2px #6aa8ff,0 8px 20px -8px #6aa8ff}.xt:disabled{opacity:.35;filter:grayscale(.8);cursor:default}
 .xt b{font-size:12px}.xt small{font-size:11px;color:var(--mu)}
 .xth{grid-column:1/-1;margin-top:4px;font-weight:700}.xtm{font-style:normal;font-size:10px;font-weight:800;line-height:1.3}
-.xi .tkw .mtr,.xt .tkw .mtr,.gfl .tkw .mtr{inset:-4px;width:auto}.xi .tkw .mtp,.xt .tkw .mtp,.gfl .tkw .mtp{display:none}
+/* petits jetons (échanges, cadeaux) : anneaux resserrés, sans particules */
+.xi .tkw,.xt .tkw,.gfl .tkw{--o0:4px;--st:6px}.xi .tkw .mfp,.xt .tkw .mfp,.gfl .tkw .mfp{display:none}
 .xsum{display:grid;gap:8px;padding:12px;border-radius:16px;background:var(--g2);border:1px solid var(--bd)}
 @media(max-width:900px){.xg{grid-template-columns:1fr}.xw{position:static}}
-/* 8 onglets : sur bureau, seul l’onglet actif affiche son icône (l’en-tête reste sur une ligne) */
-@media(min-width:761px){#nav .tab:not(.on) b{display:none}}
-/* Fond teinté selon l’arène (page Jouer) */
+/* Icône + libellé sur tous les onglets quand la place le permet ; en dessous, libellé seul pour tous (aucun décalage au changement d’onglet) */
+@media(min-width:761px) and (max-width:1119px){#nav .tab b{display:none}}
+@media(min-width:761px) and (max-width:899px){.tab{font-size:12px}}
+/* ═══ Fond immersif selon l’arène (page Jouer) : teinte accentuée, vignette et ambiance animée propre à chacun des 8 salons ═══ */
 @property --ac{syntax:'<color>';inherits:false;initial-value:#5ee0d0}
-.bg u{position:absolute;inset:-10%;--ac:#5ee0d0;opacity:0;pointer-events:none;transition:opacity 1.2s ease,--ac 1.4s ease;background:radial-gradient(60vmax 50vmax at 15% 10%,color-mix(in srgb,var(--ac) 28%,transparent),transparent 70%),radial-gradient(55vmax 50vmax at 90% 95%,color-mix(in srgb,var(--ac) 24%,transparent),transparent 70%),radial-gradient(40vmax 30vmax at 70% 30%,color-mix(in srgb,var(--ac) 10%,transparent),transparent 70%)}
-body.arena .bg u{opacity:1}
+.bg i{transition:background-color 1.4s ease,opacity 1.2s ease}
+/* Intensité de la teinte d’arène : plus profonde en thème sombre (libellés lisibles), plus vive en thème clair */
+:root,:root[data-theme=dark]{--ar1:56%;--ar2:46%;--ar3:38%;--ao:.6;--at:.85}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--ar1:100%;--ar2:84%;--ar3:74%;--ao:.72;--at:1}}
+:root[data-theme=light]{--ar1:100%;--ar2:84%;--ar3:74%;--ao:.72;--at:1}
+body.arena .bg i{opacity:var(--ao,.7)}
+body.arena .bg i:nth-child(1){background:color-mix(in oklab,var(--arena,var(--o1)) var(--ar1),var(--bg))}
+body.arena .bg i:nth-child(2){background:color-mix(in oklab,var(--arena,var(--o2)) var(--ar2),var(--bg))}
+body.arena .bg i:nth-child(3){background:color-mix(in oklab,var(--arena,var(--o3)) var(--ar3),var(--bg))}
+.bg u{position:absolute;inset:-10%;--ac:#5ee0d0;opacity:0;pointer-events:none;overflow:hidden;transition:opacity 1.2s ease,--ac 1.4s ease;background:radial-gradient(60vmax 50vmax at 15% 10%,color-mix(in srgb,var(--ac) 40%,transparent),transparent 70%),radial-gradient(55vmax 50vmax at 90% 95%,color-mix(in srgb,var(--ac) 36%,transparent),transparent 70%),radial-gradient(40vmax 30vmax at 70% 30%,color-mix(in srgb,var(--ac) 16%,transparent),transparent 70%)}
+body.arena .bg u{opacity:var(--at,1)}
+/* Vignette teintée : plus marquée à mesure que l’arène monte en gamme (--lv = rang de l’arène) */
+.bg u::after{content:'';position:absolute;inset:0;--ac:inherit;background:radial-gradient(ellipse 80% 72% at 50% 45%,transparent 42%,color-mix(in srgb,var(--ac) 30%,var(--bg)) 135%);opacity:calc(.55 + var(--lv,0)*.06)}
+/* Une couche d’ambiance par arène (fondu enchaîné au changement d’arène) */
+.bg u s{position:absolute;inset:0;opacity:0;overflow:hidden;transition:opacity 1.4s ease;--ac:inherit}
+.bg u s.on{opacity:1}
+/* Particules, brasier et galaxie (Apogée, Prestige, Impérial, Suprême) : dessinés sur le canvas #fx, voir le script en fin de page */
+.bg canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bg u s::before,.bg u s::after{content:'';position:absolute;--ac:inherit;will-change:transform}
+/* 2 · Horizon : bandes de lumière qui glissent et horizon lumineux */
+.bg u s:nth-child(2)::before{inset:-240px 0 0;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--ac) 20%,transparent) 50%,transparent);background-size:100% 240px;animation:arBd 22s linear infinite}
+.bg u s:nth-child(2)::after{inset:auto 0 0;height:60%;background:radial-gradient(ellipse 75% 100% at 50% 100%,color-mix(in srgb,var(--ac) 58%,transparent),transparent 72%);animation:arPu 6s ease-in-out infinite alternate}
+/* 3 · Zénith : rayons de lumière qui balaient depuis le sommet */
+.bg u s:nth-child(3)::before{inset:0 -60% auto;height:135%;transform-origin:50% 0;background:repeating-conic-gradient(from 0deg at 50% 0,color-mix(in srgb,var(--ac) 28%,transparent) 0 2.5deg,transparent 2.5deg 9deg);-webkit-mask-image:linear-gradient(180deg,#000,transparent 82%);mask-image:linear-gradient(180deg,#000,transparent 82%);animation:arSw 18s ease-in-out infinite alternate}
+.bg u s:nth-child(3)::after{inset:0;background:radial-gradient(ellipse 65% 42% at 50% 0,color-mix(in srgb,var(--ac) 50%,transparent),transparent 72%);animation:arPu 5s ease-in-out infinite alternate}
+/* 4 · Apogée : braises qui montent et lueur au sol */
+.bg u s:nth-child(4){background:radial-gradient(ellipse 85% 42% at 50% 108%,color-mix(in srgb,var(--ac) 55%,transparent),transparent 72%)}
+/* 5 · Prestige : poussière d’or scintillante et reflet qui traverse l’écran */
+.bg u s:nth-child(5){background:radial-gradient(ellipse 62% 48% at 50% 38%,color-mix(in srgb,var(--ac) 20%,transparent),transparent 72%)}
+.bg u s:nth-child(5)::before{inset:-10% -60%;background:linear-gradient(105deg,transparent 42%,color-mix(in srgb,var(--ac) 30%,transparent) 50%,transparent 58%);animation:arSp 10s ease-in-out infinite}
+/* 6 · Ascendant : ondes concentriques qui se propagent */
+.bg u s:nth-child(6){background:radial-gradient(circle at 50% 56%,color-mix(in srgb,var(--ac) 24%,transparent),transparent 58%)}
+.bg u s:nth-child(6)::before,.bg u s:nth-child(6)::after{left:50%;top:56%;width:34vmax;height:34vmax;margin:-17vmax 0 0 -17vmax;border-radius:50%;border:2px solid color-mix(in srgb,var(--ac) 55%,transparent);box-shadow:0 0 50px color-mix(in srgb,var(--ac) 40%,transparent),inset 0 0 50px color-mix(in srgb,var(--ac) 30%,transparent);animation:arRg 9s ease-out infinite}
+.bg u s:nth-child(6)::after{animation-delay:-4.5s}
+/* 7 · Impérial : lave, braises rapides et chaleur qui pulse */
+.bg u s:nth-child(7){background:radial-gradient(ellipse 45% 26% at 16% 104%,color-mix(in srgb,#ffb347 40%,transparent),transparent 72%),radial-gradient(ellipse 45% 26% at 86% 104%,color-mix(in srgb,#ffb347 34%,transparent),transparent 72%)}
+.bg u s:nth-child(7)::after{inset:auto 0 0;height:55%;background:radial-gradient(ellipse 95% 100% at 50% 100%,color-mix(in srgb,var(--ac) 80%,transparent),transparent 72%);animation:arPu 3.2s ease-in-out infinite alternate}
+/* 8 · Suprême : ciel profond ; la galaxie spirale et les étoiles filantes sont sur le canvas #fx */
+.bg u s:nth-child(8){background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--ac) 20%,transparent),transparent 52%),radial-gradient(ellipse 90% 85% at 50% 48%,transparent 34%,color-mix(in srgb,#1b0b5c 52%,transparent) 100%)}
+body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
+@keyframes arBd{to{transform:translateY(240px)}}
+@keyframes arSw{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes arSp{0%{transform:translateX(-46%)}65%,100%{transform:translateX(46%)}}
+@keyframes arRg{from{transform:scale(.15);opacity:.9}to{transform:scale(4.2);opacity:0}}
+@keyframes arPu{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.bg u s::before,.bg u s::after{animation:none!important}}
 /* Boosts : inventaire et animation du gain multiplié */
 .bsx{display:grid;gap:8px;margin:12px 0;padding:12px;border-radius:16px;border:1px solid rgba(255,212,94,.55);background:linear-gradient(135deg,rgba(255,212,94,.2),var(--g2))}
 .bsh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.bsc{display:flex;flex-wrap:wrap;gap:8px}
@@ -512,12 +561,30 @@ body.arena .bg u{opacity:1}
 .mdu{padding:9px 16px}
 @media(max-width:420px){.mdc{grid-template-columns:auto 1fr}.mdu{grid-column:1/-1}}
 /* Jeton muté : cercle vert et rouge animé, petites particules blanches, rotation fluide */
-.tkw{position:relative;display:grid;place-items:center;width:max-content}
-.mtr,.mtp{position:absolute;display:none;border-radius:50%;pointer-events:none}
-.mtr{inset:-9px;background:conic-gradient(#16a34a,#e11d48 25%,#16a34a 50%,#e11d48 75%,#16a34a);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));filter:drop-shadow(0 0 5px rgba(22,163,74,.75)) drop-shadow(0 0 5px rgba(225,29,72,.65));animation:mtrot 5s linear infinite}
-.mtp{inset:-17px;filter:drop-shadow(0 0 3px #fff);animation:mtrot 9s linear infinite reverse,mttw 2.6s ease-in-out infinite;background:radial-gradient(circle at 50% 0,#fff 0 1.6px,transparent 2.6px),radial-gradient(circle at 93% 25%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 100% 62%,#fff 0 1.8px,transparent 2.8px),radial-gradient(circle at 76% 96%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 30% 98%,#fff 0 1.6px,transparent 2.6px),radial-gradient(circle at 2% 66%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 7% 22%,#fff 0 1.8px,transparent 2.8px)}
-.mtp::after{content:'';position:absolute;inset:7px;border-radius:50%;animation:mtrot 6s linear infinite;background:radial-gradient(circle at 18% 50%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 82% 38%,#fff 0 1.3px,transparent 2.1px),radial-gradient(circle at 56% 90%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 44% 8%,#fff 0 1.3px,transparent 2.1px)}
-.mt .mtr,.mt .mtp{display:block}
+/* Mutations : une couche d’effet par mutation (anneau .mfr + particules .mfp), de l’intérieur vers l’extérieur.
+   Tout se calcule depuis --ts (taille du jeton, en px) et --n (rang de la couche) : les couches ne se recouvrent jamais, quels que soient leur nombre et la taille du jeton.
+   --o0 = écart du 1er anneau · --st = écart entre deux couches · --rw = épaisseur de l’anneau · --pg = écart anneau → particules · --ex = débord total (réservé par la marge). */
+.tkw{position:relative;display:grid;place-items:center;width:max-content;--ts:64;--nl:0;--o0:calc(var(--ts)*.1px + 3px);--st:calc(var(--ts)*.19px + 4px);--rw:calc(var(--ts)*.04px + 1px);--pd:calc(var(--ts)*.022px + .8px);--pg:calc(var(--ts)*.09px + 3.5px);--ex:calc(var(--o0) + (var(--nl) - 1)*var(--st) + var(--pg) + var(--pd))}
+.tkw.mt{aspect-ratio:1;align-self:center;justify-self:center;flex:none;margin:max(0px,calc(var(--ex) - 17px))} /* enveloppe toujours carrée : les anneaux restent des cercles parfaits, même dans un conteneur qui étire ses enfants */.dh .tkw.mt{margin:max(0px,calc(var(--ex) - 12px)) 0 calc(var(--ex) + 2px)}
+.mfr,.mfp{position:absolute;display:none;border-radius:50%;pointer-events:none;--ro:calc(var(--o0) + var(--n)*var(--st));--po:calc(var(--ro) + var(--pg))}
+.mt .mfr{display:block;inset:calc(-1*var(--ro))}.mt .mfp{display:block;inset:calc(-1*var(--po))}
+.mfr::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#fff,#9aa5c8,#fff);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--rw) - 1px),#000 calc(100% - var(--rw)));mask:radial-gradient(farthest-side,transparent calc(100% - var(--rw) - 1px),#000 calc(100% - var(--rw)));animation:mtrot calc(var(--rs,5s) + var(--n)*1.7s) linear infinite var(--rd,normal)}
+/* Noël : cercle vert et rouge animé, petites particules blanches */
+.mf-noel.mfr{isolation:isolate;--ng:conic-gradient(#15803d,#22c55e 9%,#d9ffe6 17%,#fff 20%,#ffd0d9 23%,#fb7185 31%,#be123c 41%,#15803d 50%,#22c55e 59%,#d9ffe6 67%,#fff 70%,#ffd0d9 73%,#fb7185 81%,#be123c 91%,#15803d)} /* vert → reflet blanc → rouge : plus de brun boueux au passage d’une couleur à l’autre */
+.mf-noel.mfr::before{--rs:5s;background:var(--ng)}
+/* lueur douce vert et rouge, qui tourne avec l’anneau et respire (derrière l’anneau, découpée en bande autour de lui) */
+.mf-noel.mfr::after{content:'';position:absolute;z-index:-1;inset:calc(var(--rw)*-2);border-radius:50%;background:var(--ng);filter:blur(calc(var(--ts)*.045px + 1px));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--rw)*5),#000 calc(100% - var(--rw)*2.5),transparent 100%);mask:radial-gradient(farthest-side,transparent calc(100% - var(--rw)*5),#000 calc(100% - var(--rw)*2.5),transparent 100%);animation:mtrot calc(var(--rs,5s) + var(--n)*1.7s) linear infinite var(--rd,normal),nlg 3.4s ease-in-out infinite}
+@keyframes nlg{0%,100%{opacity:.45}50%{opacity:.8}}
+.mf-noel.mfp{filter:drop-shadow(0 0 3px #fff);animation:mtrot calc(9s + var(--n)*2s) linear infinite var(--pr,reverse),mttw 2.6s ease-in-out infinite;background:radial-gradient(circle at 50% 0,#fff 0 1.6px,transparent 2.6px),radial-gradient(circle at 93% 25%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 100% 62%,#fff 0 1.8px,transparent 2.8px),radial-gradient(circle at 76% 96%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 30% 98%,#fff 0 1.6px,transparent 2.6px),radial-gradient(circle at 2% 66%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 7% 22%,#fff 0 1.8px,transparent 2.8px)}
+.mf-noel.mfp::after{content:'';position:absolute;inset:calc(var(--ts)*.125px);border-radius:50%;animation:mtrot 6s linear infinite;background:radial-gradient(circle at 18% 50%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 82% 38%,#fff 0 1.3px,transparent 2.1px),radial-gradient(circle at 56% 90%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 44% 8%,#fff 0 1.3px,transparent 2.1px)}
+/* Divin : cercle lumineux blanc et doré qui respire, trois orbites de particules dorées en sens contraires */
+.mf-divin.mfr{box-shadow:0 0 calc(var(--ts)*.15px) calc(var(--ts)*.02px) rgba(255,205,70,.8),0 0 calc(var(--ts)*.06px) rgba(255,255,255,.85),inset 0 0 calc(var(--ts)*.12px) rgba(255,225,140,calc(.55 - var(--n)*.55));animation:dvglow 2.8s ease-in-out infinite}
+.mf-divin.mfr::before{--rs:6s;background:conic-gradient(#fffdf2,#ffd45e 16%,#fff 33%,#ffbd2e 50%,#fffdf2 66%,#ffd45e 83%,#fffdf2)}
+.mf-divin.mfp{filter:drop-shadow(0 0 3px rgba(255,200,60,.95));animation:mtrot calc(8s + var(--n)*2.5s) linear infinite var(--pr,reverse),mttw 2.2s ease-in-out infinite;background:radial-gradient(circle at 50.0% 4.0%,#fff 0 calc(var(--pd)*0.75),transparent calc(var(--pd)*0.75 + 1px)),radial-gradient(circle at 86.2% 21.7%,#ffd45e 0 calc(var(--pd)*1.05),transparent calc(var(--pd)*1.05 + 1px)),radial-gradient(circle at 94.8% 60.3%,#fff3b8 0 calc(var(--pd)*0.65),transparent calc(var(--pd)*0.65 + 1px)),radial-gradient(circle at 70.2% 91.3%,#ffb300 0 calc(var(--pd)*0.95),transparent calc(var(--pd)*0.95 + 1px)),radial-gradient(circle at 29.8% 91.3%,#fff 0 calc(var(--pd)*0.55),transparent calc(var(--pd)*0.55 + 1px)),radial-gradient(circle at 5.2% 60.3%,#ffd45e 0 calc(var(--pd)*1.1),transparent calc(var(--pd)*1.1 + 1px)),radial-gradient(circle at 14.3% 21.1%,#ffe08a 0 calc(var(--pd)*0.7),transparent calc(var(--pd)*0.7 + 1px))}
+.mf-divin.mfp::before,.mf-divin.mfp::after{content:'';position:absolute;border-radius:50%}
+.mf-divin.mfp::before{inset:calc(var(--ts)*-.02px - .5px);animation:mtrot calc(5.5s + var(--n)*1.8s) linear infinite var(--pf,normal);background:radial-gradient(circle at 73.0% 10.2%,#fff3b8 0 calc(var(--pd)*0.5),transparent calc(var(--pd)*0.5 + 1px)),radial-gradient(circle at 94.4% 61.9%,#ffd45e 0 calc(var(--pd)*0.6),transparent calc(var(--pd)*0.6 + 1px)),radial-gradient(circle at 46.0% 95.8%,#fff 0 calc(var(--pd)*0.45),transparent calc(var(--pd)*0.45 + 1px)),radial-gradient(circle at 4.7% 58.0%,#ffe08a 0 calc(var(--pd)*0.55),transparent calc(var(--pd)*0.55 + 1px)),radial-gradient(circle at 23.6% 12.3%,#ffd45e 0 calc(var(--pd)*0.5),transparent calc(var(--pd)*0.5 + 1px))}
+.mf-divin.mfp::after{inset:calc(var(--ts)*.03px + 1px);animation:mtrot calc(3.8s + var(--n)*1.2s) linear infinite var(--pr,reverse);background:radial-gradient(circle at 93.2% 34.3%,#fff 0 calc(var(--pd)*0.4),transparent calc(var(--pd)*0.4 + 1px)),radial-gradient(circle at 58.0% 95.3%,#ffe9a0 0 calc(var(--pd)*0.45),transparent calc(var(--pd)*0.45 + 1px)),radial-gradient(circle at 10.2% 73.0%,#fff 0 calc(var(--pd)*0.4),transparent calc(var(--pd)*0.4 + 1px)),radial-gradient(circle at 34.3% 6.8%,#ffd45e 0 calc(var(--pd)*0.42),transparent calc(var(--pd)*0.42 + 1px))}
+@keyframes dvglow{50%{opacity:.72}}
 @keyframes mtrot{to{transform:rotate(360deg)}}@keyframes mttw{50%{opacity:.5}}
 /* Double roue (mutation Noël) et décor festif */
 .glass.dr.dual{width:min(720px,100%)}
@@ -537,6 +604,10 @@ body.arena .bg u{opacity:1}
 .snw3{background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 2.2px,transparent 3.2px);background-size:61px 67px;animation:xsn3 6.5s linear infinite}
 @keyframes xsn1{to{background-position:12px 41px}}@keyframes xsn2{to{background-position:-9px 29px}}@keyframes xsn3{to{background-position:18px 67px}}
 @media(max-width:560px){.glass.dr.dual{padding:18px 10px 16px}.dws{gap:8px}.dr.dual .dwc{padding:28px 6px 10px}.dr.dual .dl li{font-size:clamp(16px,4.6vw,24px)}}
+/* Mutation Divin : halo doré sur le jeton, badge doré, seconde roue lumineuse */
+.mdg.k.dv{color:#3a2a00;background:linear-gradient(180deg,#fff,#ffd45e)}
+.glass.dr.dv2{box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 0 120px -6px #ffd45e,0 0 50px -12px #fff,0 30px 70px rgba(0,0,0,.45)}
+.dvm{margin:8px 0 0;color:#c77700;font-weight:800;text-shadow:0 0 12px rgba(255,200,60,.8);animation:rq .7s both}
 /* ═══ ÉVÉNEMENTS SPÉCIAUX : bannière, fenêtre d’administration, bulles doubles ═══ */
 #evw{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .7s cubic-bezier(.2,.8,.2,1),margin-bottom .7s cubic-bezier(.2,.8,.2,1),visibility 0s .7s}
 #evw.on{grid-template-rows:1fr;margin-bottom:18px;visibility:visible;transition-delay:0s}
@@ -597,21 +668,19 @@ body.arena .bg u{opacity:1}
 .lnc p+p,.lnx p+p{margin-top:8px}
 .lnl{display:block;margin:12px 0 6px}
 .lnc .bt,.lnx .bt,.mh[data-lnm]~.bt{margin-top:12px}
-/* Tablette : le 10e onglet ne doit pas ajouter une ligne à l’en-tête */
-@media(min-width:761px) and (max-width:900px){.tab{padding:8px 5px;font-size:12px}header.glass{gap:6px}}
 </style>
 </head>
 <body>
-<div class="bg"><i></i><i></i><i></i><u id="bga"></u></div>
+<div class="bg"><i></i><i></i><i></i><u id="bga"><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s></u><canvas id="fx" aria-hidden="true"></canvas></div>
 <div class="wrap">
  <header class="glass">
   <div class="logo">◐ Liquid Bets</div>
-  <nav id="nav"></nav>
-  <span class="chip" id="hBal"></span>
-  <button class="chip" id="hSp" data-a="go" data-v="rew"></button>
-  <button class="chip" data-a="th" title="Changer de thème" aria-label="Changer de thème">◐</button>
+  <div class="hs"><span class="chip" id="hBal"></span>
+  <button class="chip" id="hSp" data-a="go" data-v="rew"></button></div>
+  <div class="hi"><button class="chip" data-a="th" title="Changer de thème" aria-label="Changer de thème">◐</button>
   <button class="chip" data-a="acct" title="Compte en ligne" aria-label="Compte en ligne">👤</button>
-  <button class="chip" data-a="adm" title="Administration" aria-label="Administration">🔒</button>
+  <button class="chip" data-a="adm" title="Administration" aria-label="Administration">🔒</button></div>
+  <nav id="nav"></nav>
  </header>
  <div id="evw" aria-live="polite"><div class="evi"><div class="glass evb" id="evb"></div></div></div>
 
@@ -682,7 +751,7 @@ body.arena .bg u{opacity:1}
  </section>
  <section class="v" id="v-bank">
   <h1>Banque</h1>
-  <p class="mu" style="margin:-8px 4px 16px">Placez des jetons en banque : ils rapportent des intérêts chaque heure, même quand le site est fermé. Plus la somme placée est grande, plus le taux baisse (de 3 % à 0,09 % par tranche). La banque est limitée à 10 M ◆ : une fois la limite atteinte, les intérêts s’arrêtent.</p>
+  <p class="mu" style="margin:-8px 4px 16px">Placez des jetons en banque : ils rapportent des intérêts chaque heure, même quand le site est fermé. Plus la somme placée est grande, plus le taux baisse (de 3 % à 0,025 % par tranche). La banque est limitée à 50 M ◆ : une fois la limite atteinte, les intérêts s’arrêtent.</p>
   <div class="two">
    <div class="glass p">
     <h2>Votre épargne</h2>
@@ -701,7 +770,7 @@ body.arena .bg u{opacity:1}
    </div>
   </div>
   <h2 style="margin:22px 4px 0">Taux d’intérêt par heure</h2>
-  <p class="mu sm" style="margin:4px 4px 12px">Chaque tranche de la somme placée est rémunérée à son propre taux. À 10 M ◆, la banque est pleine et les intérêts s’arrêtent.</p>
+  <p class="mu sm" style="margin:4px 4px 12px">Chaque tranche de la somme placée est rémunérée à son propre taux. À 50 M ◆, la banque est pleine et les intérêts s’arrêtent.</p>
   <div class="tiles" id="bqz"></div>
   <h2 style="margin:22px 4px 0">Projection</h2>
   <div class="tiles" id="bqp"></div>
@@ -971,15 +1040,17 @@ function use(v){
  if(v){if(!((S.md||{})[v]>0))return;const t=mdRead(v);i=t.r;bq=t.b||1;mk=t.k;mdPut(S,t.r,t.b,t.k,-1)} /* boost et mutation sont consommés avec le jeton */
  else{if(!(S.inv[sel]>0))return;S.inv[sel]--}
  ub=1;const r=R[i];
- const gs=[rollV(r)];if(mk=='noel')gs.push(rollV(r)); /* Noël : seconde roue, second gain */
- const tot=gs.reduce((a,b)=>a+b,0)*bq;
- S.bal+=tot;S.max=Math.max(S.max,S.bal);S.tu++;S.tg+=tot;qAdd('g',tot);cvSync();chk(5800);save(); // gain (boost et mutation inclus) enregistré immédiatement
- drum(i,gs,bq,mk);
+ const gs=[rollV(r)];if(mkL(mk).includes('noel'))gs.push(rollV(r)); /* Noël : seconde roue, second gain */
+ const dvOn=mkL(mk).includes('divin'),dg=dvOn?rollV(r):0, /* Divin : 2e lancement tiré à part, sans boost ni mutation (donc ni ×boost, ni Noël, ni nouveau Divin) */
+  tot=gs.reduce((a,b)=>a+b,0)*bq+dg;
+ S.bal+=tot;S.max=Math.max(S.max,S.bal);S.tu++;S.tg+=tot;qAdd('g',tot);cvSync();chk(dvOn?dvDur(bq,gs.length>1):5800);save(); // gain (boost, mutation et second lancement Divin inclus) enregistré immédiatement
+ drum(i,gs,bq,mk,dg);
 }
 /* Fin du tirage : sans boost le gain s’affiche directement ; avec boost, le gain de base se pose, le badge ⚡ apparaît, puis le montant grossit et grimpe progressivement jusqu’au gain multiplié */
-function drumEnd(r,g,m,d,parts){
+function drumEnd(r,g,m,d,parts,nx,p1){
  const B=$('#dres'),dual=parts&&parts.length>1,sub=dual?`<p class="mu sm" style="margin:-6px 0 10px">${f(parts[0])} + 🎄 ${f(parts[1])}</p>`:'',
-  fin=()=>{ub=2;rTop();B.insertAdjacentHTML('beforeend',`<button class="btn" style="--c:${r.c}" data-a="dok">Continuer</button>`)};
+  fin=()=>{if(nx)return nx(); /* Divin, 1re roue : pas de « Continuer », la 2e roue suit */ub=2;rTop();B.insertAdjacentHTML('beforeend',`<button class="btn" style="--c:${r.c}" data-a="dok">Continuer</button>`)};
+ if(p1!==undefined){$('#dst').textContent='Gain total · ✨ Divin';B.innerHTML=`<div class="rr">+${fm(p1+g)}</div><p class="mu sm" style="margin:-6px 0 10px">✨ 1ʳᵉ roue ${f(p1)} + 2ᵉ roue ${f(g)}</p>`;fin();burst(d,40);celebrate('#ffd45e');return}
  if(m<2){B.innerHTML=`<div class="rr">+${fm(g)}</div>${sub}`;fin();burst(d,34);celebrate(dual?'#16a34a':r.g);return}
  const tot=g*m;
  if(RM){B.innerHTML=`<div class="rr">+${fm(tot)}</div>${sub}`;$('#dst').textContent=`Gain obtenu · ⚡ Boost ×${m}`;fin();celebrate('#ffd45e');return}
@@ -1025,12 +1096,24 @@ const XMAS=`<div class="xmd" aria-hidden="true"><svg viewBox="0 0 200 215" prese
 <path d="M-6 8 Q50 34 100 16 T206 10" fill="none" stroke="#1d7a45" stroke-width="6" stroke-linecap="round"/><path d="M-6 8 Q50 34 100 16 T206 10" fill="none" stroke="#35c27a" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
 <g class="xlt"><circle cx="16" cy="19" r="7" fill="#ff3b3b" filter="url(#xgw)"/><circle cx="16" cy="19" r="3.6" fill="#ff5a5a"/><circle cx="42" cy="27" r="7" fill="#ffd45e" filter="url(#xgw)"/><circle cx="42" cy="27" r="3.6" fill="#ffe08a"/><circle cx="68" cy="26" r="7" fill="#35d07f" filter="url(#xgw)"/><circle cx="68" cy="26" r="3.6" fill="#6ee7a6"/><circle cx="94" cy="18" r="7" fill="#4aa8ff" filter="url(#xgw)"/><circle cx="94" cy="18" r="3.6" fill="#8cc8ff"/><circle cx="120" cy="17" r="7" fill="#ff3b3b" filter="url(#xgw)"/><circle cx="120" cy="17" r="3.6" fill="#ff5a5a"/><circle cx="146" cy="21" r="7" fill="#ffd45e" filter="url(#xgw)"/><circle cx="146" cy="21" r="3.6" fill="#ffe08a"/><circle cx="172" cy="19" r="7" fill="#35d07f" filter="url(#xgw)"/><circle cx="172" cy="19" r="3.6" fill="#6ee7a6"/><circle cx="194" cy="14" r="7" fill="#4aa8ff" filter="url(#xgw)"/><circle cx="194" cy="14" r="3.6" fill="#8cc8ff"/></g>
 </svg><i class="snw snw1"></i><i class="snw snw2"></i><i class="snw snw3"></i></div>`;
+/* Mutation Divin : une fois la 1re roue terminée (boost compris), la 2e roue identique apparaît toute seule et refait un lancement, sans boost ni mutation. */
+const DV_GAP=2000;
+function dvDur(m,dual){return 5800+(dual?1000:0)+(m>1?4500:0)+DV_GAP+400+5800+300} // durée totale du double tirage : retarde l’annonce des quêtes validées jusqu’à la fin
+function divinNext(i,dg,p1){
+ const d=$('#dr'),B=$('#dres');
+ if(B)B.insertAdjacentHTML('beforeend','<p class="mu sm dvm">✨ Divin : une seconde roue apparaît…</p>');
+ setTimeout(()=>{
+  const go=()=>{d.style.animation='none';void d.offsetWidth;d.style.animation='';drum(i,[dg],1,null,0,2,p1)}; // l’animation d’apparition de la fenêtre est rejouée
+  if(RM)return go();
+  d.style.animation='pout .35s ease forwards';setTimeout(go,360)
+ },DV_GAP)}
 /* Roue verticale : tambour 3D(s), 5,8 s de rotation avec décélération progressive, flou de vitesse, puis pose sur le gain. gs = un gain par roue (2 roues avec la mutation Noël, la seconde décorée) */
-function drum(i,gs,m,mk){m=m||1;gs=[].concat(gs);
+function drum(i,gs,m,mk,dg,ph,p1){m=m||1;gs=[].concat(gs);dg=dg||0;ph=ph||0; /* ph : 0 = tirage normal / 1re roue · 2 = 2e roue Divin (m=1, mk=null, p1 = gain de la 1re roue) */
+ const divin=mkL(mk).includes('divin')&&!ph;
  const r=R[i],H=64,Rd=170,N=40,WI=34,RMo=matchMedia('(prefers-reduced-motion:reduce)').matches,dual=gs.length>1,d=$('#dr'),
   vs=gs.map(g=>Array.from({length:N},(_,k)=>k==WI?g:rollV(r)));
- d.style.setProperty('--g',r.g);d.classList.toggle('dual',dual);
- d.innerHTML=`<div class="dh">${tk(i,84)}<h2>Jeton ${r.n}</h2><p class="mu sm" id="dst">Tirage en cours…${m>1?' · ⚡ Boost ×'+m+' actif':''}${dual?' · 🎄 Roue de Noël':''}</p></div><div class="dws">${vs.map((v,k)=>`<div class="dwc${k?' xm':''}">${k?XMAS+'<span class="xml">🎄 Roue de Noël</span>':(dual?'<span class="xml xl0">Roue du jeton</span>':'')}<div class="dw"><div class="db"></div><ul class="dl">${v.map(x=>`<li>${f(x)} ◆</li>`).join('')}</ul><i class="ar l"></i><i class="ar r"></i></div></div>`).join('')}</div><div id="dres" style="min-height:92px"></div>`;
+ d.style.setProperty('--g',r.g);d.classList.toggle('dual',dual);d.classList.toggle('dv2',ph==2);
+ d.innerHTML=`<div class="dh">${mk&&!ph?mdIcon({r:i,k:mk},84):tk(i,84)}<h2>Jeton ${r.n}</h2><p class="mu sm" id="dst">Tirage en cours…${m>1?' · ⚡ Boost ×'+m+' actif':''}${dual?' · 🎄 Roue de Noël':''}${divin?' · ✨ Divin : 1ʳᵉ roue':''}${ph==2?' · ✨ Divin : 2ᵉ roue, sans boost ni mutation':''}</p></div><div class="dws">${vs.map((v,k)=>`<div class="dwc${k?' xm':''}">${k?XMAS+'<span class="xml">🎄 Roue de Noël</span>':(dual?'<span class="xml xl0">Roue du jeton</span>':'')}<div class="dw"><div class="db"></div><ul class="dl">${v.map(x=>`<li>${f(x)} ◆</li>`).join('')}</ul><i class="ar l"></i><i class="ar r"></i></div></div>`).join('')}</div><div id="dres" style="min-height:92px"></div>`;
  $('#ow').classList.add('on');
  const reels=[...d.querySelectorAll('.dl')].map((L,k)=>({L,els:[...L.children],T:(RMo?1500:5800)+k*600,t0:performance.now()+k*400,y0:3*H,tg:WI*H,done:0})),
   place=(rl,y,sp)=>{rl.L.style.filter=sp>.3?`blur(${Math.min(2,sp*.8).toFixed(2)}px)`:'none';
@@ -1041,7 +1124,8 @@ function drum(i,gs,m,mk){m=m||1;gs=[].concat(gs);
  (function fr(now){
   reels.forEach(rl=>{if(rl.done||now<rl.t0)return;const p=Math.min(1,(now-rl.t0)/rl.T),y=rl.y0+(rl.tg-rl.y0)*(1-Math.pow(1-p,4.6)),sp=4.6*Math.pow(1-p,3.6)*(rl.tg-rl.y0)/rl.T;place(rl,y,sp);if(p>=1){rl.done=1;rl.els[WI].classList.add('win');left--}});
   if(left>0)return requestAnimationFrame(fr);
-  $('#dst').textContent='Gain obtenu';drumEnd(r,gs.reduce((a,b)=>a+b,0),m,d,gs);
+  $('#dst').textContent='Gain obtenu';const g1=gs.reduce((a,b)=>a+b,0);
+  drumEnd(r,g1,m,d,gs,divin?()=>divinNext(i,dg,g1*m):null,ph==2?p1:undefined);
  })(performance.now());
 }
 
@@ -1093,6 +1177,7 @@ function rPlay(){
  if(S.bal<CAT[S.cat].need){S.cat=CAT.reduce((h,k,i)=>S.bal>=k.need?i:h,0);save()}
  const c=CAT[S.cat],[a,b]=lim();
  $('#bga').style.setProperty('--ac',c.c);document.body.classList.toggle('arena',$('#v-play').classList.contains('on'));
+ document.body.style.setProperty('--arena',c.c);document.body.style.setProperty('--lv',S.cat);[...$('#bga').children].forEach((e,i)=>e.classList.toggle('on',i==S.cat));
  $('#bet').style.setProperty('--c',c.c);$('#cn').textContent=c.n;$('#cn').style.color=c.c;
  const r=$('#rng');r.min=a;r.max=b;r.step=c.st;$('#amt').step=c.st;$('#amt').min=a;$('#amt').max=b;setAmt(am||a);
  const W=gmW(),has=(S.gm||0)>0||gmSum(S.ga)>0;
@@ -1586,14 +1671,14 @@ function uEdit(id){const u=UL.find(x=>x.id==id);if(!u||!OWN)return;uE=id;const s
 function uDel(id){if(!OWN)return;uD=id;openM(`<div class="mh"><h2>Supprimer cette publication ?</h2></div><p class="mu" style="margin-bottom:16px">Elle disparaîtra aussi pour les autres joueurs.</p><div class="row" style="justify-content:flex-end"><button class="btn s" data-a="close">Annuler</button><button class="btn" style="--c:#e11d48" data-a="udel2">Supprimer</button></div>`)}
 async function uDel2(){closeM();if(!OWN||!uD)return;try{await DB.collection('updates').doc(uD).delete();if(uE==uD)uReset();toast('✔ Publication supprimée')}catch(e){updErr(e)}uD=null}
 
-/* ═══════════════ BANQUE : intérêts composés par heure, taux dégressif par tranches (3 % → 0,09 %), limite 10 M, calculés d’après l’horloge (actifs même site fermé) ═══════════════
+/* ═══════════════ BANQUE : intérêts composés par heure, taux dégressif par tranches (3 % → 0,025 %), limite 50 M, calculés d’après l’horloge (actifs même site fermé) ═══════════════
    S.bk = {a : montant placé, t : date du dernier intérêt versé, e : total des intérêts}. Au retour, toutes les heures écoulées sont versées d’un coup. */
-const BQ={h:36e5,cap:1e7,T:[[1e5,.03],[25e4,.016],[5e5,.01],[1e6,.006],[2e6,.0035],[5e6,.0015],[1e7,.0009]]};let bqM='d';
-/* BQ.T = tranches [borne haute, taux par heure] ; chaque partie de la somme placée est rémunérée au taux de sa tranche. BQ.cap = limite de la banque : à 10 M, les intérêts s’arrêtent. */
+const BQ={h:36e5,cap:5e7,T:[[1e5,.03],[25e4,.016],[5e5,.01],[1e6,.006],[2e6,.0035],[5e6,.0015],[1e7,.0009],[2e7,.0005],[5e7,.00025]]};let bqM='d';
+/* BQ.T = tranches [borne haute, taux par heure] ; chaque partie de la somme placée est rémunérée au taux de sa tranche. BQ.cap = limite de la banque : à 50 M, les intérêts s’arrêtent. */
 const bqInt=a=>{if(!(a>0)||a>=BQ.cap)return 0;let i=0,lo=0;for(const[hi,r]of BQ.T){if(a<=lo)break;i+=(Math.min(a,hi)-lo)*r;lo=hi}return i};
 /* Somme après n heures d’intérêts composés (jamais au-delà de la limite ; une somme déjà au-dessus reste intacte, sans intérêt) */
 const bqGrow=(a,n)=>{for(let i=0;i<n&&a<BQ.cap;i++)a=Math.min(a+bqInt(a),BQ.cap);return a};
-const kM=x=>x>=1e6?`${+(x/1e6).toFixed(2)} M`:`${x/1e3} k`,pcs=r=>(+(r*100).toFixed(2)).toString().replace('.',',')+' %';
+const kM=x=>x>=1e6?`${+(x/1e6).toFixed(2)} M`:`${x/1e3} k`,pcs=r=>(+(r*100).toFixed(3)).toString().replace('.',',')+' %';
 /* Valeur d’une banque, intérêts déjà dus inclus (sert aussi à afficher la banque des autres joueurs) */
 const bqVal=b=>{if(!b||!(b.a>0))return 0;return bqGrow(b.a,bqWalk(b.t,Date.now()).n)};
 const bqMax=()=>bqM=='d'?Math.max(0,Math.min(Math.floor(S.bal),Math.floor(BQ.cap-S.bk.a))):Math.floor(S.bk.a);
@@ -1653,7 +1738,7 @@ const trN=o=>{const r=ez();if(!o)return r;r.bal=Math.max(0,Math.floor(+o.bal||0)
  Object.keys(o.inv||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.inv[k]||0));if(n&&R[k])r.inv[k]=n});
  Object.keys(o.bo||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.bo[k]||0));if(n&&[2,4,8,16].includes(+k))r.bo[k]=n});
  Object.keys(o.mu||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.mu[k]||0));if(n&&MUT[k])r.mu[k]=n});
- Object.keys(o.md||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.md[k]||0)),t=mdRead(k);if(n&&R[t.r]&&(t.b||t.k)&&(!t.b||[2,4,8,16].includes(t.b))&&(!t.k||MUT[t.k]))r.md[mdKey(t.r,t.b,t.k)]=n});return r};
+ Object.keys(o.md||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.md[k]||0)),t=mdRead(k);if(n&&R[t.r]&&(t.b||t.k)&&(!t.b||[2,4,8,16].includes(t.b))&&mkL(t.k).every(x=>MUT[x])){const key=mdKey(t.r,t.b,mkJ(mkL(t.k)));r.md[key]=(r.md[key]||0)+n}});return r};
 const trEmpty=o=>!o.bal&&!o.sp&&['inv','bo','mu','md'].every(c=>!Object.keys(o[c]).length);
 /* Clés d’objets échangeables : bal, sp, i<rareté>, B<multiplicateur> (boost), M<clé> (mutation), D<rareté:boost:mutation> (jeton modifié) */
 const trBag=k=>({B:'bo',M:'mu',D:'md'})[k[0]]||'inv',trStock=k=>{const n={B:'bst',M:'mu',D:'md'}[k[0]]||'inv';return S[n]||(S[n]={})};
@@ -1664,8 +1749,10 @@ const trSet=(k,q)=>{if(k=='bal'){S.bal+=q;return}if(k=='sp'){S.sp+=q;return}cons
 const trBack=o=>{S.bal+=o.bal;S.sp+=o.sp;[['inv',S.inv],['bo',S.bst||(S.bst={})],['mu',S.mu||(S.mu={})],['md',S.md||(S.md={})]].forEach(([c,t])=>Object.keys(o[c]).forEach(i=>t[i]=(t[i]||0)+o[c][i]))};
 const trDiff=(a,b)=>{const r=ez();r.bal=Math.max(0,a.bal-b.bal);r.sp=Math.max(0,a.sp-b.sp);['inv','bo','mu','md'].forEach(c=>Object.keys(a[c]).forEach(k=>{const x=a[c][k]-(b[c][k]||0);if(x>0)r[c][k]=x}));return r};
 const trErr=e=>toast(e&&e.code=='permission-denied'?'⚠ Échange refusé par Firebase (règles Firestore).':'⚠ Échange impossible pour le moment, réessayez.');
-const mdTag=t=>[t.b?`⚡×${t.b}`:'',t.k&&MUT[t.k]?`${MUT[t.k].ic} ${MUT[t.k].n}`:''].filter(Boolean).join(' · ');
-const mdIcon=(t,s)=>`<div class="tkw${t.k?' mt':''}">${tk(t.r,s)}<i class="mtr"></i><b class="mtp"></b></div>`;
+const mdTag=t=>[t.b?`⚡×${t.b}`:'',...mkL(t.k).filter(k=>MUT[k]).map(k=>`${MUT[k].ic} ${MUT[k].n}`)].filter(Boolean).join(' · ');
+/* Jeton avec ses mutations : --ts = taille du jeton (px), --nl = nombre de couches ; chaque mutation ajoute une couche (anneau .mfr + particules .mfp, balises <u> : aucune règle de style de conteneur ne les touche) dont le rayon dépend de son rang --n. */
+function mdIcon(t,s){const L=mkL(t.k).filter(x=>MUT[x]),px=parseFloat(s)||64;
+ return `<div class="tkw${L.length?' mt':''}" style="--ts:${px};--nl:${L.length}">${tk(t.r,s)}${L.map((x,n)=>{const v=`--n:${n};--rd:${n%2?'reverse':'normal'};--pr:${n%2?'normal':'reverse'};--pf:${n%2?'reverse':'normal'}`;return `<u class="mfr mf-${x}" style="${v}"></u><u class="mfp mf-${x}" style="${v}"></u>`}).join('')}</div>`}
 /* Un appareil resté sur une ancienne version ignorerait les jetons modifiés reçus (ils seraient perdus) : chacun annonce sa version dans la session */
 const TRV=2,trMdOk=d=>!!(d&&d.v&&d.v[ME==d.a?d.b:d.a]>=TRV);
 const TRT=()=>[{k:'bal',n:'Argent',h:'<i class="xic">◆</i>'},{k:'sp',n:'Roues',h:'<i class="xic">🎡</i>'},...R.map((r,i)=>({k:'i'+i,n:r.n,h:tk(i,34)})),...[2,4,8,16].map(m=>({k:'B'+m,n:'Boost ×'+m,h:'<i class="xic">⚡</i>'})),...Object.keys(MUT).map(k=>({k:'M'+k,n:MUT[k].n,h:`<i class="xic">${MUT[k].ic}</i>`}))];
@@ -1950,19 +2037,19 @@ async function lnRepay(id){const d=LN[id];closeM();if(lnBusy)return;
  lnBusy=0}
 
 /* ═══════════════ MUTATIONS (définition) et outils d’administration ═══════════════ */
-const MUT={noel:{n:'Noël',ic:'🎄',d:'Duplique la roue quand le jeton est utilisé : une seconde roue, au décor de Noël, ajoute son propre gain.'}};
+const MUT={noel:{n:'Noël',ic:'🎄',d:'Duplique la roue quand le jeton est utilisé : une seconde roue, au décor de Noël, ajoute son propre gain.'},divin:{n:'Divin',ic:'✨',d:'Quand le jeton est utilisé, une seconde roue identique apparaît après la première et refait un lancement, sans aucun boost ni aucune mutation.'}};
 const gmSum=ga=>Object.values(ga||{}).reduce((a,b)=>a+(+b||0),0),aq2=id=>cl(parseInt(($('#'+id)||{}).value)||1,1,999);
 /* Retrait précis : d’abord le stock, puis ce qui est déjà appliqué / placé. Renvoie la quantité réellement retirée. */
 function admTake(kind,key,n){let r=0;
  if(kind=='bo'||kind=='mu'){const st=kind=='bo'?(S.bst||(S.bst={})):(S.mu||(S.mu={})),t=Math.min(n,st[key]||0);
   if(t){st[key]-=t;if(!st[key])delete st[key];r+=t}
-  mdList(S).forEach(x=>{if(r>=n||String(kind=='bo'?x.b:x.k)!=String(key))return;const c=Math.min(x.n,n-r);mdPut(S,x.r,x.b,x.k,-c);mdPut(S,x.r,kind=='bo'?0:x.b,kind=='mu'?null:x.k,c);r+=c})}
+  mdList(S).forEach(x=>{if(r>=n||!(kind=='bo'?String(x.b)==String(key):mkL(x.k).includes(key)))return;const c=Math.min(x.n,n-r);mdPut(S,x.r,x.b,x.k,-c);mdPut(S,x.r,kind=='bo'?0:x.b,kind=='mu'?mkJ(mkL(x.k).filter(q=>q!=key)):x.k,c);r+=c})} /* retirer une mutation d'un jeton garde ses autres mutations */
  else{const t=Math.min(n,S.gm||0);S.gm=(S.gm||0)-t;r+=t;
   if(r<n){const ga=S.ga||(S.ga={});Object.keys(ga).sort((a,b)=>ga[b]-ga[a]).forEach(k=>{while(r<n&&ga[k]>0){ga[k]--;r++}if(!ga[k])delete ga[k]})}
   if(r)gmLog('adm',null,-r)}
  return r}
 function admInfo(){const T=admT&&PL[admT]?PL[admT].n:S,set=(id,t)=>{const e=$('#'+id);if(e)e.textContent=t};
- const bs=T.bst||{},mu=T.mu||{},L=mdList(T),ca=m=>L.reduce((a,t)=>a+(t.b==m?t.n:0),0),cm=k=>L.reduce((a,t)=>a+(t.k==k?t.n:0),0);
+ const bs=T.bst||{},mu=T.mu||{},L=mdList(T),ca=m=>L.reduce((a,t)=>a+(t.b==m?t.n:0),0),cm=k=>L.reduce((a,t)=>a+(mkL(t.k).includes(k)?t.n:0),0);
  set('abi',[2,4,8,16].map(m=>`×${m} : ${bs[m]||0}${ca(m)?` (+${ca(m)} appliqué${ca(m)>1?'s':''})`:''}`).join(' · '));
  set('ami',Object.keys(MUT).map(k=>`${MUT[k].n} : ${mu[k]||0}${cm(k)?` (+${cm(k)} appliquée${cm(k)>1?'s':''})`:''}`).join(' · '));
  set('agi',`En stock : ${T.gm||0} · Placées par le joueur : ${gmSum(T.ga)}`)}
@@ -1994,8 +2081,11 @@ function gmRet(v){const k=+v;if(!((S.ga||{})[k]>0))return;const s0=JSON.stringif
 /* ═══════════════ INVENTAIRE : jetons modifiés (mis de côté), halo des mutations, fenêtres dédiées ═══════════════
    S.inv = jetons standards uniquement · S.md = jetons modifiés {« rareté:boost:mutation » : quantité}.
    Appliquer un boost ou une mutation retire le jeton de la sélection principale ; il ne s’utilise ensuite que depuis la fenêtre « Jetons modifiés ». */
-const tkw=(i,s)=>`<div class="tkw">${tk(i,s)}<i class="mtr"></i><b class="mtp"></b></div>`;
+const tkw=(i,s)=>mdIcon({r:i,k:null},s);
 const mdKey=(r,b,k)=>`${r}:${b||0}:${k||''}`;
+/* Un jeton peut cumuler plusieurs mutations : elles sont rangées dans « k » sous forme « noel+divin », toujours dans l’ordre de MUT (clé unique, quel que soit l’ordre d’application) */
+function mkL(k){return k?String(k).split('+').filter(Boolean):[]}
+function mkJ(a){const o=Object.keys(MUT);return [...new Set(a)].sort((x,y)=>o.indexOf(x)-o.indexOf(y)).join('+')||null}
 function mdRead(key){const [r,b,...k]=String(key).split(':');return {r:+r,b:+b||0,k:k.join(':')||null}}
 function mdList(T){return Object.keys(T.md||{}).filter(x=>T.md[x]>0).map(x=>Object.assign({key:x,n:T.md[x]},mdRead(x))).filter(t=>R[t.r]).sort((a,b)=>a.r-b.r||b.b-a.b||String(a.k).localeCompare(String(b.k)))}
 function mdCount(T,i){return mdList(T).reduce((a,t)=>a+(i===undefined||t.r==i?t.n:0),0)}
@@ -2027,27 +2117,27 @@ function modApply(type,val,from){
  const boost=type=='b',st=boost?(S.bst||(S.bst={})):(S.mu||(S.mu={}));
  if(!(st[val]>0))return toast(boost?'Boost indisponible.':'Mutation indisponible.');
  let t;
- if(from){if(!((S.md||{})[from]>0))return;t=mdRead(from);if(t[type])return toast(boost?'Chaque jeton ne peut recevoir qu’un seul boost.':'Chaque jeton ne peut recevoir qu’une seule mutation.')}
+ if(from){if(!((S.md||{})[from]>0))return;t=mdRead(from);if(boost?t.b:mkL(t.k).includes(val))return toast(boost?'Chaque jeton ne peut recevoir qu’un seul boost.':'Ce jeton possède déjà cette mutation.')}
  else{if(!(S.inv[sel]>0))return toast('Il faut posséder un jeton standard de cette rareté.');t={r:sel,b:0,k:null}}
  st[val]--;if(!st[val])delete st[val];
- mdPut(S,t.r,t.b,t.k,-1);t[type]=boost?+val:val;mdPut(S,t.r,t.b,t.k,1);
+ mdPut(S,t.r,t.b,t.k,-1);if(boost)t.b=+val;else t.k=mkJ([...mkL(t.k),val]);mdPut(S,t.r,t.b,t.k,1);
  save();render();
  const what=boost?`⚡ Boost ×${val} appliqué`:`${MUT[val].ic} Mutation ${MUT[val].n} appliquée`;
  toast(`${what} : jeton ${R[t.r].n} ${from?'mis à jour':'rangé dans « Jetons modifiés »'}`)}
 /* Retrait par l’administration : d’abord les jetons standards, puis les modifiés (leurs boosts et mutations retournent en stock). Renvoie [retirés, dont modifiés] */
 function admTakeTok(i,n){const s=Math.min(n,S.inv[i]||0);S.inv[i]=(S.inv[i]||0)-s;let r=s;
  mdList(S).forEach(t=>{if(t.r!=i||r>=n)return;const c=Math.min(t.n,n-r);mdPut(S,t.r,t.b,t.k,-c);
-  if(t.b){S.bst=S.bst||{};S.bst[t.b]=(S.bst[t.b]||0)+c}if(t.k){S.mu=S.mu||{};S.mu[t.k]=(S.mu[t.k]||0)+c}r+=c});
+  if(t.b){S.bst=S.bst||{};S.bst[t.b]=(S.bst[t.b]||0)+c}mkL(t.k).forEach(k=>{S.mu=S.mu||{};S.mu[k]=(S.mu[k]||0)+c});r+=c});
  return [r,r-s]}
 function rIw(){const e=$('#iw');if(!e)return;
  const r=R[sel],q=S.inv[sel]||0,bs=S.bst||{},nb=[2,4,8,16].filter(m=>bs[m]>0),mu=S.mu||{},nk=Object.keys(MUT).filter(k=>mu[k]>0),L=mdList(S),tot=mdCount(S),
   tokLine=`Jeton sélectionné : <b style="color:${q?r.g:'#8b90a0'}">${r.n}</b> · ${q?q+' standard'+(q>1?'s':''):'aucun jeton standard'}`;
- const card=t=>{const x=R[t.r],m=t.k&&(MUT[t.k]||{n:t.k,ic:'🧬'}),key=esc(t.key),
-   add=(t.b?'':nb.map(v=>`<button class="bsk" data-a="mdb" data-v="${v}|${key}" aria-label="Ajouter un boost ×${v}">+ ⚡×${v}</button>`).join(''))+(t.k?'':nk.map(k=>`<button class="btn s" data-a="mdm" data-v="${esc(k)}|${key}">+ ${MUT[k].ic} ${MUT[k].n}</button>`).join(''));
-  return `<div class="mdc" style="--g:${x.g}"><div class="tkw${t.k?' mt':''}">${tk(t.r,56)}<i class="mtr"></i><b class="mtp"></b></div><div class="mdi"><b>Jeton ${x.n}${t.n>1?` ×${t.n}`:''}</b><div class="mdt">${t.b?`<span class="mdg b">⚡ Boost ×${t.b}</span>`:''}${m?`<span class="mdg k">${m.ic} ${esc(m.n)}</span>`:''}</div></div><button class="btn mdu" style="--c:${x.c}" data-a="use" data-v="${key}">Utiliser</button>${add?`<div class="mda">${add}</div>`:''}</div>`};
+ const card=t=>{const x=R[t.r],ml=mkL(t.k),key=esc(t.key),
+   add=(t.b?'':nb.map(v=>`<button class="bsk" data-a="mdb" data-v="${v}|${key}" aria-label="Ajouter un boost ×${v}">+ ⚡×${v}</button>`).join(''))+(nk.filter(k=>!ml.includes(k)).map(k=>`<button class="btn s" data-a="mdm" data-v="${esc(k)}|${key}">+ ${MUT[k].ic} ${MUT[k].n}</button>`).join(''));
+  return `<div class="mdc" style="--g:${x.g}">${mdIcon(t,56)}<div class="mdi"><b>Jeton ${x.n}${t.n>1?` ×${t.n}`:''}</b><div class="mdt">${t.b?`<span class="mdg b">⚡ Boost ×${t.b}</span>`:''}${ml.map(k=>{const m=MUT[k]||{n:k,ic:'🧬'};return `<span class="mdg k${k=='divin'?' dv':''}">${m.ic} ${esc(m.n)}</span>`}).join('')}</div></div><button class="btn mdu" style="--c:${x.c}" data-a="use" data-v="${key}">Utiliser</button>${add?`<div class="mda">${add}</div>`:''}</div>`};
  const aside=`<div class="glass p iwc mdw"><div class="bsh"><h2>🗃️ Jetons modifiés</h2>${tot?`<span class="mu sm">${tot} mis de côté</span>`:''}</div>${L.length?`<div class="mdl">${L.map(card).join('')}</div><p class="mu sm">Ces jetons restent ici jusqu’à ce que vous les utilisiez ou les échangiez dans « Trad ». « Utiliser un jeton », plus haut, ne prend que des jetons standards.</p>`:'<p class="mu sm">Aucun jeton modifié. Appliquez un boost ou une mutation : le jeton quitte la sélection principale et vient se ranger ici, pour plus tard.</p>'}</div>`;
  const boost=`<div class="glass p iwc"><h2>⚡ Boosts</h2>${nb.length?`<div class="bsc">${nb.map(m=>`<button class="bsk" data-a="bsa" data-v="${m}"${q?'':' disabled'}>×${m}<small>${bs[m]}</small></button>`).join('')}</div><p class="mu sm">${tokLine}. Un clic applique le boost à un jeton, qui passe dans « Jetons modifiés » : à son utilisation, le gain est multiplié.</p>`:'<p class="mu sm">Aucun boost pour l’instant. Les boosts reçus apparaîtront ici.</p>'}</div>`;
- const muta=`<div class="glass p iwc"><h2>🧬 Mutations</h2>${nk.length?nk.map(k=>`<div class="mur"><i class="mui">${MUT[k].ic}</i><div><b>${MUT[k].n}</b> <span class="mu sm">×${mu[k]}</span><p class="mu sm">${MUT[k].d}</p></div><button class="btn s" data-a="mua" data-v="${k}"${q?'':' disabled'}>Appliquer</button></div>`).join('')+`<p class="mu sm">${tokLine}. Appliquer une mutation n’utilise pas le jeton : il passe dans « Jetons modifiés ».</p>`:'<p class="mu sm">Aucune mutation pour l’instant. Les mutations reçues apparaîtront ici, séparées des boosts.</p>'}</div>`;
+ const muta=`<div class="glass p iwc"><h2>🧬 Mutations</h2>${nk.length?nk.map(k=>`<div class="mur"><i class="mui">${MUT[k].ic}</i><div><b>${MUT[k].n}</b> <span class="mu sm">×${mu[k]}</span><p class="mu sm">${MUT[k].d}</p></div><button class="btn s" data-a="mua" data-v="${k}"${q?'':' disabled'}>Appliquer</button></div>`).join('')+`<p class="mu sm">${tokLine}. Appliquer une mutation n’utilise pas le jeton : il passe dans « Jetons modifiés ». Un jeton peut cumuler plusieurs mutations différentes, leurs effets s’additionnent.</p>`:'<p class="mu sm">Aucune mutation pour l’instant. Les mutations reçues apparaîtront ici, séparées des boosts.</p>'}</div>`;
  const ga=S.ga||{},pl=gmSum(ga),W=gmW(),gl=(S.gl||[]).slice(0,5);
  const gems=`<div class="glass p iwc"><h2>💎 Gemmes</h2><div class="gmrow"><div><b class="gmbig">${S.gm||0}</b><small class="mu">disponible${(S.gm||0)>1?'s':''}</small></div><div><b class="gmbig">${pl}</b><small class="mu">placée${pl>1?'s':''}</small></div></div>${pl?`<div class="iwl">${Object.keys(ga).sort((a,b)=>a-b).map(k=>`<div class="iwr"><b>${mx(MUL[k][0])}</b><span>${OUT[k]}</span><b>💎${ga[k]} · +${ga[k]*5} pts → ${(W[k]*100).toFixed(1).replace('.',',')} %</b></div>`).join('')}</div>`:''}${gl.length?`<div class="gml">${gl.map(x=>`<small class="mu">${new Date(x.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${x.a=='use'?'placée sur '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='ret'?'reprise de '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='quest'?'reçue (quête) +'+x.n:x.a=='spent'?x.n+(x.n>1?' consommées':' consommée')+' au tirage':x.n>0?'reçue (administration) +'+x.n:'retirée (administration) '+x.n}</small>`).join('')}</div>`:''}<p class="mu sm">Placez vos gemmes dans « Jouer », sur l’issue de votre choix : chaque gemme ajoute 5 points de probabilité pour le prochain tour, puis elle est consommée. Seule l’administration peut en donner ou en retirer.</p></div>`;
  const h=aside+boost+muta+gems;if(e._h!==h){e._h=h;e.innerHTML=h}}
@@ -2151,10 +2241,176 @@ Object.assign(A,{
 if(S.theme)document.documentElement.dataset.theme=S.theme;
 const navH='<i class="ti"></i>'+V.map((v,i)=>`<button class="tab${i?'':' on'}" data-a="go" data-v="${v[0]}"><b>${v[2]}</b><span>${v[1]}</span></button>`).join('');
 $('#nav').innerHTML=navH;$('#bnav').innerHTML=navH;mvTi(1);setTimeout(mvTi,200);
+/* La pastille suit l’onglet actif aussi quand la fenêtre change de taille ou que les polices finissent de charger */
+let rzT=0;const rzTi=()=>{mvTi(1);clearTimeout(rzT);rzT=setTimeout(()=>mvTi(1),320)};
+addEventListener('resize',rzTi);if(window.ResizeObserver)new ResizeObserver(rzTi).observe(document.querySelector('header.glass'));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(rzTi);
 buildWheel();
 $('#lg').innerHTML=R.map((r,i)=>`<span class="chip sm"><i class="dot" style="background:${r.g}"></i>${r.n} ${wp(i)} %</span>`).join('');
 chk();render();rUpd();giftCheck();saveLocal();entry('play');cloudInit();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+</script>
+<script>
+/* ═══ Particules d’arène : un seul canvas, positions au sous-pixel, vitesse calée sur le temps réel (identique à 60 ou 120 Hz) ═══ */
+(()=>{
+const cv=document.getElementById('fx'),x=cv&&cv.getContext('2d'),bga=document.getElementById('bga');
+if(!x)return;
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),lightQ=matchMedia('(prefers-color-scheme:light)'),root=document.documentElement;
+/* Réglages par rang d’arène (3 = Apogée) : n nombre · r rayon · vx/vy vitesse en px/s · sw ondulation · tw scintillement · rise braises qui s’éteignent en montant · gl part d’éclats en étoile */
+const CFG={
+ 3:{n:65,r:[1,2.9],vx:[-5,5],vy:[-48,-18],sw:20,tw:.25,rise:1,gl:0},
+ 4:{n:90,r:[.8,2.4],vx:[-5,5],vy:[-11,2],sw:13,tw:.75,gl:.1},
+ 6:{n:95,r:[1,3],vx:[-9,9],vy:[-100,-38],sw:26,tw:.3,rise:1,gl:0,fire:1},
+ 7:{n:85,r:[.6,1.8],vx:[-9,-3],vy:[-6,-1],sw:3,tw:.6,gl:.05,galaxy:1}
+};
+const rnd=(a,b)=>a+Math.random()*(b-a),L=new Map();
+let W=0,H=0,D=1,T=0,last=0,raf=0,cur=-1,light=false;
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),
+ mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)),
+ col=(c,a)=>`rgba(${c},${a})`;
+/* Images pré-calculées : point lumineux à halo doux, disque flou d’arrière-plan, étoile à quatre branches */
+function img(draw){const s=document.createElement('canvas');s.width=s.height=96;const g=s.getContext('2d');g.translate(48,48);draw(g);return s}
+function disc(g,stops){const gr=g.createRadialGradient(0,0,0,0,0,48);stops.forEach(s=>gr.addColorStop(...s));g.fillStyle=gr;g.fillRect(-48,-48,96,96)}
+function sprites(i){
+ const tone=h=>{const b=rgb(h);return{hot:light?mix(b,[0,0,0],.4):mix(b,[255,255,255],.75),halo:light?mix(b,[0,0,0],.18):b}},
+  dot=h=>{const{hot,halo}=tone(h);return img(g=>disc(g,[[0,col(hot,1)],[.14,col(hot,.95)],[.24,col(halo,.45)],[.5,col(halo,.12)],[1,col(halo,0)]]))},
+  {hot,halo}=tone(CAT[i].c),
+  S={
+   dot:dot(CAT[i].c),
+   bok:img(g=>disc(g,[[0,col(halo,.7)],[.55,col(halo,.45)],[1,col(halo,0)]])),
+   star:img(g=>{for(let k=0;k<2;k++){g.save();g.rotate(k*Math.PI/2);g.scale(1,.07);disc(g,[[0,col(hot,1)],[.35,col(hot,.5)],[1,col(halo,0)]]);g.restore()}})
+  };
+ if(CFG[i].fire){
+  /* braises de trois teintes et langues de feu (cœur doré, bord rouge) */
+  S.warm=['#ffc04d','#ff7a2f',CAT[i].c].map(dot);
+  S.flame=[['#ffd36b','#ff7a1f'],['#ff8a2a','#e0261c']].map(([a,b])=>img(g=>{g.scale(.55,1);disc(g,[[0,col(rgb(a),.95)],[.3,col(rgb(b),.55)],[.65,col(rgb(b),.16)],[1,col(rgb(b),0)]])}));
+ }
+ if(CFG[i].galaxy){S.gal=galaxy();S.sky=['#ffffff','#f3a6ff','#8fc0ff'].map(dot)}
+ return S;
+}
+/* Galaxie spirale vue de face, calculée une seule fois ; elle est ensuite inclinée et tournée à chaque image */
+function galaxy(){
+ const N=1400,R=690,s=document.createElement('canvas');s.width=s.height=N;
+ const g=s.getContext('2d'),gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/1.5,
+  hues=['#ff9cf5','#e040fb','#8b5cf6','#6aa8ff','#5ee0d0'].map(rgb),
+  tint=t=>{const k=Math.min(3.999,t*4),n=k|0,c=mix(hues[n],hues[n+1],k-n);return light?mix(c,[0,0,0],.3):c},
+  at=(t,arm,jit)=>{const r=R*(.07+.9*t)+gauss()*R*.045,a=arm*Math.PI+t*4.4+gauss()*jit;return[Math.cos(a)*r,Math.sin(a)*r]},
+  blob=(px,py,r,c,a)=>{const gr=g.createRadialGradient(px,py,0,px,py,r);gr.addColorStop(0,col(c,a));gr.addColorStop(1,col(c,0));g.fillStyle=gr;g.fillRect(px-r,py-r,2*r,2*r)};
+ g.translate(N/2,N/2);g.globalCompositeOperation=light?'source-over':'lighter';
+ for(let n=0;n<170;n++){const t=n/170,[px,py]=at(t,n%2,.16);blob(px,py,R*rnd(.07,.13),tint(t),.11*(1-t*.55))}
+ for(let n=0;n<2600;n++){
+  const t=Math.pow(Math.random(),.85),[px,py]=at(t,n%2,n%7?.24:1.2),white=Math.random()<.4;
+  g.fillStyle=col(white&&!light?[255,255,255]:tint(t),rnd(.3,1)*(1-t*.45));
+  g.beginPath();g.arc(px,py,Math.random()<.04?rnd(2,3.2):rnd(.6,1.6),0,6.283);g.fill();
+ }
+ blob(0,0,R*.3,tint(0),.4);blob(0,0,R*.12,light?tint(.3):[255,236,255],.58);
+ return s;
+}
+function layer(i){
+ const c=CFG[i],q=Math.max(.45,Math.min(1.5,W*H/1024000)),p=[];
+ const add=(bok)=>{const z=Math.random();p.push({bok,z,u:Math.random(),v:Math.random(),
+  r:bok?rnd(11,26):c.r[0]+(c.r[1]-c.r[0])*z*z,
+  vx:rnd(...c.vx)*(bok?.45:.55+z*.75),vy:rnd(...c.vy)*(bok?.45:.55+z*.75),
+  a:bok?rnd(.05,.13):.35+z*.65,
+  f:rnd(.25,.8),ph:rnd(0,6.283),tf:rnd(.6,2),tp:rnd(0,6.283),
+  gl:!bok&&Math.random()<c.gl,h:Math.random()*3|0})};
+ for(let n=Math.round(7*q);n--;)add(true);
+ for(let n=Math.round(c.n*q);n--;)add(false);
+ const l={c,p,s:sprites(i),k:0};
+ if(c.fire)l.fl=Array.from({length:Math.max(22,Math.min(70,Math.round(W/22)))},(_,n,a)=>Object.assign(flame(),{age:Math.random()}));
+ if(c.galaxy){l.tw=Array.from({length:Math.round(55*q)},()=>({t:Math.random(),arm:Math.random()<.5?0:1,j:rnd(-.2,.2),h:Math.random()*3|0,r:rnd(.9,2),tf:rnd(.7,2.2),tp:rnd(0,6.283)}));l.wait=2.5;l.m=null}
+ return l;
+}
+const flame=()=>({age:0,u:Math.random(),d:rnd(1.5,2.8),w:rnd(38,82),up:rnd(30,100),ph:rnd(0,6.283),h:Math.random()<.45?0:1});
+/* Brasier léger : lueur au sol qui respire et petites flammes qui montent puis s’effacent */
+function fire(l,dt){
+ const glow=.3+.05*Math.sin(T*2.3)+.035*Math.sin(T*3.7+1),gw=W*2.4;
+ x.globalAlpha=l.k*glow*(light?.7:1);x.drawImage(l.s.flame[1],(W-gw)/2,H-110,gw,220);
+ for(const f of l.fl){
+  f.age+=dt/f.d;if(f.age>=1)Object.assign(f,flame());
+  const e=Math.sin(Math.PI*f.age),k=1-.5*f.age,w=f.w*k*(1.8+.25*Math.sin(T*3.1+f.ph)),h=f.w*k*(2.5+.35*Math.sin(T*2.4+f.ph*2)),
+   px=f.u*W+Math.sin(T*1.7+f.ph)*20*f.age,py=H+8-f.up*f.age;
+  x.globalAlpha=l.k*e*(light?.2:.3);x.drawImage(l.s.flame[f.h],px-w/2,py-h/2,w,h);
+ }
+}
+/* Galaxie inclinée en rotation lente, étoiles qui scintillent dans les bras et, de temps en temps, une étoile filante */
+function space(l,dt){
+ const R=Math.max(W,H)*.58,cx=W/2,cy=H*.46,tilt=-.42,flat=.56,rot=-T*.026,ct=Math.cos(tilt),st=Math.sin(tilt);
+ x.save();x.translate(cx,cy);x.rotate(tilt);x.scale(1,flat);x.rotate(rot);
+ x.globalAlpha=l.k*(light?.6:.72);x.drawImage(l.s.gal,-R,-R,2*R,2*R);x.restore();
+ for(const o of l.tw){
+  const r=R*(.07+.9*o.t),a=o.arm*Math.PI+o.t*4.4+o.j+rot,X=Math.cos(a)*r,Y=Math.sin(a)*r*flat,
+   px=cx+X*ct-Y*st,py=cy+X*st+Y*ct,e=Math.pow(.5+.5*Math.sin(T*o.tf+o.tp),3),d=o.r*7;
+  x.globalAlpha=l.k*(.25+.75*e);x.drawImage(l.s.sky[o.h],px-d/2,py-d/2,d,d);
+  if(o.r>1.7&&e>.4){const z=o.r*16*e;x.globalAlpha=l.k*e*.7;x.drawImage(l.s.star,px-z/2,py-z/2,z,z)}
+ }
+ if(!l.m&&dt&&(l.wait-=dt)<=0)l.m={x:rnd(.3,1)*W,y:rnd(.02,.35)*H,a:rnd(2.5,2.8),v:rnd(600,850),t:0,d:1};
+ const m=l.m;if(!m)return;
+ m.t+=dt;if(m.t>=m.d){l.m=null;l.wait=rnd(5,10);return}
+ const e=Math.sin(Math.PI*m.t/m.d),dx=Math.cos(m.a),dy=Math.sin(m.a),hx=m.x+dx*m.v*m.t,hy=m.y+dy*m.v*m.t,len=170*e,
+  gr=x.createLinearGradient(hx,hy,hx-dx*len,hy-dy*len),c=light?'110,30,170':'255,225,255';
+ gr.addColorStop(0,`rgba(${c},.95)`);gr.addColorStop(1,`rgba(${c},0)`);
+ x.globalAlpha=l.k*e;x.strokeStyle=gr;x.lineWidth=1.8;x.lineCap='round';
+ x.beginPath();x.moveTo(hx,hy);x.lineTo(hx-dx*len,hy-dy*len);x.stroke();
+ x.drawImage(l.s.sky[0],hx-8,hy-8,16,16);
+}
+function paint(dt){
+ x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);
+ x.globalCompositeOperation=light?'source-over':'lighter';
+ L.forEach((l,i)=>{
+  const want=i===cur?1:0;
+  l.k=calm.matches?want:l.k+(want-l.k)*(1-Math.exp(-dt*2.8));
+  if(!want&&l.k<.01){L.delete(i);return}
+  const c=l.c,m=60,w=W+2*m,h=H+2*m;
+  if(c.galaxy)space(l,dt);
+  if(c.fire)fire(l,dt);
+  for(const p of l.p){
+   p.u+=p.vx*dt/w;p.v+=p.vy*dt/h;p.u-=Math.floor(p.u);p.v-=Math.floor(p.v);
+   const px=p.u*w-m+Math.sin(T*p.f+p.ph)*c.sw*(.4+p.z),py=p.v*h-m,
+    wave=.5+.5*Math.sin(T*p.tf+p.tp);
+   let a=l.k*p.a*(1-c.tw+c.tw*wave);
+   if(c.rise)a*=Math.max(0,Math.min(1,(1-p.v)*7,p.v*1.7));
+   const d=p.bok?p.r*2:p.r*(light?9:7);
+   x.globalAlpha=a;x.drawImage(p.bok?l.s.bok:l.s.warm?l.s.warm[p.h]:l.s.dot,px-d/2,py-d/2,d,d);
+   if(p.gl){const e=Math.pow(wave,10);if(e>.02){const s=p.r*14*(.6+.4*e);x.globalAlpha=l.k*e*.85;x.drawImage(l.s.star,px-s/2,py-s/2,s,s)}}
+  }
+ });
+ x.globalAlpha=1;
+}
+function frame(now){
+ const dt=last?Math.min(.05,Math.max(0,(now-last)/1000)):0;last=now;T+=dt;
+ paint(dt);
+ raf=L.size?requestAnimationFrame(frame):0;
+}
+function run(){
+ if(calm.matches){cancelAnimationFrame(raf);raf=0;paint(0)}
+ else if(!raf&&L.size){last=0;raf=requestAnimationFrame(frame)}
+}
+function sync(){
+ const i=document.body.classList.contains('arena')?[...bga.children].findIndex(e=>e.classList.contains('on')):-1;
+ cur=CFG[i]?i:-1;
+ if(cur>=0&&!L.has(cur)&&W)L.set(cur,layer(cur));
+ run();
+}
+function theme(){
+ const v=root.dataset.theme?root.dataset.theme==='light':lightQ.matches;
+ if(v===light)return;
+ light=v;L.forEach((l,i)=>l.s=sprites(i));run();
+}
+function size(){
+ W=cv.clientWidth;H=cv.clientHeight;D=Math.min(2,devicePixelRatio||1);
+ cv.width=Math.round(W*D);cv.height=Math.round(H*D);
+ if(cur>=0&&!L.has(cur))sync();
+ paint(0);
+}
+theme();size();sync();
+new ResizeObserver(size).observe(cv);
+const mo=new MutationObserver(sync);
+mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+mo.observe(bga,{subtree:true,attributes:true,attributeFilter:['class']});
+new MutationObserver(theme).observe(root,{attributes:true,attributeFilter:['data-theme']});
+lightQ.addEventListener&&lightQ.addEventListener('change',theme);
+calm.addEventListener&&calm.addEventListener('change',run);
+})();
 </script>
 </body>
 </html>
