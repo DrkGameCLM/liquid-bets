@@ -889,7 +889,7 @@ const R=[
 {n:'Etherium',w:.5,k:'tke',e:1,a:'#19e3c3',b:'#d9fffb',c:'#07625f',g:'#5cf0e6',tt:'repeating-radial-gradient(circle,rgba(255,255,255,.22) 0 2px,transparent 2px 8px)',pay:[[45,400000,800000],[35,800000,1600000],[20,1600000,3200000]]},
 {n:'Oblivion',w:.2,k:'tkv',e:1,a:'#2a1566',b:'#8f6bff',c:'#04010d',g:'#7a4dff',tt:'none',pay:[[45,800000,1600000],[35,1600000,3200000],[20,3200000,6400000]]},
 {n:'Oméga',w:.1,k:'tkx',e:1,a:'#ff3b1f',b:'#ffe0a0',c:'#5c0a00',g:'#ff6a2a',tt:'repeating-conic-gradient(rgba(255,214,120,.3) 0 6deg,transparent 6deg 12deg)',pay:[[45,1600000,3200000],[35,3200000,6400000],[20,6400000,12800000]]},
-{n:'Suprématie',w:.05,k:'tkz',e:1,a:'#ffd24a',b:'#ffffff',c:'#8a5a00',g:'#fff0a0',tt:'repeating-conic-gradient(rgba(255,255,255,.28) 0 1deg,rgba(150,95,0,.14) 1deg 2deg)',pay:[[45,3200000,6400000],[35,6400000,12800000],[20,12800000,252000000]]}];
+{n:'Suprématie',w:.05,k:'tkz',e:1,a:'#ffd24a',b:'#ffffff',c:'#8a5a00',g:'#fff0a0',tt:'repeating-conic-gradient(rgba(255,255,255,.28) 0 1deg,rgba(150,95,0,.14) 1deg 2deg)',pay:[[45,3200000,6400000],[35,6400000,12800000],[20,12800000,25200000]]}];
 const RS=R.reduce((t,r)=>t+r.w,0),wp=i=>{const x=R[i].w/RS*100;return x.toFixed(x<1?2:1).replace('.',',')};
 /* Quêtes : 5 à la fois, identiques pour tous les joueurs, renouvelées toutes les 30 min (voir QH ; l’horloge tourne même hors connexion).
    k = type (g gains · m5 / m10 multiplicateur obtenu · p paris joués), g = objectif, et une récompense parmi :
