@@ -449,6 +449,13 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 .bqr{display:flex;align-items:center;gap:18px;margin-bottom:6px}.bqr svg{width:116px;height:116px;flex:none;transform:rotate(-90deg)}
 .bqr circle{fill:none;stroke-width:9;stroke-linecap:round}.bqr .bq0{stroke:var(--bd)}.bqr .bq1{stroke:url(#bqgr);stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset 1s linear}
 .bqa{min-width:0;display:grid;gap:2px}.bqa b{font-size:clamp(28px,5vw,42px);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.bqa b::after{content:' ◆';color:var(--o1)}.tile.cur{outline:2px solid var(--o1);outline-offset:-2px}
+.csf{display:flex;gap:16px;align-items:center;margin:32px 0 14px;border:1px solid rgba(106,168,255,.5);background:linear-gradient(135deg,rgba(94,224,208,.18),rgba(106,168,255,.1))}
+.csf-i{flex:none;width:66px;height:66px;border-radius:20px;display:grid;place-items:center;font-size:34px;background:linear-gradient(135deg,#5ee0d0,#6aa8ff);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.csf h2{margin:0 0 6px;font-size:clamp(22px,4.2vw,30px);line-height:1.15}.csf h2 small{font-size:.55em;font-weight:600;opacity:.8;white-space:nowrap}
+.csf p{margin:0 0 12px}.csf-b{display:flex;flex-wrap:wrap;gap:8px}
+.csf-b span{padding:6px 12px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid var(--bd);background:rgba(255,255,255,.08)}
+.csf-b .a{border-color:rgba(106,168,255,.7)}.csf-b .b{border-color:rgba(245,158,11,.7)}.csf-b .c{border-color:rgba(22,163,74,.75);background:rgba(22,163,74,.16)}
+@media(max-width:520px){.csf{align-items:flex-start;gap:12px}.csf-i{width:50px;height:50px;font-size:26px;border-radius:15px}}
 #bqmd.on,#bqmw.on{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.05) 60%),var(--c,#5b6cff);color:#fff}
 .unt{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;width:min(92vw,460px);padding:12px 14px 12px 16px;border-radius:22px;animation:unin .6s cubic-bezier(.2,1.2,.3,1) both}.unt.out{animation:unout .4s ease forwards}
 .uni{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--o2),var(--o1));box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 6px 16px -4px var(--o1)}
@@ -695,10 +702,19 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
 .lnc p+p,.lnx p+p{margin-top:8px}
 .lnl{display:block;margin:12px 0 6px}
 .lnc .bt,.lnx .bt,.mh[data-lnm]~.bt{margin-top:12px}
-.hsw{display:grid;gap:14px}.hsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;align-items:start}
-.hspw{display:flex;gap:4px;margin:8px 0 10px}.hsp{flex:1;height:8px;border-radius:99px;background:var(--g2);border:1px solid var(--bd)}
-.hsc .hsp.on{background:linear-gradient(90deg,#e11d48,#f59e0b);border-color:transparent}.hsc.pr .hsp.on{background:linear-gradient(90deg,#16a34a,#6aa8ff);border-color:transparent}
-.hsc .bt,.hsr .bt{margin-top:12px}.hsc p+p,.hsr p+p{margin-top:8px}
+.hsw{display:grid;gap:14px}.hsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px;align-items:start}
+.hsrow{display:flex;gap:16px;align-items:stretch;margin-top:12px}.hsbody{flex:1;min-width:0;display:grid;gap:10px;align-content:start}
+.hsbody .lnt{margin:0}.hsbody p{margin:0}.hsbody .in{width:100%}
+.hsv{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:62px;outline:none;user-select:none;-webkit-user-select:none}
+.hsv:focus-visible .hsv-h{box-shadow:0 0 0 4px rgba(106,168,255,.55)}
+.hsv-t{position:relative;width:16px;height:270px;margin:14px 0;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid var(--bd);cursor:ns-resize;touch-action:none}
+.hsv-f{position:absolute;left:0;right:0;bottom:0;height:var(--v);border-radius:99px;background:linear-gradient(0deg,#f59e0b,#e11d48)}
+.hsc.pr .hsv-f{background:linear-gradient(0deg,#6aa8ff,#16a34a)}
+.hsv-h{position:absolute;left:50%;bottom:var(--v);width:32px;height:32px;border-radius:50%;transform:translate(-50%,50%);background:radial-gradient(circle at 35% 30%,#fff,#dfe7ff 55%,#aab8e8);border:3px solid #e11d48;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.hsc.pr .hsv-h{border-color:#2563eb}
+.hsv-t em{position:absolute;left:30px;transform:translateY(50%);font-style:normal;font-weight:600;font-size:11px;line-height:1;opacity:.7;pointer-events:none}
+.hsv-t em::before{content:'';position:absolute;left:-12px;top:50%;width:8px;height:1px;background:currentColor;opacity:.6}
+.hsb{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);background:rgba(255,255,255,.1);color:inherit;font-weight:700;font-size:18px;line-height:1;cursor:pointer}
 .hsh{display:grid;gap:8px;margin-top:10px}.hsh .lbr{margin-top:0}.hsh .lbr>span:first-child{min-width:0;overflow-wrap:anywhere;font-size:14px}
 </style>
 </head>
@@ -784,12 +800,12 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
  <!-- ═ BRAQUAGE ═ -->
  <section class="v" id="v-hst">
   <h1>Braquage</h1>
-  <p class="mu" style="margin:-8px 4px 16px">Payez pour améliorer votre niveau de braquage et tentez de voler une partie de la banque d’un autre joueur. Investissez aussi dans la protection de votre banque : elle réduit les risques, mais retombe à 0 à chaque braquage réussi contre vous.</p>
+  <p class="mu" style="margin:-8px 4px 16px">Choisissez un niveau de braquage et un butin estimé : vous ne payez qu’au lancement, et votre niveau retombe à 0 après chaque braquage. Activez aussi une protection pour votre banque : elle retombe à 0 dès que vous subissez un braquage, quelle qu’en soit l’issue.</p>
   <div id="hsbox"></div>
  </section>
  <section class="v" id="v-bank">
   <h1>Banque</h1>
-  <p class="mu" style="margin:-8px 4px 16px">Placez des jetons en banque : ils rapportent des intérêts chaque heure, même quand le site est fermé. Plus la somme placée est grande, plus le taux baisse (de 3 % à 0,025 % par tranche). La banque est limitée à 50 M ◆ : une fois la limite atteinte, les intérêts s’arrêtent.</p>
+  <p class="mu" style="margin:-8px 4px 16px">Placez des jetons en banque : ils rapportent des intérêts chaque heure, même quand le site est fermé. Plus la somme placée est grande, plus le taux baisse (de 3 % à 0,025 % par tranche). La banque est limitée à 50 M ◆ : une fois la limite atteinte, les intérêts s’arrêtent. Plus bas, le coffre-fort accepte autant de jetons que vous voulez, sans intérêt, et ne peut pas être braqué.</p>
   <div class="two">
    <div class="glass p">
     <h2>Votre épargne</h2>
@@ -812,6 +828,29 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
   <div class="tiles" id="bqz"></div>
   <h2 style="margin:22px 4px 0">Projection</h2>
   <div class="tiles" id="bqp"></div>
+ <div class="glass p csf">
+   <div class="csf-i" aria-hidden="true">🔒</div>
+   <div>
+    <h2>Coffre-fort <small>· banque sans intérêt</small></h2>
+    <p class="mu">Un deuxième compte pour mettre votre argent à l’abri : déposez-en autant que vous voulez, personne ne peut vous le voler. En contrepartie, il ne rapporte aucun intérêt.</p>
+    <div class="csf-b"><span class="a">♾ Aucune limite de dépôt</span><span class="b">0 % d’intérêt</span><span class="c">🛡 Impossible à braquer</span></div>
+   </div>
+  </div>
+  <div class="two">
+   <div class="glass p">
+    <h2>Votre coffre</h2>
+    <div class="bqa"><small class="mu">Dans le coffre-fort</small><b id="cfv">0</b><span class="mu sm" id="cfn"></span></div>
+    <div class="tiles" style="grid-template-columns:1fr 1fr;margin:14px 0 0"><div class="glass tile"><small class="mu">Intérêts</small><b>Aucun</b></div><div class="glass tile"><small class="mu">Disponible</small><b id="cfd">0</b></div></div>
+   </div>
+   <div class="glass p">
+    <h2>Opération</h2>
+    <div class="chips" style="margin:0 0 12px"><button class="chip on" id="cfmd" data-a="cfm" data-v="d">Déposer</button><button class="chip" id="cfmw" data-a="cfm" data-v="w">Retirer</button></div>
+    <p class="mu sm" id="cfi" style="margin-bottom:10px"></p>
+    <div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="cfx" type="number" inputmode="numeric" min="1" step="100" placeholder="Montant" aria-label="Montant"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div>
+    <div class="q4"><button class="btn s" data-a="cfq" data-v=".25">25 %</button><button class="btn s" data-a="cfq" data-v=".5">50 %</button><button class="btn s" data-a="cfq" data-v=".75">75 %</button><button class="btn s" data-a="cfq" data-v="1">Tout</button></div>
+    <button class="btn" id="cfg" data-a="cfg" style="width:100%;margin-top:6px">Déposer au coffre</button>
+   </div>
+  </div>
  </section>
  <section class="v" id="v-upd">
   <h1>Mises à jour</h1>
@@ -948,7 +987,7 @@ let qSl=qSlot();
 function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick();xTick();evTick();hsTick()}
 
 /* ═══════════════ ÉTAT + PERSISTANCE (localStorage, sauvegarde à chaque action) ═══════════════ */
-const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,us:null,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
+const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,us:null,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},cf:0,rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
 function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.rv=o.rv||1;d.st=Object.assign(def().st,o.st);d.cg=CAT.map((_,i)=>(o.cg&&o.cg[i])||0);rvMig(d)}}catch(e){}return d}
 let S=load(),busy=0,wb=0,am=0,sel=0,admSel=0,admBo=2,admMu='noel',adminOK=0;
 const saveLocal=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}};
@@ -1181,7 +1220,7 @@ function login(){
  if(++a.f>=5){a.u=Date.now()+60000;a.f=0}save();pe.textContent='Mot de passe incorrect.';
 }
 /* Panneau complet, accessible uniquement après saisie du mot de passe */
-function admPanel(){adminOK=1;openM(`<div class="mh"><h2>⚙ Administration</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div>${admTargets()}<p class="mu sm" id="asm" style="margin:-6px 0 12px"></p>${OWN?`<button class="btn big" data-a="evo" style="margin:0 0 18px;--c:#ff9f5a">🎉 Événements spéciaux</button>`:`<p class="mu sm" style="margin:0 0 16px">🎉 Événements : connectez-vous avec le compte administrateur pour les gérer.</p>`}<h2>Jetons</h2><div class="inv sm4">${R.map((r,i)=>`<div class="glass it${i==admSel?' on':''}" style="--g:${r.g}" data-a="ar" data-v="${i}">${tk(i,52)}<span class="sm">${r.n}</span></div>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="aq" type="number" min="1" max="999" value="1" aria-label="Quantité"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="ag">Attribuer</button><button class="btn s" data-a="ar2">Retirer</button></span></div><h2>Tours de roue</h2><div class="bt ad"><button class="btn s" data-a="as" data-v="1">+1</button><button class="btn s" data-a="as" data-v="5">+5</button><button class="btn s" data-a="as" data-v="-1">−1</button></div><h2>Boosts</h2><div class="chips" id="abc" style="margin:0 0 8px">${[2,4,8,16].map(m=>`<button class="chip${m==admBo?' on':''}" data-a="abs" data-v="${m}">×${m}</button>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="abq" type="number" min="1" max="999" value="1" aria-label="Quantité de boosts"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="abg">Attribuer</button><button class="btn s" data-a="abr">Retirer</button></span></div><p class="mu sm" id="abi" style="margin:6px 0 0"></p><h2>Mutations</h2><div class="chips" id="amc" style="margin:0 0 8px">${Object.keys(MUT).map(k=>`<button class="chip${k==admMu?' on':''}" data-a="ams" data-v="${k}">${MUT[k].ic} ${MUT[k].n}</button>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="amq" type="number" min="1" max="999" value="1" aria-label="Quantité de mutations"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="amg">Attribuer</button><button class="btn s" data-a="amr">Retirer</button></span></div><p class="mu sm" id="ami" style="margin:6px 0 0"></p><h2>Gemmes</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="agq" type="number" min="1" max="999" value="1" aria-label="Quantité de gemmes"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="agg">Attribuer</button><button class="btn s" data-a="agr">Retirer</button></span></div><p class="mu sm" id="agi" style="margin:6px 0 0"></p><p class="mu sm" style="margin:4px 0 0">Seule l’administration peut donner ou retirer des gemmes. Chaque gemme placée par le joueur sur une issue ajoute exactement 5 points de probabilité à cette issue.</p><h2>Solde</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="ab" type="number" min="0" step="10000" value="100000" aria-label="Montant"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn s" data-a="ab" data-v="+">Ajouter</button><button class="btn s" data-a="ab" data-v="-">Retirer</button><button class="btn s" data-a="ab" data-v="=">Définir</button></span></div><h2>Données</h2><div class="bt"><button class="btn s" data-a="hc">Vider l’historique</button><button class="btn s" data-a="rs" style="color:var(--ko)">Réinitialiser la partie</button></div>`);asm()}
+function admPanel(){adminOK=1;openM(`<div class="mh"><h2>⚙ Administration</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div>${admTargets()}<p class="mu sm" id="asm" style="margin:-6px 0 12px"></p>${OWN?`<button class="btn big" data-a="evo" style="margin:0 0 18px;--c:#ff9f5a">🎉 Événements spéciaux</button>`:`<p class="mu sm" style="margin:0 0 16px">🎉 Événements : connectez-vous avec le compte administrateur pour les gérer.</p>`}<h2>Jetons</h2><div class="inv sm4">${R.map((r,i)=>`<div class="glass it${i==admSel?' on':''}" style="--g:${r.g}" data-a="ar" data-v="${i}">${tk(i,52)}<span class="sm">${r.n}</span></div>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="aq" type="number" min="1" max="999" value="1" aria-label="Quantité"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="ag">Attribuer</button><button class="btn s" data-a="ar2">Retirer</button></span></div><h2>Tours de roue</h2><div class="bt ad"><button class="btn s" data-a="as" data-v="1">+1</button><button class="btn s" data-a="as" data-v="5">+5</button><button class="btn s" data-a="as" data-v="-1">−1</button></div><h2>Boosts</h2><div class="chips" id="abc" style="margin:0 0 8px">${[2,4,8,16].map(m=>`<button class="chip${m==admBo?' on':''}" data-a="abs" data-v="${m}">×${m}</button>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="abq" type="number" min="1" max="999" value="1" aria-label="Quantité de boosts"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="abg">Attribuer</button><button class="btn s" data-a="abr">Retirer</button></span></div><p class="mu sm" id="abi" style="margin:6px 0 0"></p><h2>Mutations</h2><div class="chips" id="amc" style="margin:0 0 8px">${Object.keys(MUT).map(k=>`<button class="chip${k==admMu?' on':''}" data-a="ams" data-v="${k}">${MUT[k].ic} ${MUT[k].n}</button>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="amq" type="number" min="1" max="999" value="1" aria-label="Quantité de mutations"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="amg">Attribuer</button><button class="btn s" data-a="amr">Retirer</button></span></div><p class="mu sm" id="ami" style="margin:6px 0 0"></p><h2>Gemmes</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="agq" type="number" min="1" max="999" value="1" aria-label="Quantité de gemmes"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="agg">Attribuer</button><button class="btn s" data-a="agr">Retirer</button></span></div><p class="mu sm" id="agi" style="margin:6px 0 0"></p><p class="mu sm" style="margin:4px 0 0">Seule l’administration peut donner ou retirer des gemmes. Chaque gemme placée par le joueur sur une issue ajoute exactement 5 points de probabilité à cette issue en 1re arène, puis 0,5 point de moins à chaque arène supérieure (1,5 point en 8e arène).</p><h2>Solde</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="ab" type="number" min="0" step="10000" value="100000" aria-label="Montant"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn s" data-a="ab" data-v="+">Ajouter</button><button class="btn s" data-a="ab" data-v="-">Retirer</button><button class="btn s" data-a="ab" data-v="=">Définir</button></span></div><h2>Données</h2><div class="bt"><button class="btn s" data-a="hc">Vider l’historique</button><button class="btn s" data-a="rs" style="color:var(--ko)">Réinitialiser la partie</button></div>`);asm()}
 const adm2=async fn=>{
  if(!adminOK)return;
  if(!admT||!PL[admT]){fn();save();render();asm();return}
@@ -1223,9 +1262,9 @@ function rPlay(){
  $('#bet').style.setProperty('--c',c.c);$('#cn').textContent=c.n;$('#cn').style.color=c.c;
  const r=$('#rng');r.min=a;r.max=b;r.step=c.st;$('#amt').step=c.st;$('#amt').min=a;$('#amt').max=b;setAmt(am||a);
  const W=gmW(),has=(S.gm||0)>0||gmSum(S.ga)>0;
- $('#odds').innerHTML=MUL.map((x,i)=>{const g=(S.ga||{})[i]||0;return `<div class="od${g?' gm':''}"><b>${mx(x[0])}</b>${OUT[i]}<br><span class="odp">${(W[i]*100).toFixed(1).replace('.',',')} %</span>${g?`<small class="odb">💎${g} · +${g*5} pts</small>`:''}${has?`<div class="odg"><button data-a="gmr" data-v="${i}"${g?'':' disabled'} aria-label="Reprendre une gemme">−</button><span>💎${g}</span><button data-a="gmu" data-v="${i}"${(S.gm||0)>0&&gmBase()[i]>0?'':' disabled'} aria-label="Placer une gemme">+</button></div>`:''}</div>`}).join('');
+ $('#odds').innerHTML=MUL.map((x,i)=>{const g=(S.ga||{})[i]||0;return `<div class="od${g?' gm':''}"><b>${mx(x[0])}</b>${OUT[i]}<br><span class="odp">${(W[i]*100).toFixed(1).replace('.',',')} %</span>${g?`<small class="odb">💎${g} · +${gmFm(g*gmPts())} pts</small>`:''}${has?`<div class="odg"><button data-a="gmr" data-v="${i}"${g?'':' disabled'} aria-label="Reprendre une gemme">−</button><span>💎${g}</span><button data-a="gmu" data-v="${i}"${(S.gm||0)>0&&gmBase()[i]>0?'':' disabled'} aria-label="Placer une gemme">+</button></div>`:''}</div>`}).join('');
  $('#gmst').textContent=has?`💎 ${S.gm||0} disponible${(S.gm||0)>1?'s':''}`:'';$('#gmst').style.display=has?'':'none';
- $('#gmnote').textContent=has?'Chaque gemme placée ajoute exactement 5 points de probabilité à l’issue choisie ; les autres issues se rééquilibrent (total : 100 %). Les gemmes placées sont consommées au prochain tour.':'';
+ $('#gmnote').textContent=has?`Dans l’arène ${c.n}, chaque gemme placée ajoute exactement ${gmFm(gmPts())} point${gmPts()>1?'s':''} de probabilité à l’issue choisie (5 points en 1re arène, 0,5 de moins à chaque arène supérieure) ; les autres issues se rééquilibrent (total : 100 %). Les gemmes placées sont consommées au prochain tour.`:'';
  const lk=S.bal<c.need,poor=S.bal<c.min;$('#go').disabled=lk||poor||!!busy;
  $('#hint').innerHTML=lk?`🔒 Ce salon demande d’avoir ${fm(c.need)} en poche (il vous manque ${fm(c.need-S.bal)}).`:poor?`Solde insuffisant : mise minimale ${fm(c.min)}.`:evN()>1?'🛡 Les cotes ci-dessus concernent la bulle principale ; les bulles bonus ne font jamais perdre (×0 et ×0,5 deviennent « Mise conservée »).':'';
  rRes();
@@ -1237,7 +1276,7 @@ function chart(){
  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="ch"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6aa8ff" stop-opacity=".5"/><stop offset="1" stop-color="#6aa8ff" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${l} ${W},${H}" fill="url(#gr)"/><polyline points="${l}" fill="none" stroke="#8ec5ff" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
 }
 function rDash0(){
- const s=S.st,bq=bqVal(S.bk),be=Math.floor((S.bk?S.bk.e:0)+(S.bk&&S.bk.a>0?bq-S.bk.a:0)),T=[['Solde actuel',fm(S.bal)],['En banque',fm(Math.floor(bq)),'+'+fm(be)+' d’intérêts'],['Fortune totale',fm(S.bal+Math.floor(bq))],['Gains cumulés',fm(s.gain)],['Pertes cumulées',fm(s.loss)],['Bilan net',sg(s.gain-s.loss)+' ◆','',s.gain-s.loss>0?'pos':s.gain-s.loss<0?'neg':''],['Parties jouées',f(s.g)],['Taux de réussite',s.g?(s.w/s.g*100).toFixed(1).replace('.',',')+' %':'—'],['Meilleur gain',fm(s.best)],['Meilleur multiplicateur',s.bm?mx(s.bm):'—'],['Plus grosse perte',fm(s.worst)],['Meilleure série',s.ms+' victoire'+(s.ms>1?'s':'')],['Pic de solde',fm(S.max)],['Jetons utilisés',f(S.tu),'+'+fm(S.tg)+' gagnés']];
+ const s=S.st,bq=bqVal(S.bk),be=Math.floor((S.bk?S.bk.e:0)+(S.bk&&S.bk.a>0?bq-S.bk.a:0)),T=[['Solde actuel',fm(S.bal)],['En banque',fm(Math.floor(bq)),'+'+fm(be)+' d’intérêts'],['Au coffre-fort',fm(Math.floor(+S.cf||0))],['Fortune totale',fm(S.bal+Math.floor(bq)+Math.floor(+S.cf||0))],['Gains cumulés',fm(s.gain)],['Pertes cumulées',fm(s.loss)],['Bilan net',sg(s.gain-s.loss)+' ◆','',s.gain-s.loss>0?'pos':s.gain-s.loss<0?'neg':''],['Parties jouées',f(s.g)],['Taux de réussite',s.g?(s.w/s.g*100).toFixed(1).replace('.',',')+' %':'—'],['Meilleur gain',fm(s.best)],['Meilleur multiplicateur',s.bm?mx(s.bm):'—'],['Plus grosse perte',fm(s.worst)],['Meilleure série',s.ms+' victoire'+(s.ms>1?'s':'')],['Pic de solde',fm(S.max)],['Jetons utilisés',f(S.tu),'+'+fm(S.tg)+' gagnés']];
  $('#tiles').innerHTML=T.map(t=>`<div class="glass tile"><small class="mu">${t[0]}</small><b class="${t[3]||''}">${t[1]}</b>${t[2]?`<small class="mu">${t[2]}</small>`:''}</div>`).join('');
  $('#chart').innerHTML=chart();
  $('#cgs').innerHTML=CAT.map((c,i)=>`<span class="chip sm"><i class="dot" style="background:${c.c}"></i>${c.n} : ${S.cg[i]}</span>`).join('');
@@ -1270,8 +1309,8 @@ function mvTi(first){document.querySelectorAll('nav').forEach(n=>{const t=n.quer
 function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.body.classList.toggle('arena',v=='play');document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v==v));mvTi();xNavScroll();entry(v);if(v=='upd')uSeen();lnBadge();scrollTo({top:0,behavior:'smooth'})}
 
 /* ═══════════════ ACTIONS (délégation d’événements : data-a="nom") ═══════════════ */
-const A={hsup:v=>hsUp(v),hsask:v=>hsAsk(v),hsgo:v=>hsGo(v),hsto:()=>{closeM();go('hst')},lnsend:lnSend,lnto:v=>{lnTo=v;rLoan()},lnq:v=>{const i=$('#lna');if(i)i.value=v},lnrq:v=>{const [id,p,r]=v.split('|'),i=$('#lnr-'+p+'-'+id);if(i){i.value=r;lnPrev(i)}},lnok:lnAccept,lnno:lnDecline,lnyes:lnConfirm,lnx:lnCancelAsk,lnx2:lnCancel,lnrp:lnRepayAsk,lnrp2:lnRepay,qds:()=>qdStart(),qdq:v=>qdQuick(v),qdp:()=>qdPlay(),qdc:()=>qdCash(),qdn:()=>qdNew(),qdh:()=>qdHist('all'),qdf:v=>qdHist(v),pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,gmu:gmUse,gmr:gmRet,mua:v=>modApply('k',v),mdb:v=>{const [m,...k]=v.split('|');modApply('b',m,k.join('|'))},mdm:v=>{const [m,...k]=v.split('|');modApply('k',m,k.join('|'))},xm:v=>{trM=v;rTrad()},xt:v=>{trT=v;rTrad()},xq:v=>{const i=$('#xq');if(i)i.value=Math.max(1,Math.floor(+i.max*v))},xop:v=>trOp(v=='+'?1:-1),xcf:v=>trConfirm(v!='0'),xcan:trCancelAsk,xcan2:trCancel,xinv:trInvite,xok:trAccept,xno:trDecline,xdone:xDoneClose,upub:uSave,ucan:uReset,uedit:uEdit,udel:uDel,udel2:uDel2,unv:()=>go('upd'),unx:uSeen,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,gok:giftClose,go,bet,spin,use:v=>use(v),close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
- cat:v=>{S.cat=+v;save();rPlay();pop($('#odds'));pop($('#cn'))},
+const A={hsprot:()=>hsProt(),hsask:()=>hsAsk(),hsgo:()=>hsGo(),hsto:()=>{closeM();go('hst')},hsstep:v=>{const q=String(v).split(':');hsSet(q[0],hsSl[q[0]]+(+q[1]))},hstg:v=>hsPick(v),hsamt:v=>hsQuick(+v),lnsend:lnSend,lnto:v=>{lnTo=v;rLoan()},lnq:v=>{const i=$('#lna');if(i)i.value=v},lnrq:v=>{const [id,p,r]=v.split('|'),i=$('#lnr-'+p+'-'+id);if(i){i.value=r;lnPrev(i)}},lnok:lnAccept,lnno:lnDecline,lnyes:lnConfirm,lnx:lnCancelAsk,lnx2:lnCancel,lnrp:lnRepayAsk,lnrp2:lnRepay,qds:()=>qdStart(),qdq:v=>qdQuick(v),qdp:()=>qdPlay(),qdc:()=>qdCash(),qdn:()=>qdNew(),qdh:()=>qdHist('all'),qdf:v=>qdHist(v),pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,gmu:gmUse,gmr:gmRet,mua:v=>modApply('k',v),mdb:v=>{const [m,...k]=v.split('|');modApply('b',m,k.join('|'))},mdm:v=>{const [m,...k]=v.split('|');modApply('k',m,k.join('|'))},xm:v=>{trM=v;rTrad()},xt:v=>{trT=v;rTrad()},xq:v=>{const i=$('#xq');if(i)i.value=Math.max(1,Math.floor(+i.max*v))},xop:v=>trOp(v=='+'?1:-1),xcf:v=>trConfirm(v!='0'),xcan:trCancelAsk,xcan2:trCancel,xinv:trInvite,xok:trAccept,xno:trDecline,xdone:xDoneClose,upub:uSave,ucan:uReset,uedit:uEdit,udel:uDel,udel2:uDel2,unv:()=>go('upd'),unx:uSeen,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,cfm:v=>{cfM=v;$('#cfx').value='';rSafe()},cfq:v=>{const m=cfMax();$('#cfx').value=Math.floor(m*v)||(m>0?1:0)},cfg:cfGo,gok:giftClose,go,bet,spin,use:v=>use(v),close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
+ cat:v=>{S.cat=+v;save();rPlay();rInv();pop($('#odds'));pop($('#cn'))},
  q:v=>{const [a,b]=lim();setAmt(a+(b-a)*v)},
  sel:v=>{sel=+v;rInv()},
  hist:()=>withV(()=>hist('all')),hf:v=>withV(()=>hist(v)),
@@ -1738,7 +1777,7 @@ function rBank(){if(!$('#bqv'))return;const b=S.bk,a=Math.floor(b.a),mx=bqMax(),
  x.max=mx;x.step=Math.max(1,Math.pow(10,Math.max(0,String(Math.floor(mx)).length-3)));
  $('#bqg').textContent=bqM=='d'?'Déposer':'Retirer';$('#bqg').disabled=mx<1;
  $('#bqp').innerHTML=[1,6,24].map(h=>{const v=Math.floor(bqGrow(b.a,h));return `<div class="glass tile"><small class="mu">Dans ${h} h</small><b>${a>0?fm(v):'—'}</b>${a>0?`<small class="mu">+${fm(v-a)}</small>`:''}</div>`}).join('');
- bqTiers(b.a);bqRing()}
+ bqTiers(b.a);bqRing();rSafe()}
 function bqGo(){bqAccrue();const mx=bqMax(),n=Math.floor(+$('#bqx').value||0);
  if(mx<1){toast(bqM=='d'?(S.bal>=1&&S.bk.a>=BQ.cap-1?`Banque pleine : la limite de ${fm(BQ.cap)} est atteinte.`:'Solde insuffisant.'):'Rien à retirer.');return}
  if(n<1||n>mx){toast(bqM=='d'&&n>mx&&n<=S.bal?`La banque est limitée à ${fm(BQ.cap)} : vous pouvez encore déposer ${fm(mx)}.`:`Choisissez un montant entre 1 et ${fm(mx)}.`);return}
@@ -1749,6 +1788,22 @@ function bqGo(){bqAccrue();const mx=bqMax(),n=Math.floor(+$('#bqx').value||0);
 function bqTick(){const b=S.bk;if(!b)return;
  if(b.a>0&&(!DB||evGot)&&Date.now()>=bqNext(b.t)){const g=bqAccrue();save();if(g>0)toast(`🏦 Intérêts reçus : +${fm(g)}`);rBank();return}
  bqRing()}
+
+/* ═══════════════ COFFRE-FORT : S.cf, sans limite, sans intérêt, hors de portée des braquages (seule la banque à intérêts S.bk peut être braquée) ═══════════════ */
+let cfM='d';
+const cfV=()=>Math.max(0,Math.floor(+S.cf||0)),cfMax=()=>cfM=='d'?Math.max(0,Math.floor(S.bal)):cfV();
+function rSafe(){const x=$('#cfx');if(!x)return;const c=cfV(),mx=cfMax();
+ kTw($('#cfv'),c);$('#cfn').textContent=c>0?'Protégé : sans intérêt, impossible à braquer':'Aucun jeton au coffre pour le moment';$('#cfd').textContent=fm(S.bal);
+ $('#cfmd').classList.toggle('on',cfM=='d');$('#cfmw').classList.toggle('on',cfM=='w');
+ $('#cfi').textContent=cfM=='d'?`Disponible : ${fm(S.bal)} · Aucune limite de dépôt`:`Dans le coffre : ${fm(c)}`;
+ x.max=mx;x.step=Math.max(1,Math.pow(10,Math.max(0,String(mx).length-3)));
+ $('#cfg').textContent=cfM=='d'?'Déposer au coffre':'Retirer du coffre';$('#cfg').disabled=mx<1}
+function cfGo(){const mx=cfMax(),n=Math.floor(+$('#cfx').value||0);
+ if(mx<1){toast(cfM=='d'?'Solde insuffisant.':'Le coffre est vide.');return}
+ if(n<1||n>mx){toast(`Choisissez un montant entre 1 et ${fm(mx)}.`);return}
+ if(cfM=='d'){S.bal-=n;S.cf=cfV()+n;toast(`🔒 ${fm(n)} placés au coffre-fort`)}
+ else{S.bal+=n;S.max=Math.max(S.max,S.bal);S.cf=Math.max(0,cfV()-n);toast(`🔓 ${fm(n)} retirés du coffre-fort`)}
+ $('#cfx').value='';balQuiet=1;save();render()}
 
 /* ═══════════════ CADEAUX : fenêtre centrale (3 s) quand l’administrateur crédite ce compte ═══════════════ */
 let gSh=0,gT=0;
@@ -2078,96 +2133,145 @@ async function lnRepay(id){const d=LN[id];closeM();if(lnBusy)return;
  catch(e){S.bal+=tot;balQuiet=1;save();render();lnErr(e)}
  lnBusy=0}
 
-/* ═══════════════ BRAQUAGE : attaquer la banque d’un autre joueur ═══════════════
+/* ═══════════════ BRAQUAGE (v2) : attaquer la banque d’un autre joueur ═══════════════
    Document « tables/hs_… » (même collection que les échanges : aucune règle à ajouter), champ hs:1.
-   L’attaquant tire le résultat, publie le document, puis CHAQUE côté applique sa part UNE seule fois (marques S.hs.ids) :
-   butin ou amende pour l’attaquant ; perte + protection remise à 0, ou amende reçue, pour le défenseur.
-   S.hs = {a : niveau de braquage, p : niveau de protection (0 à 10), cd : repos de l’attaquant, ids : parts déjà appliquées, s : statistiques}.
-   Équilibre : chance = 30 % + 5 pts × (braquage − protection), bornée de 5 à 85 % ; butin = pourcentage aléatoire de la banque
-   (2 + 0,5·niv à 8 + 2,5·niv %, réduit de 4 % par niveau de protection) ; échec = amende versée au défenseur. */
-const HS={max:10,cd:6e5,imm:9e5,min:1e4,mb:5e3,
- ca:[0,25e3,55e3,12e4,27e4,6e5,13e5,28e5,62e5,137e5,3e7],
- cp:[0,15e3,3e4,6e4,12e4,24e4,48e4,96e4,192e4,384e4,768e4],
- na:['Civil','Pickpocket','Rôdeur','Cambrioleur','Perceur de coffres','Faussaire','Hacker','Stratège','Chef de gang','Cerveau','Légende du crime'],
- np:['Aucune','Verrous renforcés','Caméras','Alarme','Coffre blindé','Vigiles','Gardes armés','Biométrie','Sas blindé','Bunker','Forteresse']};
-let HSD={},hsUn=null,hsBusy=0,hsWarn=0,hsDirty=0;
-const hsN=x=>Math.max(0,Math.floor(+x||0)),hsP=x=>String(+(+x).toFixed(1)).replace('.',','),hsU=()=>rnd(1e6)/1e6,
+   L’attaquant choisit un niveau (0-20, barre verticale) et un butin estimé, puis PAIE seulement au lancement ; il tire le résultat,
+   publie le document, et CHAQUE côté applique sa part UNE seule fois (marques S.hs.ids).
+   Après un braquage, le niveau de braquage retombe à 0 ; la protection de la cible retombe à 0 quelle que soit l’issue.
+   S.hs = {p : protection active (0-20, payée à l’activation), cd : repos, ids : parts appliquées, s : statistiques, v : version}.
+   Chance (continue, de 2 à 95 %) = 2 % + 93 % × σ(z), z = 1 + 0,17·(niveau − protection) − 9·(butin ÷ banque) − 0,45·log10(butin ÷ 1000) ÷ 4. */
+const HS={max:20,cd:6e5,imm:9e5,min:1e4,tmin:1e3,cap:.5,
+ na:['Civil','Pickpocket','Rôdeur','Chapardeur','Cambrioleur','Perceur de serrures','Perceur de coffres','Faussaire','Escroc','Saboteur','Hacker','Stratège','Chef d’équipe','Chef de gang','Cerveau','Architecte du crime','Parrain','Fantôme','Légende du crime','Roi du braquage','Empereur du crime'],
+ np:['Aucune','Verrou','Verrous renforcés','Judas','Caméras','Alarme','Détecteurs','Coffre blindé','Porte blindée','Vigile','Vigiles armés','Chiens de garde','Biométrie','Sas blindé','Mur d’enceinte','Bunker','Cryptage','Drones','Forteresse','Citadelle','Inviolable']};
+let HSD={},hsUn=null,hsBusy=0,hsWarn=0,hsDirty=0,hsSl={a:0,p:0},hsTg='',hsAmt=0,hsAuto=1,hsPI=-1;
+const hs3=x=>{if(!(x>0))return 0;const m=Math.pow(10,Math.floor(Math.log10(x))-2);return Math.round(x/m)*m},
+ hsCa=L=>L>0?hs3(1e4*Math.pow(1.45,L-1)):0,
+ hsCp=L=>L>0?hs3(5e3*Math.pow(1.4,L-1)):0,
+ hsN=x=>Math.max(0,Math.floor(+x||0)),hsP=x=>String(+(+x).toFixed(1)).replace('.',','),hsU=()=>rnd(1e6)/1e6,
  hsT=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},
- hsL=s=>{const h=s.hs||(s.hs={});h.a=cl(Math.floor(+h.a||0),0,HS.max);h.p=cl(Math.floor(+h.p||0),0,HS.max);h.cd=+h.cd||0;if(!Array.isArray(h.ids))h.ids=[];h.s=Object.assign({w:0,l:0,g:0,f:0,r:0,x:0,d:0,y:0},h.s);return h},
- hsCh=(a,p)=>cl(.30+.05*(a-p),.05,.85),
- hsRg=(a,p)=>{const k=1-.04*p;return[(2+.5*a)*k,(8+2.5*a)*k]},
+ hsL=s=>{const h=s.hs||(s.hs={});h.a=0;h.p=cl(Math.floor(+h.p||0),0,HS.max);h.cd=+h.cd||0;if(!Array.isArray(h.ids))h.ids=[];h.s=Object.assign({w:0,l:0,g:0,f:0,r:0,x:0,d:0,y:0,c:0},h.s);return h},
+ hsCh=(A,P,T,B)=>{const rel=cl(T/Math.max(B,1),0,1),ab=Math.log10(Math.max(T,1e3)/1e3)/4,z=1+.17*(A-P)-9*rel-.45*ab;return .02+.93/(1+Math.exp(-z))},
+ hsRgL=(T,P)=>[T*.75*(1-.012*P),T*1.25*(1-.012*P)],
  hsDone=k=>hsL(S).ids.includes(k),hsMark=k=>{const a=hsL(S).ids;if(!a.includes(k))a.push(k)},
  hsMine=()=>Math.max(0,...Object.values(HSD).filter(d=>d.hsA===ME).map(d=>d.ts||0)),
+ hsTgs=()=>Object.keys(PL).filter(i=>i!==ME),
  hsErr=e=>toast(e&&e.code=='permission-denied'?'⚠ Braquage refusé par Firebase : les documents « tables » doivent être autorisés (règles Firestore).':'⚠ Braquage impossible pour le moment, réessayez.');
-/* État réel d’un joueur : on retire ce que les braquages publiés mais pas encore appliqués par lui lui ont déjà pris (protection à 0, banque réduite) */
+/* Ancien système (niveaux achetés de façon permanente) : remboursement unique, puis remise à zéro */
+function hsMig(){const h=hsL(S);if(h.v===2)return 0;const OA=[0,25e3,55e3,12e4,27e4,6e5,13e5,28e5,62e5,137e5,3e7],OP=[0,15e3,3e4,6e4,12e4,24e4,48e4,96e4,192e4,384e4,768e4],oa=cl(Math.floor(+h.oa||0),0,10);
+ let r=0;for(let i=1;i<=Math.min(h.p,10);i++)r+=OP[i];for(let i=1;i<=oa;i++)r+=OA[i];h.v=2;h.p=0;if(r){S.bal+=r;balQuiet=1}return r}
+/* État réel d’un joueur : on retire l’effet des braquages publiés mais pas encore appliqués par lui (protection à 0, banque réduite) */
 function hsEff(uid){const n=uid===ME?S:PL[uid]&&PL[uid].n;if(!n)return null;const h=hsL(n);let p=h.p,bank=bqVal(n.bk),last=0;
- Object.values(HSD).forEach(d=>{if(d.hsB!==uid||!d.ok)return;last=Math.max(last,d.ts||0);if(!h.ids.includes(d.id+':b')){p=0;bank-=hsN(d.amt)}});
+ Object.values(HSD).forEach(d=>{if(d.hsB!==uid)return;last=Math.max(last,d.ts||0);if(!h.ids.includes(d.id+':b')){p=0;if(d.ok)bank-=hsN(d.amt)}});
  return{p,bank:Math.max(0,bank),im:last+HS.imm>nowS()?last+HS.imm:0,on:isOn(uid)}}
 /* Pourquoi un braquage est impossible : {m : message, t : heure de fin éventuelle} ou null */
-function hsBlock(uid){if(!DB||!ME)return{m:'Connectez-vous pour braquer un autre joueur.'};
- const h=hsL(S),e=hsEff(uid);if(!e)return{m:'Joueur introuvable.'};
- if(h.a<1)return{m:'Améliorez d’abord votre niveau de braquage.'};
- const cd=Math.max(h.cd,hsMine()+HS.cd);if(cd>nowS())return{m:'Votre équipe se repose :',t:cd};
- if(e.im)return{m:'Banque sous surveillance renforcée :',t:e.im};
+function hsBlock(uid,A,T){if(!DB||!ME)return{m:'Connectez-vous pour braquer un autre joueur.'};
+ const e=uid&&hsEff(uid);if(!e)return{m:'Aucun joueur à braquer.'};
+ const cd=Math.max(hsL(S).cd,hsMine()+HS.cd);if(cd>nowS())return{m:'Votre équipe se repose :',t:cd};
+ if(e.im)return{m:'Banque en alerte après un braquage :',t:e.im};
  if(e.bank<HS.min)return{m:`Banque trop peu garnie (minimum ${fm(HS.min)}).`};
- if(S.bal<HS.mb)return{m:`Il faut au moins ${fm(HS.mb)} en poche (caution de l’amende).`};
+ if(A<1)return{m:'Choisissez un niveau de braquage avec la barre verticale.'};
+ const Tm=Math.floor(e.bank*HS.cap);if(!(T>=HS.tmin&&T<=Tm))return{m:`Butin estimé : entre ${fm(HS.tmin)} et ${fm(Tm)}.`};
+ const c=hsCa(A);if(S.bal<c)return{m:`Il vous manque ${fm(c-S.bal)} pour ce niveau.`};
  return null}
-function hsAsk(uid){const b=hsBlock(uid);if(b)return toast(b.m+(b.t?' '+hsT(b.t-nowS()):''));
- const h=hsL(S),e=hsEff(uid),ch=hsCh(h.a,e.p),[lo,hi]=hsRg(h.a,e.p);
- openM(`<div class="mh"><h2>⚔ Braquer ${esc(nm(uid))} ?</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div>${lnTiles([['Chance de réussite',hsP(ch*100)+' %',1],['Butin possible',hsP(lo)+' – '+hsP(hi)+' %'],['Banque visée',fm(Math.floor(e.bank))],['Protection adverse','Niv. '+e.p]])}<p class="mu sm" style="margin-bottom:14px">En cas d’échec, vous payez une amende (15 à 35 % du butin visé, au plus 30 % de votre solde) versée à ${esc(nm(uid))}. Ensuite, votre équipe se repose ${HS.cd/6e4} min.</p><div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn s" data-a="close">Annuler</button><button class="btn" style="--c:#e11d48" data-a="hsgo" data-v="${esc(uid)}">Lancer le braquage</button></div>`)}
-async function hsGo(uid){closeM();if(hsBusy)return;const b=hsBlock(uid);if(b)return toast(b.m+(b.t?' '+hsT(b.t-nowS()):''));
+function hsPlan(){const e=hsEff(hsTg),A=hsSl.a,T=hsAmt,B=e.bank,c=hsCa(A),[lo,hi]=hsRgL(T,e.p);
+ return{e,A,T,B,c,lo,hi,ch:hsCh(A,e.p,T,B),fm:Math.min(Math.max(.35*T,.5*hsCp(e.p)),Math.max(0,S.bal-c)*.5)}}
+function hsAsk(){const b=hsBlock(hsTg,hsSl.a,hsAmt);if(b)return toast(b.m+(b.t?' '+hsT(b.t-nowS()):''));const x=hsPlan();
+ openM(`<div class="mh"><h2>⚔ Braquer ${esc(nm(hsTg))} ?</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div>${lnTiles([['Niveau choisi',x.A+' · '+HS.na[x.A]],['Coût payé maintenant','−'+fm(x.c),1],['Butin estimé',fm(x.T)],['Chance de réussite',hsP(x.ch*100)+' %',1],['Butin réel si réussite',fm(Math.floor(x.lo))+' – '+fm(Math.floor(x.hi))],['Amende maximale si échec',fm(Math.floor(x.fm))]])}<p class="mu sm" style="margin-bottom:14px">Le coût est prélevé dès le lancement, quelle que soit l’issue, puis votre niveau de braquage retombe à 0. La protection de ${esc(nm(hsTg))} retombera aussi à 0.</p><div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn s" data-a="close">Annuler</button><button class="btn" style="--c:#e11d48" data-a="hsgo">Payer ${fm(x.c)} et lancer</button></div>`)}
+async function hsGo(){closeM();if(hsBusy)return;const b=hsBlock(hsTg,hsSl.a,hsAmt);if(b)return toast(b.m+(b.t?' '+hsT(b.t-nowS()):''));
  hsBusy=1;
- try{const h=hsL(S),e=hsEff(uid),ch=hsCh(h.a,e.p),[lo,hi]=hsRg(h.a,e.p),pct=lo+(hi-lo)*(hsU()+hsU())/2,pot=Math.floor(e.bank*pct/100),ok=hsU()<ch,
-   fine=ok?0:Math.min(Math.floor(pot*(.15+.2*hsU())),Math.floor(S.bal*.3)),id='hs_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36),
-   d={id,hs:1,hsA:ME,hsB:uid,na:MYNAME,nb:nm(uid),ts:nowS(),ok,la:h.a,pb:e.p,ch:Math.round(ch*1000)/10,pc:Math.round(pct*100)/100,amt:ok?pot:0,fine};
-  h.cd=nowS()+HS.cd;
+ try{const x=hsPlan(),ok=hsU()<x.ch,loot=ok?Math.min(Math.floor(x.T*(.75+.5*hsU())*(1-.012*x.e.p)),Math.floor(x.B)):0,
+   fine=ok?0:Math.floor(Math.min(Math.max(x.T*(.15+.2*hsU()),.5*hsCp(x.e.p)),Math.max(0,S.bal-x.c)*.5)),
+   id='hs_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36),
+   d={id,hs:1,hsA:ME,hsB:hsTg,na:MYNAME,nb:nm(hsTg),ts:nowS(),ok,la:x.A,pb:x.e.p,T:x.T,ch:Math.round(x.ch*1e4)/100,amt:loot,pc:Math.round(loot/Math.max(x.B,1)*1e4)/100,fine,cost:x.c};
   await DB.doc('tables/'+id).set(d);
-  HSD[id]=d;hsDirty=1;hsSweep();hsResult(d)}
+  hsL(S).cd=nowS()+HS.cd;hsSl.a=0;hsAuto=1;
+  HSD[id]=d;hsDirty=1;hsSweep();hsResult(d);hsPaint()}
  catch(x){hsErr(x)}
  hsBusy=0}
-function hsResult(d){const ok=d.ok;
- openM(`<div class="mh"><h2>${ok?'💰 Braquage réussi !':'🚨 Braquage raté…'}</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><p>${ok?`Vous avez dérobé <b>${hsP(d.pc)} %</b> de la banque de <b>${esc(d.nb)}</b>.`:`<b>${esc(d.nb)}</b> a repoussé votre équipe.`}</p>${lnTiles(ok?[['Butin','+'+fm(d.amt),1],['Pourcentage',hsP(d.pc)+' %'],['Chance',hsP(d.ch)+' %']]:[['Amende','−'+fm(d.fine),1],['Chance',hsP(d.ch)+' %']])}<p class="mu sm">${ok?'Sa protection retombe à 0 et sa banque est surveillée un moment.':`L’amende est versée à ${esc(d.nb)}.`}</p>`)}
-function hsHit(x,d){openM(`<div class="mh"><h2>🚨 Banque braquée !</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><p><b>${esc(d.na)}</b> a dérobé <b>${fm(x)}</b> dans votre banque (${hsP(d.pc)} %).</p><p class="mu sm" style="margin:8px 0 14px">Votre protection est retombée à 0 : investissez de nouveau pour sécuriser votre banque.</p><div class="chips" style="margin:0"><button class="btn" data-a="hsto">Sécuriser ma banque</button><button class="btn s" data-a="close">Plus tard</button></div>`)}
-function hsUp(k){const h=hsL(S),a=k=='a',lv=a?h.a:h.p;if(lv>=HS.max)return toast('Niveau maximal atteint.');
- const c=(a?HS.ca:HS.cp)[lv+1];if(S.bal<c)return toast(`Il vous manque ${fm(c-S.bal)}.`);
- S.bal-=c;if(a)h.a++;else h.p++;balQuiet=1;save();render();toast(a?`⚔ Niveau de braquage ${h.a} : ${HS.na[h.a]}`:`🛡 Protection niveau ${h.p} : ${HS.np[h.p]}`)}
+function hsResult(d){const ok=d.ok,net=d.amt-d.cost;
+ openM(`<div class="mh"><h2>${ok?'💰 Braquage réussi !':'🚨 Braquage raté…'}</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><p>${ok?`Vous avez dérobé <b>${fm(d.amt)}</b> dans la banque de <b>${esc(d.nb)}</b> (${hsP(d.pc)} % de sa banque).`:`<b>${esc(d.nb)}</b> a repoussé votre équipe.`}</p>${lnTiles(ok?[['Butin','+'+fm(d.amt),1],['Coût engagé','−'+fm(d.cost)],['Chance',hsP(d.ch)+' %'],['Bilan',(net<0?'−':'+')+fm(Math.abs(net))]]:[['Amende','−'+fm(d.fine),1],['Coût engagé','−'+fm(d.cost)],['Chance',hsP(d.ch)+' %']])}<p class="mu sm">Votre niveau de braquage est retombé à 0.${ok?' La protection de la victime retombe à 0 et sa banque reste en alerte un moment.':` L’amende est versée à ${esc(d.nb)}, dont la protection retombe aussi à 0.`}</p>`)}
+function hsHit(x,d){openM(`<div class="mh"><h2>🚨 Banque braquée !</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><p><b>${esc(d.na)}</b> a dérobé <b>${fm(x)}</b> dans votre banque (${hsP(d.pc)} %).</p><p class="mu sm" style="margin:8px 0 14px">Votre protection est retombée à 0 : choisissez un niveau et activez-la de nouveau.</p><div class="chips" style="margin:0"><button class="btn" data-a="hsto">Sécuriser ma banque</button><button class="btn s" data-a="close">Plus tard</button></div>`)}
+/* Protection : choisie avec la barre, payée uniquement à l’activation (différence si une protection est déjà active) */
+function hsProt(){const h=hsL(S),L=hsSl.p;if(L<=h.p)return toast('Choisissez un niveau supérieur à votre protection actuelle.');
+ if(Object.values(HSD).some(d=>d.hsB===ME&&!hsDone(d.id+':b')))return toast('Une opération est en cours contre votre banque, réessayez dans un instant.');
+ const c=hsCp(L)-hsCp(h.p);if(S.bal<c)return toast(`Il vous manque ${fm(c-S.bal)}.`);
+ S.bal-=c;h.p=L;balQuiet=1;save();render();toast(`🛡 Protection niveau ${L} activée : ${HS.np[L]}`)}
 /* Ma part d’un braquage, appliquée une seule fois */
 function hsApply(d){const h=hsL(S),s=h.s,id=d.id;let r=null;
  if(d.hsA===ME&&!hsDone(id+':a')){hsMark(id+':a');
+  const c=Math.min(hsN(d.cost),Math.floor(S.bal));S.bal-=c;s.c+=c;
   if(d.ok){const g=hsN(d.amt);S.bal+=g;S.max=Math.max(S.max,S.bal);s.w++;s.g+=g}
   else{const f=Math.min(hsN(d.fine),Math.floor(S.bal));S.bal-=f;s.l++;s.f+=f}
-  balQuiet=1;r={}}
- if(d.hsB===ME&&!hsDone(id+':b')){hsMark(id+':b');
-  if(d.ok){bqAccrue();const b=S.bk,x=Math.min(hsN(d.amt),Math.floor(b.a));b.a=b.a-x<1?0:b.a-x;h.p=0;s.r++;s.x+=x;r={note:`🚨 ${d.na} a braqué votre banque : −${fm(x)} · protection retombée à 0`,x,d}}
-  else{const f=hsN(d.fine);S.bal+=f;s.d++;s.y+=f;r={note:`🛡 ${d.na} a échoué à braquer votre banque : +${fm(f)} d’amende`}}
+  h.cd=Math.max(h.cd,(d.ts||0)+HS.cd);balQuiet=1;r={}}
+ if(d.hsB===ME&&!hsDone(id+':b')){hsMark(id+':b');h.p=0;
+  if(d.ok){bqAccrue();const b=S.bk,x=Math.min(hsN(d.amt),Math.floor(b.a));b.a=b.a-x<1?0:b.a-x;s.r++;s.x+=x;r={note:`🚨 ${d.na} a braqué votre banque : −${fm(x)} · protection retombée à 0`,x,d}}
+  else{const f=hsN(d.fine);S.bal+=f;s.d++;s.y+=f;r={note:`🛡 ${d.na} a échoué à braquer votre banque : +${fm(f)} d’amende · protection retombée à 0`}}
   balQuiet=1}
  return r}
-function hsSweep(){if(!DB||!ME||firstSnap||!evGot)return;hsDirty=0;let ch=0;const ns=[];
+function hsSweep(){if(!DB||!ME||firstSnap||!evGot)return;hsDirty=0;let ch=0;const ns=[],mg=hsMig();
+ if(mg){ch=1;ns.push({note:`↩ Braquage mis à jour : ${fm(mg)} de niveaux déjà achetés vous sont remboursés.`})}
  Object.values(HSD).filter(d=>d.hsA===ME||d.hsB===ME).sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(d=>{const r=hsApply(d);if(r){ch=1;if(r.note)ns.push(r)}});
  if(ch){save();render();ns.slice(-3).forEach((r,i)=>toast(r.note,i*400));const big=ns.filter(r=>r.x!=null).pop();if(big&&!document.querySelector('#ov.on'))hsHit(big.x,big.d)}else rHeist()}
 function hsListen(){if(hsUn)hsUn();HSD={};
  hsUn=DB.collection('tables').where('hs','==',1).onSnapshot(q=>{q.docChanges().forEach(c=>{if(c.type=='removed')delete HSD[c.doc.id];else HSD[c.doc.id]=Object.assign({},c.doc.data(),{id:c.doc.id})});hsDirty=1;hsSweep()},e=>{if(!hsWarn){hsWarn=1;hsErr(e)}})}
 /* Réinitialisation d’un compte par l’administrateur : les braquages déjà publiés sont marqués comme appliqués (sinon ils seraient rejoués) */
-function hsRst(){const u=admT||ME;Object.values(HSD).forEach(d=>{if(d.hsA===u)hsMark(d.id+':a');if(d.hsB===u)hsMark(d.id+':b')})}
-function hsTick(){if(hsDirty)hsSweep();const e=$('#hsbox');if(!e)return;let end=0;
- e.querySelectorAll('[data-ht]').forEach(x=>{const r=+x.dataset.ht-nowS();if(r<=0)end=1;else x.textContent=hsT(r)});
- if(end){e._s='';rHeist()}}
+function hsRst(){const u=admT||ME;Object.values(HSD).forEach(d=>{if(d.hsA===u)hsMark(d.id+':a');if(d.hsB===u)hsMark(d.id+':b')});hsL(S).v=2}
+/* ── Interface : les barres et valeurs se mettent à jour sur place (pas de re-rendu pendant qu’on glisse ou qu’on tape) ── */
+function hsSet(k,v){hsSl[k]=cl(Math.round(+v||0),0,HS.max);hsPaint()}
+function hsPick(uid){hsTg=uid;hsAuto=1;const e=$('#hsbox');if(e)e._s='';rHeist()}
+function hsQuick(pc){const e=hsTg&&hsEff(hsTg);if(!e)return;hsAmt=Math.max(HS.tmin,Math.min(hs3(e.bank*pc/100),Math.floor(e.bank*HS.cap)));hsAuto=0;const i=$('#hsAmt');if(i)i.value=hsAmt;hsPaint()}
+function hsBind(e){e.querySelectorAll('.hsv').forEach(el=>{const k=el.dataset.k,tr=el.querySelector('.hsv-t'),at=y=>{const r=tr.getBoundingClientRect();hsSet(k,(r.bottom-y)/r.height*HS.max)};
+  tr.addEventListener('pointerdown',ev=>{if(ev.button>0)return;ev.preventDefault();el.focus({preventScroll:true});tr.setPointerCapture(ev.pointerId);tr._d=1;at(ev.clientY)});
+  tr.addEventListener('pointermove',ev=>{if(tr._d)at(ev.clientY)});
+  const up=()=>{tr._d=0};tr.addEventListener('pointerup',up);tr.addEventListener('pointercancel',up);
+  el.addEventListener('keydown',ev=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:5,PageDown:-5}[ev.key];
+   if(d!=null){ev.preventDefault();hsSet(k,hsSl[k]+d)}else if(ev.key=='Home'){ev.preventDefault();hsSet(k,0)}else if(ev.key=='End'){ev.preventDefault();hsSet(k,HS.max)}})});
+ const i=e.querySelector('#hsAmt');if(i)i.addEventListener('input',()=>{hsAmt=parseInt(String(i.value).replace(/\D/g,''),10)||0;hsAuto=0;hsPaint()})}
+function hsPaint(){const e=$('#hsbox');if(!e||!ME||!e.offsetParent)return;
+ const h=hsL(S),A=hsSl.a,Ps=hsSl.p,tg=hsTg&&hsEff(hsTg),v={};
+ ['a','p'].forEach(k=>{const el=e.querySelector('.hsv[data-k="'+k+'"]');if(el){el.style.setProperty('--v',hsSl[k]/HS.max*100+'%');el.setAttribute('aria-valuenow',hsSl[k])}});
+ v.aL=A+'/'+HS.max;v.aN=HS.na[A];v.pL=Ps+'/'+HS.max;v.pN=HS.np[Ps];v.pA=h.p?`Protection active : niveau ${h.p} · ${HS.np[h.p]}`:'Aucune protection active : votre banque est sans défense.';
+ const ab=e.querySelector('#hsAb'),pb=e.querySelector('#hsPb');
+ if(tg){const B=tg.bank,Tm=Math.floor(B*HS.cap),Tc=cl(hsAmt,HS.tmin,Math.max(Tm,HS.tmin)),c=hsCa(A),ch=hsCh(A,tg.p,Tc,B),[lo,hi]=hsRgL(Tc,tg.p),bl=hsBlock(hsTg,A,hsAmt),dot=e.querySelector('#hsDot');
+  v.tB=fm(Math.floor(B));v.tP=`Niv. ${tg.p} · ${HS.np[tg.p]}`;v.tM=`(max. ${fm(Tm)})`;
+  v.aC=A?fm(c):'—';v.aP=A?hsP(ch*100)+' %':'—';v.aR=A?fm(Math.floor(lo))+' – '+fm(Math.floor(hi)):'—';
+  v.aF=A?'jusqu’à '+fm(Math.floor(Math.min(Math.max(.35*Tc,.5*hsCp(tg.p)),Math.max(0,S.bal-c)*.5))):'—';
+  v.aM=bl?bl.m+(bl.t?' '+hsT(bl.t-nowS()):''):'Prêt : le coût ne sera prélevé qu’au lancement.';
+  if(dot)dot.className='sd'+(tg.on?' on':'');
+  if(ab){ab.disabled=!!bl;ab.textContent=A?'⚔ Lancer le braquage · '+fm(c):'⚔ Lancer le braquage'}}
+ const cc=Ps>h.p?hsCp(Ps)-hsCp(h.p):0,Bm=Math.max(bqVal(S.bk),1e4),T0=Math.max(HS.tmin,Math.floor(Bm*.1)),
+  pbl=Ps<=h.p?(Ps==h.p&&h.p?'Cette protection est déjà active.':'Choisissez un niveau supérieur à votre protection actuelle.'):S.bal<cc?`Il vous manque ${fm(cc-S.bal)}.`:'';
+ v.pC=cc?fm(cc):'—';v.pM=pbl||'Le coût n’est prélevé qu’à l’activation.';
+ [5,10,15,20].forEach(a=>{v['pX'+a]=hsP(hsCh(a,Ps,T0,Bm)*100)+' %'});
+ if(pb){pb.disabled=!!pbl;pb.textContent=(h.p?'🛡 Améliorer la protection':'🛡 Activer la protection')+(cc?' · '+fm(cc):'')}
+ Object.keys(v).forEach(k=>e.querySelectorAll('[data-hv="'+k+'"]').forEach(x=>{if(x.textContent!==v[k])x.textContent=v[k]}))}
+function hsTick(){if(hsDirty)hsSweep();hsPaint()}
 function rHeist(){const e=$('#hsbox');if(!e)return;
  if(!ME){const m='<div class="glass p"><h2>Braquage</h2><p class="mu">Connectez-vous (icône 👤) pour braquer la banque d’un autre joueur et protéger la vôtre.</p></div>';if(e._s!==m){e._s=m;e.innerHTML=m}return}
- const h=hsL(S),s=h.s,ids=Object.keys(PL),tg=ids.map(i=>[i,hsEff(i),hsBlock(i)]),
-  mine=Object.values(HSD).filter(d=>d.hsA===ME||d.hsB===ME).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,12),
-  nA=h.a<HS.max?HS.ca[h.a+1]:0,nP=h.p<HS.max?HS.cp[h.p+1]:0,
-  sig=JSON.stringify([h.a,h.p,nA&&S.bal>=nA,nP&&S.bal>=nP,Object.values(s),tg.map(([i,x,b])=>[i,nm(i),x&&x.on,x&&Math.floor(x.bank),x&&x.p,x&&x.im,b&&b.m]),mine.map(d=>d.id)]);
+ const h=hsL(S),s=h.s,ids=hsTgs(),mine=Object.values(HSD).filter(d=>d.hsA===ME||d.hsB===ME).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,12);
+ if(!ids.includes(hsTg)){hsTg=ids[0]||'';hsAuto=1}
+ const sig=JSON.stringify([ids.map(i=>[i,nm(i)]),hsTg,h.p,Object.values(s),mine.map(d=>d.id)]);
  if(e._s===sig)return;e._s=sig;
- const lc=k=>{const a=k=='a',lv=a?h.a:h.p,nx=a?nA:nP,r=hsRg(lv,0),
-   eff=a?(lv?`Chance de base ${hsP(hsCh(lv,0)*100)} % · butin de ${hsP(r[0])} à ${hsP(r[1])} % de la banque visée`:'Aucun braquage possible tant que vous êtes civil.'):(lv?`−${5*lv} points de chance pour l’attaquant · −${4*lv} % de butin volé`:'Votre banque est sans défense.');
-  return `<div class="glass p hsc${a?'':' pr'}"><div class="lnh"><div><small class="mu">${a?'⚔ Niveau de braquage':'🛡 Protection de la banque'}</small><b>${esc((a?HS.na:HS.np)[lv])}</b></div><span class="lns ${lv?'ok':''}">${lv}/${HS.max}</span></div><div class="hspw">${Array.from({length:HS.max},(_,i)=>`<i class="hsp${i<lv?' on':''}"></i>`).join('')}</div><p class="mu sm">${eff}</p>${a?'<p class="mu sm">Permanent : ce niveau ne baisse jamais.</p>':'<p class="neg sm">⚠ Retombe à 0 à chaque braquage réussi contre vous.</p>'}<div class="bt"><button class="btn" data-a="hsup" data-v="${k}"${nx&&S.bal>=nx?'':' disabled'}>${nx?'Améliorer · '+fm(nx):'Niveau maximal'}</button></div></div>`},
-  row=([i,x,b])=>{if(!x)return'';const ch=hsCh(h.a,x.p),[lo,hi]=hsRg(h.a,x.p),ok=h.a>=1;
-   return `<div class="glass p lnc hsr"><div class="lnh"><div><small class="mu"><i class="sd${x.on?' on':''}"></i>${x.on?'en ligne':'hors ligne'}</small><b>${esc(nm(i))}</b></div><span class="lns ${x.im?'w':''}">${x.im?'Surveillée · <span data-ht="'+x.im+'">'+hsT(x.im-nowS())+'</span>':'Protection '+x.p+'/'+HS.max}</span></div>${lnTiles([['Banque',fm(Math.floor(x.bank))],['Protection',HS.np[x.p]],['Chance',ok?hsP(ch*100)+' %':'—',ok],['Butin possible',ok?fm(Math.floor(x.bank*lo/100))+' – '+fm(Math.floor(x.bank*hi/100)):'—']])}${b?`<p class="mu sm">🔒 ${esc(b.m)}${b.t?' <span data-ht="'+b.t+'">'+hsT(b.t-nowS())+'</span>':''}</p>`:''}<div class="bt"><button class="btn" style="--c:#e11d48" data-a="hsask" data-v="${esc(i)}"${b?' disabled':''}>⚔ Braquer sa banque</button></div></div>`},
+ if(hsPI!==h.p){hsPI=h.p;hsSl.p=h.p}
+ const t0=hsTg&&hsEff(hsTg);if(hsAuto&&t0)hsAmt=Math.max(HS.tmin,hs3(t0.bank*.1));
+ const sl=(k,lab)=>`<div class="hsv" data-k="${k}" tabindex="0" role="slider" aria-label="${lab}" aria-valuemin="0" aria-valuemax="${HS.max}" aria-valuenow="${hsSl[k]}" style="--v:${hsSl[k]/HS.max*100}%"><button class="hsb" data-a="hsstep" data-v="${k}:1" tabindex="-1" aria-label="Niveau +1">＋</button><div class="hsv-t"><i class="hsv-f"></i>${[0,5,10,15,20].map(n=>`<em style="bottom:${n/HS.max*100}%">${n}</em>`).join('')}<b class="hsv-h"></b></div><button class="hsb" data-a="hsstep" data-v="${k}:-1" tabindex="-1" aria-label="Niveau −1">－</button></div>`,
+  tl=x=>`<div${x[2]?' class="hl"':''}><small class="mu">${x[0]}</small><b data-hv="${x[1]}"></b></div>`,
   hl=d=>{const me=d.hsA===ME,o=esc(me?d.nb:d.na),
-   tx=me?(d.ok?`Vous avez braqué ${o} : +${fm(d.amt)} (${hsP(d.pc)} %)`:`Échec contre ${o} : amende de ${fm(d.fine)}`):(d.ok?`${o} vous a braqué : −${fm(d.amt)}, protection remise à 0`:`Vous avez repoussé ${o} : +${fm(d.fine)} d’amende`),
+   tx=me?(d.ok?`Vous avez braqué ${o} : +${fm(d.amt)} (niv. ${d.la}, coût ${fm(d.cost||0)})`:`Échec contre ${o} : amende de ${fm(d.fine)} (niv. ${d.la}, coût ${fm(d.cost||0)})`):(d.ok?`${o} vous a braqué : −${fm(d.amt)}, protection remise à 0`:`Vous avez repoussé ${o} : +${fm(d.fine)} d’amende, protection remise à 0`),
    good=me?d.ok:!d.ok;return `<div class="lbr"><span>${tx}</span><span class="lns ${good?'ok':'ko'}">${good?'Gagné':'Perdu'} · ${ago(d.ts)}</span></div>`};
- e.innerHTML=`<div class="hsw"><div class="hsg">${lc('a')}${lc('p')}</div><h2 style="margin:6px 4px -6px">Cibles</h2>${ids.length?`<div class="hsg">${tg.map(row).join('')}</div>`:'<div class="glass p"><p class="mu">Aucun autre joueur pour l’instant : un autre joueur doit se connecter avec son compte (icône 👤).</p></div>'}<div class="glass p"><h2>Mes statistiques</h2>${lnTiles([['Braquages réussis',s.w],['Braquages ratés',s.l],['Butin total',fm(s.g)],['Amendes payées',fm(s.f)],['Fois braqué',s.r],['Pertes subies',fm(s.x)],['Attaques repoussées',s.d],['Amendes reçues',fm(s.y)]])}</div>${mine.length?`<div class="glass p"><h2>Derniers braquages</h2><div class="hsh">${mine.map(hl).join('')}</div></div>`:''}<div class="glass p"><h2>Règles</h2><p class="mu sm">Chance de réussite = 30 % + 5 points par niveau de braquage − 5 points par niveau de protection adverse (entre 5 et 85 %). Si le braquage réussit, un pourcentage aléatoire de la banque visée est volé (de ${hsP(2+.5)} – ${hsP(8+2.5)} % au niveau 1 jusqu’à ${hsP(7)} – ${hsP(33)} % au niveau 10), réduit de 4 % par niveau de protection. Sinon, l’attaquant paie une amende à la victime. Quand une banque est braquée avec succès, sa protection retombe à 0 et elle reste surveillée ${HS.imm/6e4} min. Entre deux braquages, votre équipe se repose ${HS.cd/6e4} min. La banque visée doit contenir au moins ${fm(HS.min)}.</p></div></div>`}
+ e.innerHTML=`<div class="hsw"><div class="hsg">
+ <div class="glass p hsc"><div class="lnh"><div><small class="mu">⚔ Niveau de braquage</small><b data-hv="aN"></b></div><span class="lns ok" data-hv="aL"></span></div><div class="hsrow">${sl('a','Niveau de braquage')}<div class="hsbody">${ids.length?`${ids.length>1?`<div class="chips" style="margin:0">${ids.map(i=>`<button class="btn${i===hsTg?'':' s'}" data-a="hstg" data-v="${esc(i)}">${esc(nm(i))}</button>`).join('')}</div>`:''}
+ <div class="lnt"><div><small class="mu"><i class="sd" id="hsDot"></i> ${esc(nm(hsTg))} · banque</small><b data-hv="tB"></b></div><div><small class="mu">Protection adverse</small><b data-hv="tP"></b></div></div>
+ <label class="mu sm" for="hsAmt">Butin estimé (◆) <span data-hv="tM"></span></label><input class="in" id="hsAmt" type="number" inputmode="numeric" min="${HS.tmin}" step="1000" value="${hsAmt}" aria-label="Butin estimé">
+ <div class="chips" style="margin:0">${[5,10,25,50].map(p=>`<button class="btn s" data-a="hsamt" data-v="${p}">${p} % de sa banque</button>`).join('')}</div>
+ <div class="lnt">${tl(['Coût (payé au lancement)','aC'])}${tl(['Chance de réussite','aP',1])}${tl(['Butin réel si réussite','aR'])}${tl(['Amende si échec','aF'])}</div>
+ <p class="mu sm" data-hv="aM"></p><button class="btn" id="hsAb" style="--c:#e11d48" data-a="hsask" disabled>⚔ Lancer le braquage</button>`:'<p class="mu">Aucun autre joueur pour l’instant : un autre joueur doit se connecter avec son compte (icône 👤).</p>'}</div></div></div>
+ <div class="glass p hsc pr"><div class="lnh"><div><small class="mu">🛡 Protection de la banque</small><b data-hv="pN"></b></div><span class="lns" data-hv="pL"></span></div><div class="hsrow">${sl('p','Niveau de protection')}<div class="hsbody"><p class="mu sm" data-hv="pA"></p>
+ <div class="lnt">${tl(['Coût d’activation','pC'])}</div><p class="mu sm">Chance d’un attaquant visant 10 % de votre banque, avec la protection choisie :</p>
+ <div class="lnt">${[5,10,15,20].map(a=>tl(['Attaquant niv. '+a,'pX'+a])).join('')}</div>
+ <p class="neg sm">⚠ Retombe à 0 dès que vous subissez un braquage, quelle qu’en soit l’issue.</p><p class="mu sm" data-hv="pM"></p><button class="btn" id="hsPb" data-a="hsprot" disabled>🛡 Activer la protection</button></div></div></div>
+ </div><div class="glass p"><h2>Mes statistiques</h2>${lnTiles([['Braquages réussis',s.w],['Braquages ratés',s.l],['Butin total',fm(s.g)],['Coûts engagés',fm(s.c)],['Amendes payées',fm(s.f)],['Fois braqué',s.r],['Pertes subies',fm(s.x)],['Attaques repoussées',s.d],['Amendes reçues',fm(s.y)]])}</div>${mine.length?`<div class="glass p"><h2>Derniers braquages</h2><div class="hsh">${mine.map(hl).join('')}</div></div>`:''}<div class="glass p"><h2>Règles</h2><p class="mu sm">La chance de réussite est calculée en continu (de 2 à 95 %, au dixième de point près) : chaque niveau de braquage l’augmente d’environ 3 à 4 points, chaque niveau de protection adverse la réduit d’autant, et plus le butin estimé est élevé (par rapport à la banque visée et en valeur absolue), plus elle baisse. Le niveau de braquage n’est payé qu’au lancement ; il retombe à 0 après chaque braquage, réussi ou non. Réussite : vous obtenez 75 à 125 % du butin estimé (moins 1,2 % par niveau de protection adverse). Échec : vous payez une amende à la victime (au moins la moitié de la valeur de sa protection). Quelle que soit l’issue, la protection de la cible retombe à 0 et sa banque reste en alerte ${HS.imm/6e4} min. Votre équipe se repose ${HS.cd/6e4} min entre deux braquages. Butin estimé : de ${fm(HS.tmin)} à 50 % de la banque visée, qui doit contenir au moins ${fm(HS.min)}. Seule la banque à intérêts peut être braquée : l’argent placé au coffre-fort (section Banque) est hors d’atteinte.</p></div></div>`;
+ hsBind(e);hsPaint()}
 
 /* ═══════════════ MUTATIONS (définition) et outils d’administration ═══════════════ */
 const MUT={noel:{n:'Noël',ic:'🎄',d:'Duplique la roue quand le jeton est utilisé : une seconde roue, au décor de Noël, ajoute son propre gain.'},divin:{n:'Divin',ic:'✨',d:'Quand le jeton est utilisé, une seconde roue identique apparaît après la première et refait un lancement, sans aucun boost ni aucune mutation.'}};
@@ -2187,13 +2291,14 @@ function admInfo(){const T=admT&&PL[admT]?PL[admT].n:S,set=(id,t)=>{const e=$('#
  set('ami',Object.keys(MUT).map(k=>`${MUT[k].n} : ${mu[k]||0}${cm(k)?` (+${cm(k)} appliquée${cm(k)>1?'s':''})`:''}`).join(' · '));
  set('agi',`En stock : ${T.gm||0} · Placées par le joueur : ${gmSum(T.ga)}`)}
 
-/* ═══════════════ GEMMES : +5 points de probabilité par gemme, réellement utilisés par le tirage ═══════════════
+/* ═══════════════ GEMMES : points de probabilité par gemme (dégressifs selon l’arène), réellement utilisés par le tirage ═══════════════
    S.gm = gemmes disponibles · S.ga = gemmes placées par issue {indice : nombre} · S.gl = journal des opérations.
-   Chaque gemme ajoute EXACTEMENT 5 points à son issue ; les issues sans gemme se répartissent le reste proportionnellement à leur probabilité d’origine, pour un total de 100 %.
+   Chaque gemme ajoute EXACTEMENT gmPts() points à son issue (5 en 1re arène, −0,5 par arène supérieure, 1,5 en 8e) ; les issues sans gemme se répartissent le reste proportionnellement à leur probabilité d’origine, pour un total de 100 %.
    Une gemme n’est consommée que si l’allocation est valide (jamais plus de 100 %) ; en cas d’échec, rien n’est modifié. */
-const GEM=.05,gmBase=()=>evProbs(evCur());
+/* Bonus par gemme dégressif : 5 points en 1re arène, puis −0,5 point à chaque arène supérieure (8e arène : 1,5 point) */
+const gmPts=(c=S.cat)=>Math.max(0,Math.round((5-.5*(+c||0))*10)/10),gmFm=n=>String(Math.round(n*10)/10).replace('.',','),gmBase=()=>evProbs(evCur());
 function gmProbs(ga){const p0=gmBase(),n=p0.length,t=p0.slice(),bo=[];let B=0;
- for(let i=0;i<n;i++){const g=Math.max(0,Math.floor(+(ga||{})[i]||0));if(g&&p0[i]>0){t[i]=p0[i]+GEM*g;bo.push(i);B+=t[i]}}
+ for(let i=0;i<n;i++){const g=Math.max(0,Math.floor(+(ga||{})[i]||0));if(g&&p0[i]>0){t[i]=p0[i]+gmPts()/100*g;bo.push(i);B+=t[i]}}
  if(!bo.length)return t;
  const ot=p0.map((_,i)=>i).filter(i=>!bo.includes(i)),P0=ot.reduce((a,i)=>a+p0[i],0),Rm=1-B;
  if(Rm<-1e-9||(!ot.length&&Math.abs(Rm)>1e-9))return null;
@@ -2273,7 +2378,7 @@ function rIw(){const e=$('#iw');if(!e)return;
  const boost=`<div class="glass p iwc"><h2>⚡ Boosts</h2>${nb.length?`<div class="bsc">${nb.map(m=>`<button class="bsk" data-a="bsa" data-v="${m}"${q?'':' disabled'}>×${m}<small>${bs[m]}</small></button>`).join('')}</div><p class="mu sm">${tokLine}. Un clic applique le boost à un jeton, qui passe dans « Jetons modifiés » : à son utilisation, le gain est multiplié.</p>`:'<p class="mu sm">Aucun boost pour l’instant. Les boosts reçus apparaîtront ici.</p>'}</div>`;
  const muta=`<div class="glass p iwc"><h2>🧬 Mutations</h2>${nk.length?nk.map(k=>`<div class="mur"><i class="mui">${MUT[k].ic}</i><div><b>${MUT[k].n}</b> <span class="mu sm">×${mu[k]}</span><p class="mu sm">${MUT[k].d}</p></div><button class="btn s" data-a="mua" data-v="${k}"${q?'':' disabled'}>Appliquer</button></div>`).join('')+`<p class="mu sm">${tokLine}. Appliquer une mutation n’utilise pas le jeton : il passe dans « Jetons modifiés ». Un jeton peut cumuler plusieurs mutations différentes, leurs effets s’additionnent.</p>`:'<p class="mu sm">Aucune mutation pour l’instant. Les mutations reçues apparaîtront ici, séparées des boosts.</p>'}</div>`;
  const ga=S.ga||{},pl=gmSum(ga),W=gmW(),gl=(S.gl||[]).slice(0,5);
- const gems=`<div class="glass p iwc"><h2>💎 Gemmes</h2><div class="gmrow"><div><b class="gmbig">${S.gm||0}</b><small class="mu">disponible${(S.gm||0)>1?'s':''}</small></div><div><b class="gmbig">${pl}</b><small class="mu">placée${pl>1?'s':''}</small></div></div>${pl?`<div class="iwl">${Object.keys(ga).sort((a,b)=>a-b).map(k=>`<div class="iwr"><b>${mx(MUL[k][0])}</b><span>${OUT[k]}</span><b>💎${ga[k]} · +${ga[k]*5} pts → ${(W[k]*100).toFixed(1).replace('.',',')} %</b></div>`).join('')}</div>`:''}${gl.length?`<div class="gml">${gl.map(x=>`<small class="mu">${new Date(x.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${x.a=='use'?'placée sur '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='ret'?'reprise de '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='quest'?'reçue (quête) +'+x.n:x.a=='spent'?x.n+(x.n>1?' consommées':' consommée')+' au tirage':x.n>0?'reçue (administration) +'+x.n:'retirée (administration) '+x.n}</small>`).join('')}</div>`:''}<p class="mu sm">Placez vos gemmes dans « Jouer », sur l’issue de votre choix : chaque gemme ajoute 5 points de probabilité pour le prochain tour, puis elle est consommée. Seule l’administration peut en donner ou en retirer.</p></div>`;
+ const gems=`<div class="glass p iwc"><h2>💎 Gemmes</h2><div class="gmrow"><div><b class="gmbig">${S.gm||0}</b><small class="mu">disponible${(S.gm||0)>1?'s':''}</small></div><div><b class="gmbig">${pl}</b><small class="mu">placée${pl>1?'s':''}</small></div></div>${pl?`<div class="iwl">${Object.keys(ga).sort((a,b)=>a-b).map(k=>`<div class="iwr"><b>${mx(MUL[k][0])}</b><span>${OUT[k]}</span><b>💎${ga[k]} · +${gmFm(ga[k]*gmPts())} pts → ${(W[k]*100).toFixed(1).replace('.',',')} %</b></div>`).join('')}</div>`:''}${gl.length?`<div class="gml">${gl.map(x=>`<small class="mu">${new Date(x.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${x.a=='use'?'placée sur '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='ret'?'reprise de '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='quest'?'reçue (quête) +'+x.n:x.a=='spent'?x.n+(x.n>1?' consommées':' consommée')+' au tirage':x.n>0?'reçue (administration) +'+x.n:'retirée (administration) '+x.n}</small>`).join('')}</div>`:''}<p class="mu sm">Placez vos gemmes dans « Jouer », sur l’issue de votre choix : chaque gemme ajoute ${gmFm(gmPts())} point${gmPts()>1?'s':''} de probabilité dans votre arène actuelle (5 en 1re arène, 0,5 de moins à chaque arène supérieure) pour le prochain tour, puis elle est consommée. Seule l’administration peut en donner ou en retirer.</p></div>`;
  const h=aside+boost+muta+gems;if(e._h!==h){e._h=h;e.innerHTML=h}}
 
 /* ═══════════════ DÉMARRAGE ═══════════════ */
