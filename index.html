@@ -302,7 +302,7 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 .qdfx{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
 .qdfx i{position:absolute;left:50%;top:44%;width:var(--sz,8px);height:var(--sz,8px);border-radius:var(--br,50%);background:var(--c);opacity:0;animation:qdp var(--d,1.4s) cubic-bezier(.15,.7,.3,1) forwards}
 .qdfx i.s{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%);animation-name:qdsh;animation-timing-function:cubic-bezier(.4,0,.8,.6)}
-.qdfx i.cn{top:-8%;width:auto;height:auto;border-radius:0;background:none;color:#ffd45e;font-size:var(--sz,18px);text-shadow:0 0 8px rgba(255,212,94,.9);animation-name:qdcn;animation-timing-function:cubic-bezier(.3,.2,.6,1)}
+.qdfx i.qdcoin{top:-8%;width:auto;height:auto;border-radius:0;background:none;color:#ffd45e;font-size:var(--sz,18px);text-shadow:0 0 8px rgba(255,212,94,.9);animation-name:qdcn;animation-timing-function:cubic-bezier(.3,.2,.6,1)}
 .qdfx u{position:absolute;left:50%;top:44%;width:20px;height:20px;margin:-10px;border-radius:50%;border:3px solid var(--c);opacity:.9;animation:qdr 1s ease-out forwards}
 .qdact{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;align-items:stretch}
 .qdcash,.qdgo{display:grid;gap:3px;place-items:center;align-content:center;min-height:86px;padding:10px 14px;border-radius:24px;border:1px solid rgba(255,255,255,.55);color:#fff;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.35);cursor:pointer;transition:transform .3s cubic-bezier(.2,.9,.3,1.3),filter .2s,opacity .3s}
@@ -1660,7 +1660,7 @@ function qdFx(k){const b=$('#qdfx');if(!b||RM)return;const R2=(a,c)=>a+Math.rand
   for(let i=0;i<36;i++){const a=R2(0,6.283),d=R2(70,200);add('i','',`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-40}px;--r:${R2(-540,540)}deg;--c:${cs[i%5]};--sz:${R2(6,13)}px;--br:${i%3?'50%':'2px'};--d:${R2(1.1,1.7)}s`)}}
  else if(k=='lose'){add('u','','--c:#fb4a5f');const cs=['#fb4a5f','#e11d48','#9f1239','#ffb3bd'];
   for(let i=0;i<22;i++)add('i','s',`--x:${R2(-150,150)}px;--y:${R2(70,230)}px;--r:${R2(-420,420)}deg;--c:${cs[i%4]};--sz:${R2(9,20)}px;--d:${R2(1,1.6)}s`)}
- else{for(let i=0;i<34;i++)add('i','cn',`left:${R2(4,96)}%;--y:${R2(260,420)}px;--r:${R2(-360,360)}deg;--sz:${R2(14,26)}px;--d:${R2(1.3,2.1)}s;animation-delay:${R2(0,.7)}s`,'◆')}}
+ else{for(let i=0;i<34;i++)add('i','qdcoin',`left:${R2(4,96)}%;--y:${R2(260,420)}px;--r:${R2(-360,360)}deg;--sz:${R2(14,26)}px;--d:${R2(1.3,2.1)}s;animation-delay:${R2(0,.7)}s`,'◆')}}
 /* Rendu : trois zones (partie / résultat / nouvelle partie) + historique, chacune redessinée uniquement si son contenu change */
 function qdIdle(){const bal=S.bal,v=Math.min(bal,Math.max(1,qdAmt||Math.floor(bal/10)));
  return `<div class="glass p"><h2>Nouvelle partie</h2><p class="mu sm" style="margin-bottom:12px">Choisissez librement votre mise de départ : elle est prélevée sur votre solde principal. À chaque tour, vous avez <b>exactement 50 %</b> de chances de doubler vos gains (×2, ×4, ×8, ×16, ×32, jusqu’à ×64) et <b>50 %</b> de perdre toute la mise. Après chaque tour réussi, continuez ou <b>encaissez</b> : vos gains sont versés immédiatement sur votre solde.</p>
