@@ -423,29 +423,13 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 .lbr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-top:8px;border-radius:16px;background:var(--g2);border:1px solid var(--bd)}.pc2{display:inline-flex;align-items:center;gap:4px;min-width:0}
 @container (max-width:640px){.kt{--cw:9.8cqw;aspect-ratio:1.42/1;margin:10cqw 0 11cqw}.kcs .kc{--w:calc(var(--cw)*.8)}.kn{max-width:64cqw}.km{gap:1.6cqw}.kb{left:calc(50% + 10cqw)}.kb.t{top:5cqw}.kb.b{bottom:5cqw}.ks.t{top:-6.5cqw}.ks.b{bottom:-6.5cqw}.kg{max-width:80cqw}}
 
-/* ═══ MISES À JOUR : journal en frise verticale, verre liquide ═══ */
-.ul{position:relative;display:grid;gap:16px;padding-left:36px;margin-top:16px}
-.ul::before{content:'';position:absolute;left:12px;top:10px;bottom:10px;width:2px;border-radius:2px;background:linear-gradient(var(--o2),var(--o3) 60%,transparent);opacity:.7}
-.uw{position:relative}.ud{position:absolute;left:-31px;top:24px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 70%);box-shadow:0 0 0 4px rgba(255,255,255,.18),0 0 18px var(--c)}
-.uw:first-child .ud{animation:udp 2.4s ease-in-out infinite}@keyframes udp{50%{box-shadow:0 0 0 7px rgba(255,255,255,.1),0 0 28px var(--c)}}@keyframes udp2{50%{transform:scale(1.4)}}
-.ue{padding:20px 22px;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),box-shadow .35s}.uw:hover .ue{transform:translateY(-3px)}
-.uh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.ub{display:inline-flex;align-items:center;gap:7px;padding:4px 13px 4px 5px;border-radius:99px;font-weight:700;font-size:13px;border:1px solid var(--c);background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,.04)),color-mix(in srgb,var(--c) 22%,transparent)}
-.ub i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff;background:linear-gradient(145deg,var(--c),transparent 160%);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 3px 10px -2px var(--c)}
-.ue h3{font-size:19px;line-height:1.3;margin-bottom:6px}.ue p{opacity:.86;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.ue .bt{margin-top:16px;padding-top:14px;border-top:1px solid var(--bd)}
-.ue0{text-align:center;padding:36px 20px}.fr{animation:up .8s cubic-bezier(.2,.8,.2,1)}.ent .uw{animation:up .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0)*45ms)}
-.us{font-size:16px;font-weight:600}textarea.in{display:block;resize:vertical;min-height:110px;line-height:1.5;font-weight:500}
+@keyframes udp2{50%{transform:scale(1.4)}}
 .tab.nw::before{content:'';position:absolute;top:6px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--ko);box-shadow:0 0 10px var(--ko);animation:udp2 1.6s ease-in-out infinite}
 /* Onglets : tiennent toujours sur une seule rangée (bureau) et sans libellé rogné (mobile) */
 @media(min-width:761px){.tab{padding:8px clamp(4px,1vw,11px);gap:5px;font-size:13px;white-space:nowrap}.logo{font-size:17px}}
 @media(max-width:760px){#bnav{left:6px;right:6px;padding:6px 4px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}#bnav::-webkit-scrollbar{display:none}.tab{flex:0 0 66px;font-size:9.5px;letter-spacing:0;overflow:visible}}
 .od{padding:8px 4px;font-size:11px;line-height:1.3}.od b{font-size:15px}
-/* ═══ Publication à rubriques, banque, notification, cadeau ═══ */
-.uh{margin-bottom:12px}.uh h3{margin:0}
-.usx{margin-top:14px}.usx ul{list-style:none;display:grid;gap:6px;margin:10px 0 0;padding:0}
-.usx li{position:relative;padding-left:18px;line-height:1.5;opacity:.9;overflow-wrap:anywhere}
-.usx li::before{content:'';position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
-.usg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:2px 0 10px}.usec{display:grid;gap:8px;min-width:0;justify-items:start}.usec .in{margin:0;min-height:100px;width:100%}
+/* ═══ Banque, cadeau ═══ */
 .bqr{display:flex;align-items:center;gap:18px;margin-bottom:6px}.bqr svg{width:116px;height:116px;flex:none;transform:rotate(-90deg)}
 .bqr circle{fill:none;stroke-width:9;stroke-linecap:round}.bqr .bq0{stroke:var(--bd)}.bqr .bq1{stroke:url(#bqgr);stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset 1s linear}
 .bqa{min-width:0;display:grid;gap:2px}.bqa b{font-size:clamp(28px,5vw,42px);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.bqa b::after{content:' ◆';color:var(--o1)}.tile.cur{outline:2px solid var(--o1);outline-offset:-2px}
@@ -457,11 +441,6 @@ footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap
 .csf-b .a{border-color:rgba(106,168,255,.7)}.csf-b .b{border-color:rgba(245,158,11,.7)}.csf-b .c{border-color:rgba(22,163,74,.75);background:rgba(22,163,74,.16)}
 @media(max-width:520px){.csf{align-items:flex-start;gap:12px}.csf-i{width:50px;height:50px;font-size:26px;border-radius:15px}}
 #bqmd.on,#bqmw.on{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.05) 60%),var(--c,#5b6cff);color:#fff}
-.unt{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;width:min(92vw,460px);padding:12px 14px 12px 16px;border-radius:22px;animation:unin .6s cubic-bezier(.2,1.2,.3,1) both}.unt.out{animation:unout .4s ease forwards}
-.uni{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--o2),var(--o1));box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 6px 16px -4px var(--o1)}
-.unb{flex:1;min-width:0;display:grid;line-height:1.25}.unb small{color:var(--mu)}.unb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@keyframes unin{from{opacity:0;transform:translate(-50%,24px) scale(.94)}}@keyframes unout{to{opacity:0;transform:translate(-50%,16px) scale(.96)}}
-@media(max-width:760px){.unt{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
 .gfv{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(10,14,34,.3);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:gfi .35s ease both}.gfv.out{animation:gfo .35s ease forwards}
 .gfw{width:min(92vw,360px);padding:22px 22px 26px;text-align:center;animation:gfp .55s cubic-bezier(.2,1.3,.3,1) both}.gfw h2{margin:2px 0 14px;font-size:21px;letter-spacing:0;text-transform:none;color:var(--tx)}
 .gfs{display:grid;gap:10px;margin-bottom:16px}.gfl{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 14px;border-radius:16px;background:var(--g2);border:1px solid var(--bd)}
@@ -852,22 +831,6 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
    </div>
   </div>
  </section>
- <section class="v" id="v-upd">
-  <h1>Mises à jour</h1>
-  <p class="mu" style="margin:-8px 4px 16px">Nouveautés, améliorations et corrections du site.</p>
-  <div class="glass p" id="uc" hidden>
-   <h2 id="uh2">Nouvelle publication</h2>
-   <input class="in us" id="ut" maxlength="80" placeholder="Titre de la publication" aria-label="Titre" autocomplete="off">
-   <div class="usg">
-    <label class="usec" style="--c:#5ee0d0"><span class="ub"><i>✦</i>Nouveautés</span><textarea class="in us" id="ux-new" maxlength="1200" rows="4" placeholder="Un point par ligne" aria-label="Nouveautés"></textarea></label>
-    <label class="usec" style="--c:#6aa8ff"><span class="ub"><i>↑</i>Améliorations</span><textarea class="in us" id="ux-imp" maxlength="1200" rows="4" placeholder="Un point par ligne" aria-label="Améliorations"></textarea></label>
-    <label class="usec" style="--c:#4ade80"><span class="ub"><i>✓</i>Corrections</span><textarea class="in us" id="ux-fix" maxlength="1200" rows="4" placeholder="Un point par ligne" aria-label="Corrections"></textarea></label>
-   </div>
-   <p class="mu sm" style="margin-bottom:12px">Remplissez au moins une rubrique : chaque ligne devient un point de la liste.</p>
-   <div class="bt"><button class="btn" id="up" data-a="upub">Publier</button><button class="btn s" id="uca" data-a="ucan" hidden>Annuler</button></div>
-  </div>
-  <div class="ul" id="ul"></div>
- </section>
 
 </div>
 <nav id="bnav" aria-label="Navigation"></nav>
@@ -928,18 +891,18 @@ function bqNext(t){let n=t+BQ.h;for(const e of EVL){if(e.st=='cancelled'||!e.fx|
 function bqWalk(t0,t1){let t=t0,n=0;while(n<5e3){const x=bqNext(t);if(x>t1)break;t=x;n++}return{n,t}}
 /* 12 raretés (0 Bronze · 1 Argent · 2 Or · 3 Diamant · 4 Émeraude · 5 Rubis · 6 Saphir · 7 Améthyste · 8 Etherium · 9 Oblivion · 10 Oméga · 11 Suprématie) : w = poids sur la roue, pay = [poids, gain min, gain max] à l’utilisation du jeton */
 const R=[
-{n:'Bronze',w:50,a:'#b8733c',b:'#f0b27a',c:'#6b3a17',g:'#e08a4a',tt:'none',pay:[[70,200,800],[25,800,2500],[5,2500,5000]]},
-{n:'Argent',w:25,a:'#b9c2cf',b:'#f4f7fb',c:'#6b7482',g:'#cfd8e6',tt:'repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 1px,transparent 1px 3px)',pay:[[65,1000,2500],[28,2500,7000],[7,7000,15000]]},
-{n:'Or',w:15,a:'#e0a915',b:'#fff0a6',c:'#8a5a00',g:'#ffcf3a',tt:'radial-gradient(circle,rgba(255,255,255,.35) 0 1px,transparent 2px) 0 0/7px 7px',pay:[[60,2500,6000],[30,6000,20000],[10,20000,40000]]},
-{n:'Diamant',w:10,a:'#7fd8ff',b:'#ffffff',c:'#2d8cc0',g:'#8fe6ff',tt:'conic-gradient(from 20deg,rgba(255,255,255,.45),transparent 20%,rgba(255,255,255,.35) 40%,transparent 60%,rgba(255,255,255,.45) 80%,transparent)',pay:[[55,6000,20000],[33,20000,40000],[12,40000,80000]]},
-{n:'Émeraude',w:5,a:'#1fbf75',b:'#9dffcf',c:'#0b6b3e',g:'#35f0a0',tt:'repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 2px,transparent 2px 6px)',pay:[[50,20000,50000],[35,50000,100000],[15,100000,200000]]},
-{n:'Rubis',w:3.5,a:'#e0143c',b:'#ffb3c1',c:'#7a0620',g:'#ff4d6d',tt:'repeating-conic-gradient(rgba(255,255,255,.2) 0 10deg,transparent 10deg 20deg)',pay:[[50,50000,100000],[35,100000,200000],[15,200000,400000]]},
-{n:'Saphir',w:2.5,k:'tks',a:'#2a58ff',b:'#b4c8ff',c:'#0a1678',g:'#5a8bff',tt:'repeating-conic-gradient(from 11.25deg,rgba(255,255,255,.2) 0 22.5deg,rgba(8,20,100,.22) 22.5deg 45deg),repeating-radial-gradient(circle,rgba(255,255,255,.1) 0 2px,transparent 2px 9px)',pay:[[50,100000,200000],[35,200000,400000],[15,400000,800000]]},
-{n:'Améthyste',w:1,k:'tka',e:1,a:'#8a3fd8',b:'#ecd4ff',c:'#3d0f73',g:'#b36bff',tt:'repeating-conic-gradient(from 15deg,rgba(255,255,255,.24) 0 30deg,rgba(70,10,120,.24) 30deg 60deg)',pay:[[45,200000,400000],[35,400000,800000],[20,800000,1600000]]},
-{n:'Etherium',w:.5,k:'tke',e:1,a:'#19e3c3',b:'#d9fffb',c:'#07625f',g:'#5cf0e6',tt:'repeating-radial-gradient(circle,rgba(255,255,255,.22) 0 2px,transparent 2px 8px)',pay:[[45,400000,800000],[35,800000,1600000],[20,1600000,3200000]]},
-{n:'Oblivion',w:.2,k:'tkv',e:1,a:'#2a1566',b:'#8f6bff',c:'#04010d',g:'#7a4dff',tt:'none',pay:[[45,800000,1600000],[35,1600000,3200000],[20,3200000,6400000]]},
-{n:'Oméga',w:.1,k:'tkx',e:1,a:'#ff3b1f',b:'#ffe0a0',c:'#5c0a00',g:'#ff6a2a',tt:'repeating-conic-gradient(rgba(255,214,120,.3) 0 6deg,transparent 6deg 12deg)',pay:[[45,1600000,3200000],[35,3200000,6400000],[20,6400000,12800000]]},
-{n:'Suprématie',w:.05,k:'tkz',e:1,a:'#ffd24a',b:'#ffffff',c:'#8a5a00',g:'#fff0a0',tt:'repeating-conic-gradient(rgba(255,255,255,.28) 0 1deg,rgba(150,95,0,.14) 1deg 2deg)',pay:[[45,3200000,6400000],[35,6400000,12800000],[20,12800000,25200000]]}];
+{n:'Bronze',w:50,a:'#b8733c',b:'#f0b27a',c:'#6b3a17',g:'#e08a4a',tt:'none',pay:[[70,200,800],[25,800,2500],[5,2500,6000]]},
+{n:'Argent',w:25,a:'#b9c2cf',b:'#f4f7fb',c:'#6b7482',g:'#cfd8e6',tt:'repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 1px,transparent 1px 3px)',pay:[[65,800,2500],[28,2500,7000],[7,7000,15000]]},
+{n:'Or',w:15,a:'#e0a915',b:'#fff0a6',c:'#8a5a00',g:'#ffcf3a',tt:'radial-gradient(circle,rgba(255,255,255,.35) 0 1px,transparent 2px) 0 0/7px 7px',pay:[[60,2500,8000],[30,8000,20000],[10,20000,45000]]},
+{n:'Diamant',w:10,a:'#7fd8ff',b:'#ffffff',c:'#2d8cc0',g:'#8fe6ff',tt:'conic-gradient(from 20deg,rgba(255,255,255,.45),transparent 20%,rgba(255,255,255,.35) 40%,transparent 60%,rgba(255,255,255,.45) 80%,transparent)',pay:[[55,8000,25000],[33,25000,60000],[12,60000,120000]]},
+{n:'Émeraude',w:5,a:'#1fbf75',b:'#9dffcf',c:'#0b6b3e',g:'#35f0a0',tt:'repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 2px,transparent 2px 6px)',pay:[[50,25000,70000],[35,70000,150000],[15,150000,300000]]},
+{n:'Rubis',w:3.5,a:'#e0143c',b:'#ffb3c1',c:'#7a0620',g:'#ff4d6d',tt:'repeating-conic-gradient(rgba(255,255,255,.2) 0 10deg,transparent 10deg 20deg)',pay:[[50,45000,120000],[35,120000,240000],[15,240000,480000]]},
+{n:'Saphir',w:2.5,k:'tks',a:'#2a58ff',b:'#b4c8ff',c:'#0a1678',g:'#5a8bff',tt:'repeating-conic-gradient(from 11.25deg,rgba(255,255,255,.2) 0 22.5deg,rgba(8,20,100,.22) 22.5deg 45deg),repeating-radial-gradient(circle,rgba(255,255,255,.1) 0 2px,transparent 2px 9px)',pay:[[50,70000,180000],[35,180000,350000],[15,350000,700000]]},
+{n:'Améthyste',w:1,k:'tka',e:1,a:'#8a3fd8',b:'#ecd4ff',c:'#3d0f73',g:'#b36bff',tt:'repeating-conic-gradient(from 15deg,rgba(255,255,255,.24) 0 30deg,rgba(70,10,120,.24) 30deg 60deg)',pay:[[45,200000,500000],[35,500000,1000000],[20,1000000,2500000]]},
+{n:'Etherium',w:.5,k:'tke',e:1,a:'#19e3c3',b:'#d9fffb',c:'#07625f',g:'#5cf0e6',tt:'repeating-radial-gradient(circle,rgba(255,255,255,.22) 0 2px,transparent 2px 8px)',pay:[[45,500000,1200000],[35,1200000,2500000],[20,2500000,6000000]]},
+{n:'Oblivion',w:.2,k:'tkv',e:1,a:'#2a1566',b:'#8f6bff',c:'#04010d',g:'#7a4dff',tt:'none',pay:[[45,1200000,3000000],[35,3000000,6000000],[20,6000000,15000000]]},
+{n:'Oméga',w:.1,k:'tkx',e:1,a:'#ff3b1f',b:'#ffe0a0',c:'#5c0a00',g:'#ff6a2a',tt:'repeating-conic-gradient(rgba(255,214,120,.3) 0 6deg,transparent 6deg 12deg)',pay:[[45,3000000,7500000],[35,7500000,15000000],[20,15000000,40000000]]},
+{n:'Suprématie',w:.05,k:'tkz',e:1,a:'#ffd24a',b:'#ffffff',c:'#8a5a00',g:'#fff0a0',tt:'repeating-conic-gradient(rgba(255,255,255,.28) 0 1deg,rgba(150,95,0,.14) 1deg 2deg)',pay:[[45,8000000,20000000],[35,20000000,40000000],[20,40000000,100000000]]}];
 const RS=R.reduce((t,r)=>t+r.w,0),wp=i=>{const x=R[i].w/RS*100;return x.toFixed(x<1?2:1).replace('.',',')};
 /* Quêtes : 5 à la fois, identiques pour tous les joueurs, renouvelées toutes les 30 min (voir QH ; l’horloge tourne même hors connexion).
    k = type (g gains · m5 / m10 multiplicateur obtenu · p paris joués), g = objectif, et une récompense parmi :
@@ -987,7 +950,7 @@ let qSl=qSlot();
 function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick();xTick();evTick();hsTick()}
 
 /* ═══════════════ ÉTAT + PERSISTANCE (localStorage, sauvegarde à chaque action) ═══════════════ */
-const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,us:null,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},cf:0,rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
+const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},cf:0,rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
 function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.rv=o.rv||1;d.st=Object.assign(def().st,o.st);d.cg=CAT.map((_,i)=>(o.cg&&o.cg[i])||0);rvMig(d)}}catch(e){}return d}
 let S=load(),busy=0,wb=0,am=0,sel=0,admSel=0,admBo=2,admMu='noel',adminOK=0;
 const saveLocal=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}};
@@ -1301,15 +1264,15 @@ function rInv(){
  rIw();
 }
 function render(){if(mdMig(S))saveLocal();rTop();rPlay();rDash();rRew();rInv();pkR();rQd();rBank();rTrad();rLoan();rHeist()}
-const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠'],['qd','Quitte ou double','↯'],['trad','Trad','⇄'],['loan','Prêt','⇨'],['hst','Braquage','⚔'],['bank','Banque','⌂'],['upd','Mise à jour','↻']];
+const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠'],['qd','Quitte ou double','↯'],['trad','Trad','⇄'],['loan','Prêt','⇨'],['hst','Braquage','⚔'],['bank','Banque','⌂']];
 let entT=0;
 /* Entrée d’une page : les cartes arrivent en cascade ; le pavé de navigation glisse vers l’onglet actif */
 function entry(v){const e=$('#v-'+v);e.querySelectorAll('.cat,.tile,.it,.ob,.p').forEach((x,i)=>x.style.setProperty('--k',i));e.classList.add('ent');clearTimeout(entT);entT=setTimeout(()=>e.classList.remove('ent'),1500)}
 function mvTi(first){document.querySelectorAll('nav').forEach(n=>{const t=n.querySelector('.tab.on'),i=n.querySelector('.ti');if(!t||!i)return;if(first)i.style.transition='none';i.style.left=t.offsetLeft+'px';i.style.top=t.offsetTop+'px';i.style.width=t.offsetWidth+'px';i.style.height=t.offsetHeight+'px';if(first){void i.offsetWidth;i.style.transition=''}})}
-function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.body.classList.toggle('arena',v=='play');document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v==v));mvTi();xNavScroll();entry(v);if(v=='upd')uSeen();lnBadge();scrollTo({top:0,behavior:'smooth'})}
+function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.body.classList.toggle('arena',v=='play');document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v==v));mvTi();xNavScroll();entry(v);lnBadge();scrollTo({top:0,behavior:'smooth'})}
 
 /* ═══════════════ ACTIONS (délégation d’événements : data-a="nom") ═══════════════ */
-const A={hsprot:()=>hsProt(),hsask:()=>hsAsk(),hsgo:()=>hsGo(),hsto:()=>{closeM();go('hst')},hsstep:v=>{const q=String(v).split(':');hsSet(q[0],hsSl[q[0]]+(+q[1]))},hstg:v=>hsPick(v),hsamt:v=>hsQuick(+v),lnsend:lnSend,lnto:v=>{lnTo=v;rLoan()},lnq:v=>{const i=$('#lna');if(i)i.value=v},lnrq:v=>{const [id,p,r]=v.split('|'),i=$('#lnr-'+p+'-'+id);if(i){i.value=r;lnPrev(i)}},lnok:lnAccept,lnno:lnDecline,lnyes:lnConfirm,lnx:lnCancelAsk,lnx2:lnCancel,lnrp:lnRepayAsk,lnrp2:lnRepay,qds:()=>qdStart(),qdq:v=>qdQuick(v),qdp:()=>qdPlay(),qdc:()=>qdCash(),qdn:()=>qdNew(),qdh:()=>qdHist('all'),qdf:v=>qdHist(v),pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,gmu:gmUse,gmr:gmRet,mua:v=>modApply('k',v),mdb:v=>{const [m,...k]=v.split('|');modApply('b',m,k.join('|'))},mdm:v=>{const [m,...k]=v.split('|');modApply('k',m,k.join('|'))},xm:v=>{trM=v;rTrad()},xt:v=>{trT=v;rTrad()},xq:v=>{const i=$('#xq');if(i)i.value=Math.max(1,Math.floor(+i.max*v))},xop:v=>trOp(v=='+'?1:-1),xcf:v=>trConfirm(v!='0'),xcan:trCancelAsk,xcan2:trCancel,xinv:trInvite,xok:trAccept,xno:trDecline,xdone:xDoneClose,upub:uSave,ucan:uReset,uedit:uEdit,udel:uDel,udel2:uDel2,unv:()=>go('upd'),unx:uSeen,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,cfm:v=>{cfM=v;$('#cfx').value='';rSafe()},cfq:v=>{const m=cfMax();$('#cfx').value=Math.floor(m*v)||(m>0?1:0)},cfg:cfGo,gok:giftClose,go,bet,spin,use:v=>use(v),close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
+const A={trclr:trClrAsk,trclr2:trClr,lnclr:lnClrAsk,lnclr2:lnClr,hsclr:hsClrAsk,hsclr2:hsClr,hsprot:()=>hsProt(),hsask:()=>hsAsk(),hsgo:()=>hsGo(),hsto:()=>{closeM();go('hst')},hsstep:v=>{const q=String(v).split(':');hsSet(q[0],hsSl[q[0]]+(+q[1]))},hstg:v=>hsPick(v),hsamt:v=>hsQuick(+v),lnsend:lnSend,lnto:v=>{lnTo=v;rLoan()},lnq:v=>{const i=$('#lna');if(i)i.value=v},lnrq:v=>{const [id,p,r]=v.split('|'),i=$('#lnr-'+p+'-'+id);if(i){i.value=r;lnPrev(i)}},lnok:lnAccept,lnno:lnDecline,lnyes:lnConfirm,lnx:lnCancelAsk,lnx2:lnCancel,lnrp:lnRepayAsk,lnrp2:lnRepay,qds:()=>qdStart(),qdq:v=>qdQuick(v),qdp:()=>qdPlay(),qdc:()=>qdCash(),qdn:()=>qdNew(),qdh:()=>qdHist('all'),qdf:v=>qdHist(v),pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,gmu:gmUse,gmr:gmRet,mua:v=>modApply('k',v),mdb:v=>{const [m,...k]=v.split('|');modApply('b',m,k.join('|'))},mdm:v=>{const [m,...k]=v.split('|');modApply('k',m,k.join('|'))},xm:v=>{trM=v;rTrad()},xt:v=>{trT=v;rTrad()},xq:v=>{const i=$('#xq');if(i)i.value=Math.max(1,Math.floor(+i.max*v))},xop:v=>trOp(v=='+'?1:-1),xcf:v=>trConfirm(v!='0'),xcan:trCancelAsk,xcan2:trCancel,xinv:trInvite,xok:trAccept,xno:trDecline,xdone:xDoneClose,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,cfm:v=>{cfM=v;$('#cfx').value='';rSafe()},cfq:v=>{const m=cfMax();$('#cfx').value=Math.floor(m*v)||(m>0?1:0)},cfg:cfGo,gok:giftClose,go,bet,spin,use:v=>use(v),close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
  cat:v=>{S.cat=+v;save();rPlay();rInv();pop($('#odds'));pop($('#cn'))},
  q:v=>{const [a,b]=lim();setAmt(a+(b-a)*v)},
  sel:v=>{sel=+v;rInv()},
@@ -1380,7 +1343,7 @@ async function pushCloud(){
  cb=1;try{await DB.doc('players/'+ME).set({s:JSON.parse(JSON.stringify(S)),ts:S.ts||(S.ts=Date.now()),seen:nowS(),lt:Date.now(),dv:DEVID,srv:srvTs(),name:MYNAME})}catch(e){cloudErr(e)}cb=0}
 function markSeen(){if(!DB||!ME||RO||cb)return;DB.doc('players/'+ME).update({seen:nowS(),lt:Date.now(),dv:DEVID,srv:srvTs()}).catch(e=>{if(e&&e.code=='not-found')pushCloud()})}
 function cloudErr(e){if(RO||!e)return;if(['invalid_argument','revoked','permission-denied'].includes(e.code)){RO=1;toast('⚠ Enregistrement partagé refusé : votre e-mail n’est pas autorisé dans les règles Firebase. Votre partie reste sauvegardée sur cet appareil.')}}
-function adopt(v){S=norm(JSON.parse(JSON.stringify(v.s)));S.ts=v.ts;S.uid=ME;saveLocal();if(S.theme)document.documentElement.dataset.theme=S.theme;render();uNoteSoon();giftCheck();trAttach();lnSweep();hsSweep()}
+function adopt(v){S=norm(JSON.parse(JSON.stringify(v.s)));S.ts=v.ts;S.uid=ME;saveLocal();if(S.theme)document.documentElement.dataset.theme=S.theme;render();giftCheck();trAttach();lnSweep();hsSweep()}
 function onPlayers(snap){
  if(firstSnap&&snap.metadata.fromCache)return; // on attend la première réponse définitive du serveur
  let mine=0;const ids=new Set();
@@ -1416,7 +1379,7 @@ function cloudStart(u){
  ME=u.uid;MYNAME=u.displayName||(u.email||'').split('@')[0];
  OWN=!!ADMIN_EMAIL&&(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();
  DB=firebase.firestore();firstSnap=1;RO=0;
- DB.collection('players').onSnapshot(onPlayers,cloudErr);pokerInit();uStart();rUpd();trListen();evListen();lnListen();hsListen();
+ DB.collection('players').onSnapshot(onPlayers,cloudErr);pokerInit();trListen();evListen();lnListen();hsListen();
  presStart();
  toast('☁ Compte synchronisé : '+MYNAME,400)}
 function cloudInit(){
@@ -1707,51 +1670,6 @@ function rQd(){const e=$('#qd');if(!e||qdBusy)return;
  const hx=$('#qdhx'),hs=(S.qd||[]).length+':'+((S.qd||[])[0]||{}).id;if(hx._s!==hs){hx._s=hs;hx.innerHTML=qdHs()}
  qdSync()}
 setInterval(()=>{if($('#qdb'))qdSync()},300);
-/* ═══════════════ MISES À JOUR : une publication = un titre + trois rubriques (nouveautés, améliorations, corrections) ═══════════════
-   Lecture : tout joueur connecté. Écriture : uniquement l’administrateur (règle Firestore). « Vu » est mémorisé dans la sauvegarde du joueur (S.us). */
-const UK='liquid-bets-upd',UK2='liquid-bets-upd-seen',UT={new:{n:'Nouveautés',ic:'✦',c:'#5ee0d0'},imp:{n:'Améliorations',ic:'↑',c:'#6aa8ff'},fix:{n:'Corrections',ic:'✓',c:'#4ade80'}};
-let UL=[],uE=null,uD=null,uErr=0,uFresh=0,uBusy=0,uNT=0;
-try{UL=JSON.parse(localStorage.getItem(UK))||[]}catch(e){}
-/* Rubriques d’une publication (les anciennes publications à type unique restent lisibles) */
-const uSec=u=>{if(u.sec)return u.sec;const t=UT[u.type]?u.type:'new';return{[t]:String(u.text||'').split('\n').map(x=>x.trim()).filter(Boolean)}};
-function uInit(){if(S.us==null){let ls=0;try{ls=+localStorage.getItem(UK2)||0}catch(e){}S.us=UL.filter(u=>(u.ts||0)<=ls).map(u=>u.id)}}
-const uUn=()=>{if(OWN)return[];uInit();return UL.filter(u=>!S.us.includes(u.id))};
-function uBadge(){const on=uUn().length>0&&!$('#v-upd').classList.contains('on');document.querySelectorAll('.tab[data-v=upd]').forEach(t=>t.classList.toggle('nw',on))}
-/* Tout est « vu » dès que le joueur ouvre la page ou ferme la notification : elle ne revient plus jamais pour ces publications */
-function uSeen(){if(!OWN&&UL.length){uInit();const ids=UL.map(u=>u.id);if(ids.some(i=>!S.us.includes(i))){S.us=ids;save()}}uNoteClose();uBadge()}
-function uNote(){const e0=$('#unote'),un=uUn();
- if(!ME||!un.length||$('#v-upd').classList.contains('on')){if(e0)uNoteClose();return}
- const u=un[0];if(e0&&e0.dataset.id==u.id)return;if(e0)e0.remove();
- const e=document.createElement('div');e.id='unote';e.className='glass unt';e.dataset.id=u.id;
- e.innerHTML='<span class="uni">✦</span><div class="unb"><small>Nouvelle mise à jour</small><b></b></div><button class="btn s" data-a="unv">Voir</button><button class="x" data-a="unx" aria-label="Fermer">✕</button>';
- e.querySelector('b').textContent=u.title||'Mise à jour';document.body.append(e)}
-function uNoteClose(){const e=$('#unote');if(!e)return;e.id='';e.classList.add('out');setTimeout(()=>e.remove(),420)}
-const uNoteSoon=()=>{clearTimeout(uNT);uNT=setTimeout(uNote,1200)};
-function rUpd(){
- const own=!!OWN,fr=uFresh;uFresh=0;$('#uc').hidden=!own;
- $('#ul').innerHTML=UL.length?UL.map((u,i)=>{const sec=uSec(u),ks=Object.keys(UT).filter(k=>sec[k]&&sec[k].length),d=new Date(u.ts||Date.now()),c=ks.length?UT[ks[0]].c:UT.new.c;
-  return `<div class="uw${fr&&i==0?' fr':''}" style="--k:${i};--c:${c}"><i class="ud"></i><article class="glass ue"><div class="uh"><h3>${esc(u.title||'')}</h3><time class="mu sm">${d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})} · ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}${u.edited?' · modifié':''}</time></div>${ks.map(k=>`<div class="usx" style="--c:${UT[k].c}"><span class="ub"><i>${UT[k].ic}</i>${UT[k].n}</span><ul>${sec[k].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}${own?`<div class="bt"><button class="btn s" data-a="uedit" data-v="${esc(u.id)}">✎ Modifier</button><button class="btn s" data-a="udel" data-v="${esc(u.id)}" style="color:var(--ko)">✕ Supprimer</button></div>`:''}</article></div>`}).join('')
-  :`<div class="glass p ue0"><p class="mu">${uErr?'Impossible de charger les mises à jour pour le moment.'+(own?' Vérifiez la règle Firestore « updates ».':''):'Aucune mise à jour pour le moment.'+(own?' Publiez la première ci-dessus.':'')}</p></div>`;
- if($('#v-upd').classList.contains('on'))uSeen();else{uBadge();uNoteSoon()}}
-function uStart(){DB.collection('updates').orderBy('ts','desc').limit(100).onSnapshot(q=>{UL=q.docs.map(d=>Object.assign({id:d.id},d.data()));try{localStorage.setItem(UK,JSON.stringify(UL))}catch(e){}uErr=0;rUpd()},e=>{uErr=1;rUpd()})}
-const updErr=e=>toast(e&&e.code=='permission-denied'?'⚠ Refusé par Firebase : ajoutez la règle « updates » (voir le guide).':'⚠ Échec de l’enregistrement, réessayez.');
-const uLines=k=>$('#ux-'+k).value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30);
-function uReset(){uE=null;$('#ut').value='';Object.keys(UT).forEach(k=>$('#ux-'+k).value='');$('#uh2').textContent='Nouvelle publication';$('#up').textContent='Publier';$('#uca').hidden=true}
-async function uSave(){
- if(!OWN||!DB||uBusy)return;const t=$('#ut').value.trim(),sec={};Object.keys(UT).forEach(k=>{const a=uLines(k);if(a.length)sec[k]=a});
- if(!t){toast('Ajoutez un titre.');$('#ut').focus();return}
- if(!Object.keys(sec).length){toast('Remplissez au moins une rubrique.');return}
- uBusy=1;$('#up').disabled=true;
- try{const d={title:t,sec};
-  if(uE)await DB.collection('updates').doc(uE).update(Object.assign(d,{edited:Date.now()}));
-  else{await DB.collection('updates').add(Object.assign(d,{ts:Date.now(),by:MYNAME}));uFresh=1}
-  toast(uE?'✔ Publication modifiée':'✔ Publié pour tous les joueurs');uReset()}
- catch(e){updErr(e)}
- uBusy=0;$('#up').disabled=false}
-function uEdit(id){const u=UL.find(x=>x.id==id);if(!u||!OWN)return;uE=id;const sec=uSec(u);$('#ut').value=u.title||'';Object.keys(UT).forEach(k=>$('#ux-'+k).value=(sec[k]||[]).join('\n'));$('#uh2').textContent='Modifier la publication';$('#up').textContent='Enregistrer';$('#uca').hidden=false;$('#uc').scrollIntoView({behavior:'smooth',block:'center'});$('#ut').focus({preventScroll:true})}
-function uDel(id){if(!OWN)return;uD=id;openM(`<div class="mh"><h2>Supprimer cette publication ?</h2></div><p class="mu" style="margin-bottom:16px">Elle disparaîtra aussi pour les autres joueurs.</p><div class="row" style="justify-content:flex-end"><button class="btn s" data-a="close">Annuler</button><button class="btn" style="--c:#e11d48" data-a="udel2">Supprimer</button></div>`)}
-async function uDel2(){closeM();if(!OWN||!uD)return;try{await DB.collection('updates').doc(uD).delete();if(uE==uD)uReset();toast('✔ Publication supprimée')}catch(e){updErr(e)}uD=null}
-
 /* ═══════════════ BANQUE : intérêts composés par heure, taux dégressif par tranches (3 % → 0,025 %), limite 50 M, calculés d’après l’horloge (actifs même site fermé) ═══════════════
    S.bk = {a : montant placé, t : date du dernier intérêt versé, e : total des intérêts}. Au retour, toutes les heures écoulées sont versées d’un coup. */
 const BQ={h:36e5,cap:5e7,T:[[1e5,.03],[25e4,.016],[5e5,.01],[1e6,.006],[2e6,.0035],[5e6,.0015],[1e7,.0009],[2e7,.0005],[5e7,.00025]]};let bqM='d';
@@ -1890,12 +1808,12 @@ function trOnDoc(q,id){
 async function trFinish(id){try{await DB.runTransaction(async tx=>{const r=DB.doc('tables/'+id),q=await tx.get(r);if(!q.exists)return;const d=q.data();if(d.st!='open'||!d.ok||d.ok[d.a]!==d.ver||d.ok[d.b]!==d.ver)return;tx.update(r,{st:'done',final:d.o,doneAt:Date.now()})})}catch(e){}}
 const trEnd=()=>{if(trUn){trUn();trUn=null}trId=null;trD=null};
 /* Annulation : chacun récupère exactement son séquestre (une seule fois) */
-function trReturn(id,msg){if(S.tr&&S.tr.id==id){balQuiet=1;trBack(trN(S.tr.esc));S.tr=null;S.trD=S.trD||[];S.trD.unshift(id);S.trD.length=Math.min(S.trD.length,40);save();render()}trEnd();if(msg)toast(msg);rTrad()}
+function trReturn(id,msg){if(S.tr&&S.tr.id==id){balQuiet=1;trBack(trN(S.tr.esc));trLog(id,trD&&trD.id==id?(ME==trD.a?trD.nb:trD.na):'','no');S.tr=null;S.trD=S.trD||[];S.trD.unshift(id);S.trD.length=Math.min(S.trD.length,40);save();render()}trEnd();if(msg)toast(msg);rTrad()}
 /* Fin réussie : on reçoit l’offre de l’autre ; ce qui reste de notre séquestre au-delà de notre offre finale nous est rendu ; une seule application */
 function trApply(d){
  if(!S.tr||S.tr.id!=d.id){trEnd();rTrad();return}
  const fin=d.final||{},ot=ME==d.a?d.b:d.a,give=trN(fin[ME]),rec=trN(fin[ot]);
- trBack(trDiff(trN(S.tr.esc),give));trBack(rec);S.tr=null;S.trD=S.trD||[];S.trD.unshift(d.id);S.trD.length=Math.min(S.trD.length,40);save();render();
+ trBack(trDiff(trN(S.tr.esc),give));trBack(rec);trLog(d.id,ME==d.a?d.nb:d.na,'ok',give,rec);S.tr=null;S.trD=S.trD||[];S.trD.unshift(d.id);S.trD.length=Math.min(S.trD.length,40);save();render();
  trEnd();rTrad();trPopup(rec,ME==d.a?d.nb:d.na)}
 function trPopup(rec,who){const L=[];if(rec.bal)L.push(`<div class="gfl"><i>◆</i><b>+${f(rec.bal)}</b><span>de solde</span></div>`);
  if(rec.sp)L.push(`<div class="gfl"><i>🎡</i><b>+${f(rec.sp)}</b><span>tour${rec.sp>1?'s':''} de roue</span></div>`);
@@ -1923,9 +1841,15 @@ async function trConfirm(on){if(!trD||trD.st!='open')return;try{await DB.doc('ta
 function trCancelAsk(){if(!trId)return;openM(`<div class="mh"><h2>Annuler l’échange ?</h2></div><p class="mu" style="margin-bottom:16px">Chacun récupère exactement ce qu’il avait déposé.</p><div class="row" style="justify-content:flex-end"><button class="btn s" data-a="close">Continuer l’échange</button><button class="btn" style="--c:#e11d48" data-a="xcan2">Annuler l’échange</button></div>`)}
 async function trCancel(){closeM();const id=trId;if(!id)return;try{await DB.doc('tables/'+id).update({st:'cancel'})}catch(e){trErr(e);return}trReturn(id,'Échange annulé : vos éléments vous sont rendus.')}
 
+/* Historique des échanges (S.trH, 50 max) : [{id, ts, w : nom du joueur, st : 'ok' | 'no', g : ce que j’ai donné, r : ce que j’ai reçu}] */
+function trLog(id,w,st,g,r){const a=S.trH||(S.trH=[]);if(a.some(x=>x.id==id))return;a.unshift({id,ts:Date.now(),w:w||'',st,g:g||null,r:r||null});if(a.length>50)a.length=50}
+function trHist(){const a=S.trH||[];if(!a.length)return '';
+ return `<div class="glass p" style="max-width:640px;margin:16px auto 0"><div class="row" style="margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Historique des échanges</h2><button class="btn s" data-a="trclr">Supprimer l’historique</button></div><div class="hsh">${a.map(x=>x.st=='ok'?`<div class="lbr" style="flex-direction:column;align-items:stretch;gap:8px"><span><b>Échange avec ${esc(x.w||'un joueur')}</b></span><small class="mu">Vous avez donné</small><div class="xit">${xItems(trN(x.g))}</div><small class="mu">Vous avez reçu</small><div class="xit">${xItems(trN(x.r))}</div><span class="lns ok">Terminé · ${ago(x.ts)}</span></div>`:`<div class="lbr"><span>Échange avec ${esc(x.w||'un joueur')} annulé : chacun a récupéré ses éléments</span><span class="lns ko">Annulé · ${ago(x.ts)}</span></div>`).join('')}</div></div>`}
+function trClrAsk(){lnAsk('Supprimer l’historique des échanges ?','Tous les échanges terminés ou annulés disparaîtront de cette liste. Les éléments déjà échangés ne sont pas modifiés.','Supprimer','trclr2','',1)}
+function trClr(){closeM();S.trH=[];save();rTrad()}
 /* ── Affichage : salon / invitation envoyée / salle d’échange (structure construite une fois, mises à jour ciblées) ── */
-function xLobby(e){const ids=Object.keys(PL),sig=JSON.stringify([ids.map(i=>[i,nm(i),isOn(i)]),!!S.tr]);if(e.dataset.m=='l'&&e._s===sig)return;e.dataset.m='l';e._s=sig;
- e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Échanger avec un joueur</h2><p class="mu sm" style="margin-bottom:6px">Invitez un joueur, placez chacun vos offres (argent, tours de roue, jetons, modifiés compris), puis confirmez tous les deux. L’échange est instantané ; en cas d’annulation, chacun récupère exactement ce qu’il avait déposé.</p><h2 style="margin-top:20px">Joueurs</h2>${ids.length?ids.map(i=>`<div class="lbr"><span class="pc2"><i class="sd${isOn(i)?' on':''}"></i><b class="pn">${esc(nm(i))}</b><span class="mu sm">${isOn(i)?'en ligne':'hors ligne'}</span></span><button class="btn s" data-a="xinv" data-v="${esc(i)}"${S.tr||!isOn(i)?' disabled':''}>Inviter</button></div>`).join(''):'<p class="mu">Aucun autre joueur pour l’instant.</p>'}</div>`}
+function xLobby(e){const ids=Object.keys(PL),sig=JSON.stringify([ids.map(i=>[i,nm(i),isOn(i)]),!!S.tr,(S.trH||[]).map(x=>x.id)]);if(e.dataset.m=='l'&&e._s===sig)return;e.dataset.m='l';e._s=sig;
+ e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Échanger avec un joueur</h2><p class="mu sm" style="margin-bottom:6px">Invitez un joueur, placez chacun vos offres (argent, tours de roue, jetons, modifiés compris), puis confirmez tous les deux. L’échange est instantané ; en cas d’annulation, chacun récupère exactement ce qu’il avait déposé.</p><h2 style="margin-top:20px">Joueurs</h2>${ids.length?ids.map(i=>`<div class="lbr"><span class="pc2"><i class="sd${isOn(i)?' on':''}"></i><b class="pn">${esc(nm(i))}</b><span class="mu sm">${isOn(i)?'en ligne':'hors ligne'}</span></span><button class="btn s" data-a="xinv" data-v="${esc(i)}"${S.tr||!isOn(i)?' disabled':''}>Inviter</button></div>`).join(''):'<p class="mu">Aucun autre joueur pour l’instant.</p>'}</div>${trHist()}`}
 function xBuild(e){e.dataset.m='r';e.dataset.id=trId;e._s='';
  e.innerHTML=`<div class="xr"><div class="xh"><div><small class="mu">Échange avec</small><h2 id="xn"></h2></div><button class="chip" data-a="xcan">Annuler l’échange</button></div><div class="xg"><div class="xl2"><div class="glass p xo"><div class="xoh"><b>Votre offre</b><span class="xs" id="xs-me"></span></div><div class="xit" id="xi-me"></div></div><div class="glass p xo"><div class="xoh"><b id="xon">Son offre</b><span class="xs" id="xs-ot"></span></div><div class="xit" id="xi-ot"></div></div></div><div class="glass p xw"><div class="xbs"><button class="xb" data-a="xm" data-v="+" aria-label="Ajouter à mon offre">+</button><button class="xb" data-a="xm" data-v="=" aria-label="Confirmer">=</button><button class="xb" data-a="xm" data-v="-" aria-label="Retirer de mon offre">−</button></div><div class="xc" id="xc"></div></div></div></div>`}
 function xFill(id,o){const e=$(id),h=xItems(o);if(e._h!==h){e._h=h;e.innerHTML=h}}
@@ -2064,17 +1988,22 @@ function lnForm(L){
 function lnBadge(){const n=Object.values(LN).filter(lnAct).length,on=n>0&&!$('#v-loan').classList.contains('on');document.querySelectorAll('.tab[data-v=loan]').forEach(t=>t.classList.toggle('nw',on))}
 function rLoan(){const e=$('#lnbox');if(!e)return;
  if(!ME){const h='<div class="lnw"><div class="glass p"><h2>Prêt</h2><p class="mu">Connectez-vous (icône 👤) pour emprunter à votre frère ou lui prêter de l’argent.</p></div></div>';if(e._s!==h){e._s=h;e.innerHTML=h}lnBadge();return}
- const L=Object.values(LN).sort((a,b)=>(lnAct(b)-lnAct(a))||((b.ts||0)-(a.ts||0))).filter((d,i)=>i<30||d.st=='req'||d.st=='offer'||d.st=='active'),
+ const L=Object.values(LN).sort((a,b)=>(lnAct(b)-lnAct(a))||((b.ts||0)-(a.ts||0))).filter(d=>!lnHid(d)).filter((d,i)=>i<30||d.st=='req'||d.st=='offer'||d.st=='active'),
   sig=JSON.stringify([L.map(d=>[d.id,d.st,d.amt,d.rate,d.tot,d.by||'',d.ta||0,d.tr||0]),Object.keys(PL).map(i=>[i,nm(i),isOn(i)]),lnTarget(),S.bal]);
  if(e._s===sig){lnBadge();return}
  const keep={},fa=document.activeElement&&e.contains(document.activeElement)?document.activeElement.id:'';
  e.querySelectorAll('input[data-keep]').forEach(i=>{keep[i.id]=i.value});
  e._s=sig;
- e.innerHTML=`<div class="lnw">${lnForm(L)}${L.length?'<h2 style="margin:6px 4px -6px">Mes prêts</h2>'+L.map(d=>`<div class="glass p lnc${lnAct(d)?' act':''}">${lnHead(d)}${lnBody(d,'p')}</div>`).join(''):'<p class="mu" style="text-align:center">Aucun prêt pour l’instant.</p>'}</div>`;
+ e.innerHTML=`<div class="lnw">${lnForm(L)}${L.length?`<div class="row" style="margin:6px 4px -6px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Mes prêts</h2>${L.some(lnFin)?'<button class="btn s" data-a="lnclr">Supprimer l’historique</button>':''}</div>`+L.map(d=>`<div class="glass p lnc${lnAct(d)?' act':''}">${lnHead(d)}${lnBody(d,'p')}</div>`).join(''):'<p class="mu" style="text-align:center">Aucun prêt pour l’instant.</p>'}</div>`;
  Object.keys(keep).forEach(k=>{const i=document.getElementById(k);if(i){i.value=keep[k];if(i.classList.contains('lnr'))lnPrev(i)}});
  if(fa){const i=document.getElementById(fa);if(i)i.focus()}
  lnBadge()}
 
+/* Historique des prêts : les prêts terminés (remboursés, refusés, annulés) peuvent être masqués (S.lnH = identifiants masqués) ; les documents restent en ligne */
+function lnFin(d){return !['req','offer','active'].includes(d.st)}
+function lnHid(d){return lnFin(d)&&(S.lnH||[]).includes(d.id)}
+function lnClrAsk(){lnAsk('Supprimer l’historique des prêts ?','Les prêts terminés (remboursés, refusés ou annulés) disparaîtront de votre liste. Les prêts en cours ne sont pas touchés et l’argent déjà versé ou remboursé ne change pas.','Supprimer','lnclr2','',1)}
+function lnClr(){closeM();let a=S.lnH||[];if(Object.keys(LN).length)a=a.filter(id=>LN[id]);Object.values(LN).filter(lnFin).forEach(d=>{if(!a.includes(d.id))a.unshift(d.id)});S.lnH=a.slice(0,500);save();rLoan()}
 /* ── Actions ── */
 /* Changement d’état atomique : échoue (code « state ») si le prêt n’est plus dans l’un des états attendus */
 function lnTx(id,from,patch){return DB.runTransaction(async tx=>{const r=DB.doc('loans/'+id),q=await tx.get(r);if(!q.exists)throw{code:'state'};if(!from.includes(q.data().st))throw{code:'state'};tx.update(r,patch)})}
@@ -2149,7 +2078,7 @@ const hs3=x=>{if(!(x>0))return 0;const m=Math.pow(10,Math.floor(Math.log10(x))-2
  hsCp=L=>L>0?hs3(5e3*Math.pow(1.4,L-1)):0,
  hsN=x=>Math.max(0,Math.floor(+x||0)),hsP=x=>String(+(+x).toFixed(1)).replace('.',','),hsU=()=>rnd(1e6)/1e6,
  hsT=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},
- hsL=s=>{const h=s.hs||(s.hs={});h.a=0;h.p=cl(Math.floor(+h.p||0),0,HS.max);h.cd=+h.cd||0;if(!Array.isArray(h.ids))h.ids=[];h.s=Object.assign({w:0,l:0,g:0,f:0,r:0,x:0,d:0,y:0,c:0},h.s);return h},
+ hsL=s=>{const h=s.hs||(s.hs={});h.a=0;h.p=cl(Math.floor(+h.p||0),0,HS.max);h.cd=+h.cd||0;h.hx=+h.hx||0;if(!Array.isArray(h.ids))h.ids=[];h.s=Object.assign({w:0,l:0,g:0,f:0,r:0,x:0,d:0,y:0,c:0},h.s);return h},
  hsCh=(A,P,T,B)=>{const rel=cl(T/Math.max(B,1),0,1),ab=Math.log10(Math.max(T,1e3)/1e3)/4,z=1+.17*(A-P)-9*rel-.45*ab;return .02+.93/(1+Math.exp(-z))},
  hsRgL=(T,P)=>[T*.75*(1-.012*P),T*1.25*(1-.012*P)],
  hsDone=k=>hsL(S).ids.includes(k),hsMark=k=>{const a=hsL(S).ids;if(!a.includes(k))a.push(k)},
@@ -2248,7 +2177,7 @@ function hsPaint(){const e=$('#hsbox');if(!e||!ME||!e.offsetParent)return;
 function hsTick(){if(hsDirty)hsSweep();hsPaint()}
 function rHeist(){const e=$('#hsbox');if(!e)return;
  if(!ME){const m='<div class="glass p"><h2>Braquage</h2><p class="mu">Connectez-vous (icône 👤) pour braquer la banque d’un autre joueur et protéger la vôtre.</p></div>';if(e._s!==m){e._s=m;e.innerHTML=m}return}
- const h=hsL(S),s=h.s,ids=hsTgs(),mine=Object.values(HSD).filter(d=>d.hsA===ME||d.hsB===ME).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,12);
+ const h=hsL(S),s=h.s,ids=hsTgs(),mine=Object.values(HSD).filter(d=>(d.hsA===ME||d.hsB===ME)&&(d.ts||0)>h.hx).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,12);
  if(!ids.includes(hsTg)){hsTg=ids[0]||'';hsAuto=1}
  const sig=JSON.stringify([ids.map(i=>[i,nm(i)]),hsTg,h.p,Object.values(s),mine.map(d=>d.id)]);
  if(e._s===sig)return;e._s=sig;
@@ -2270,9 +2199,12 @@ function rHeist(){const e=$('#hsbox');if(!e)return;
  <div class="lnt">${tl(['Coût d’activation','pC'])}</div><p class="mu sm">Chance d’un attaquant visant 10 % de votre banque, avec la protection choisie :</p>
  <div class="lnt">${[5,10,15,20].map(a=>tl(['Attaquant niv. '+a,'pX'+a])).join('')}</div>
  <p class="neg sm">⚠ Retombe à 0 dès que vous subissez un braquage, quelle qu’en soit l’issue.</p><p class="mu sm" data-hv="pM"></p><button class="btn" id="hsPb" data-a="hsprot" disabled>🛡 Activer la protection</button></div></div></div>
- </div><div class="glass p"><h2>Mes statistiques</h2>${lnTiles([['Braquages réussis',s.w],['Braquages ratés',s.l],['Butin total',fm(s.g)],['Coûts engagés',fm(s.c)],['Amendes payées',fm(s.f)],['Fois braqué',s.r],['Pertes subies',fm(s.x)],['Attaques repoussées',s.d],['Amendes reçues',fm(s.y)]])}</div>${mine.length?`<div class="glass p"><h2>Derniers braquages</h2><div class="hsh">${mine.map(hl).join('')}</div></div>`:''}<div class="glass p"><h2>Règles</h2><p class="mu sm">La chance de réussite est calculée en continu (de 2 à 95 %, au dixième de point près) : chaque niveau de braquage l’augmente d’environ 3 à 4 points, chaque niveau de protection adverse la réduit d’autant, et plus le butin estimé est élevé (par rapport à la banque visée et en valeur absolue), plus elle baisse. Le niveau de braquage n’est payé qu’au lancement ; il retombe à 0 après chaque braquage, réussi ou non. Réussite : vous obtenez 75 à 125 % du butin estimé (moins 1,2 % par niveau de protection adverse). Échec : vous payez une amende à la victime (au moins la moitié de la valeur de sa protection). Quelle que soit l’issue, la protection de la cible retombe à 0 et sa banque reste en alerte ${HS.imm/6e4} min. Votre équipe se repose ${HS.cd/6e4} min entre deux braquages. Butin estimé : de ${fm(HS.tmin)} à 50 % de la banque visée, qui doit contenir au moins ${fm(HS.min)}. Seule la banque à intérêts peut être braquée : l’argent placé au coffre-fort (section Banque) est hors d’atteinte.</p></div></div>`;
+ </div><div class="glass p"><h2>Mes statistiques</h2>${lnTiles([['Braquages réussis',s.w],['Braquages ratés',s.l],['Butin total',fm(s.g)],['Coûts engagés',fm(s.c)],['Amendes payées',fm(s.f)],['Fois braqué',s.r],['Pertes subies',fm(s.x)],['Attaques repoussées',s.d],['Amendes reçues',fm(s.y)]])}</div>${mine.length?`<div class="glass p"><div class="row" style="margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Derniers braquages</h2><button class="btn s" data-a="hsclr">Supprimer l’historique</button></div><div class="hsh">${mine.map(hl).join('')}</div></div>`:''}<div class="glass p"><h2>Règles</h2><p class="mu sm">La chance de réussite est calculée en continu (de 2 à 95 %, au dixième de point près) : chaque niveau de braquage l’augmente d’environ 3 à 4 points, chaque niveau de protection adverse la réduit d’autant, et plus le butin estimé est élevé (par rapport à la banque visée et en valeur absolue), plus elle baisse. Le niveau de braquage n’est payé qu’au lancement ; il retombe à 0 après chaque braquage, réussi ou non. Réussite : vous obtenez 75 à 125 % du butin estimé (moins 1,2 % par niveau de protection adverse). Échec : vous payez une amende à la victime (au moins la moitié de la valeur de sa protection). Quelle que soit l’issue, la protection de la cible retombe à 0 et sa banque reste en alerte ${HS.imm/6e4} min. Votre équipe se repose ${HS.cd/6e4} min entre deux braquages. Butin estimé : de ${fm(HS.tmin)} à 50 % de la banque visée, qui doit contenir au moins ${fm(HS.min)}. Seule la banque à intérêts peut être braquée : l’argent placé au coffre-fort (section Banque) est hors d’atteinte.</p></div></div>`;
  hsBind(e);hsPaint()}
 
+/* Historique des braquages : on masque tout ce qui existe déjà (h.hx = date de suppression) ; les documents restent en ligne, les statistiques sont conservées */
+function hsClrAsk(){lnAsk('Supprimer l’historique des braquages ?','La liste « Derniers braquages » sera vidée. Vos statistiques de braquage sont conservées et seuls les prochains braquages y apparaîtront.','Supprimer','hsclr2','',1)}
+function hsClr(){closeM();const h=hsL(S);h.hx=Math.max(nowS(),...Object.values(HSD).filter(d=>d.hsA===ME||d.hsB===ME).map(d=>d.ts||0));save();rHeist()}
 /* ═══════════════ MUTATIONS (définition) et outils d’administration ═══════════════ */
 const MUT={noel:{n:'Noël',ic:'🎄',d:'Duplique la roue quand le jeton est utilisé : une seconde roue, au décor de Noël, ajoute son propre gain.'},divin:{n:'Divin',ic:'✨',d:'Quand le jeton est utilisé, une seconde roue identique apparaît après la première et refait un lancement, sans aucun boost ni aucune mutation.'}};
 const gmSum=ga=>Object.values(ga||{}).reduce((a,b)=>a+(+b||0),0),aq2=id=>cl(parseInt(($('#'+id)||{}).value)||1,1,999);
@@ -2485,7 +2417,7 @@ let rzT=0;const rzTi=()=>{mvTi(1);clearTimeout(rzT);rzT=setTimeout(()=>mvTi(1),3
 addEventListener('resize',rzTi);if(window.ResizeObserver)new ResizeObserver(rzTi).observe(document.querySelector('header.glass'));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(rzTi);
 buildWheel();
 $('#lg').innerHTML=R.map((r,i)=>`<span class="chip sm"><i class="dot" style="background:${r.g}"></i>${r.n} ${wp(i)} %</span>`).join('');
-chk();render();rUpd();giftCheck();saveLocal();entry('play');cloudInit();
+chk();render();giftCheck();saveLocal();entry('play');cloudInit();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 </script>
 <script>
