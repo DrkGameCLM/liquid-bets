@@ -695,6 +695,36 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
 .hsv-t em::before{content:'';position:absolute;left:-12px;top:50%;width:8px;height:1px;background:currentColor;opacity:.6}
 .hsb{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);background:rgba(255,255,255,.1);color:inherit;font-weight:700;font-size:18px;line-height:1;cursor:pointer}
 .hsh{display:grid;gap:8px;margin-top:10px}.hsh .lbr{margin-top:0}.hsh .lbr>span:first-child{min-width:0;overflow-wrap:anywhere;font-size:14px}
+/* ═══ CINÉMATIQUES : protection et braquage ═══ */
+.cn{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;color:#fff;background:radial-gradient(ellipse at 50% 45%,rgba(14,22,52,.6),rgba(2,4,12,.97));-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);opacity:0;transition:opacity .6s}
+.cn.on{opacity:1}
+.cn::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,#000 135%);opacity:var(--vg,.5);transition:opacity .5s}
+.cn.hb::after{animation:hb var(--hb,1.1s) ease-in-out infinite}.cn.hb .st{animation:hbs var(--hb,1.1s) ease-in-out infinite}
+@keyframes hb{0%,100%{opacity:.5}14%{opacity:.95}28%{opacity:.55}42%{opacity:1}}@keyframes hbs{0%,100%{transform:scale(1)}14%,42%{transform:scale(1.035)}28%{transform:scale(1.01)}}
+.cn.ko::before{content:'';position:absolute;inset:0;pointer-events:none;animation:sr .8s ease-in-out infinite}
+@keyframes sr{0%,100%{background:radial-gradient(circle at 0 50%,rgba(255,40,70,.5),transparent 60%)}50%{background:radial-gradient(circle at 100% 50%,rgba(70,120,255,.42),transparent 60%)}}
+.cn .fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}.cn.fx .fl{animation:fx .9s ease-out}@keyframes fx{from{opacity:.95}to{opacity:0}}
+.cn .st{position:relative;width:min(78vw,340px);aspect-ratio:1;display:grid;place-items:center;transition:opacity .6s}.cn.dk .st{opacity:.12}.cn.ko .st{animation:shk .55s}
+@keyframes shk{20%{transform:translateX(-14px)}40%{transform:translateX(11px)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}
+.cn .ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--c);opacity:0}.cn.go .ring{animation:cr 2.6s cubic-bezier(.2,.7,.2,1) infinite}.cn .ring:nth-child(2){animation-delay:.85s}.cn .ring:nth-child(3){animation-delay:1.7s}
+@keyframes cr{from{transform:scale(.35);opacity:.8}to{transform:scale(1.55);opacity:0}}
+.cn svg{width:64%;overflow:visible;filter:drop-shadow(0 0 22px var(--c));transition:filter .6s}
+.cn .tx{position:absolute;top:100%;left:50%;width:min(92vw,520px);transform:translateX(-50%);margin-top:8px;text-align:center}
+.cn .tx b{display:block;min-height:1.3em;font-size:clamp(20px,5vw,30px);letter-spacing:.05em;opacity:0;transform:translateY(12px);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}.cn .tx b.on{opacity:1;transform:none}
+.cn .tx small{display:block;min-height:1.5em;margin-top:6px;font-size:14px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums}
+.cn.win .tx b{color:#ffd45e;text-shadow:0 0 30px rgba(255,212,94,.7)}.cn.ko .tx b{color:#fb7185;text-shadow:0 0 30px rgba(251,113,133,.6)}.cn.ok .tx b{color:#86efac}
+.cn.win .tx small,.cn.ko .tx small{font-size:clamp(18px,4.4vw,26px);font-weight:700;color:#fff}
+.cn .cns{position:absolute;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:4}.cn.win .cns,.cn.ko .cns,.cn.ok .cns{display:none}
+.cn .sl,.cn .ck{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}.cn .sl{stroke-width:2.5;stroke-dasharray:330;stroke-dashoffset:330}.cn .ck{stroke-width:6;stroke-dasharray:70;stroke-dashoffset:70}
+.cn.go .sl{animation:dd 1.4s .1s ease forwards}.cn.ok .ck{animation:dd .6s .15s ease forwards}@keyframes dd{to{stroke-dashoffset:0}}
+.cn .sf{opacity:0}.cn.go .sf{opacity:.18;transition:opacity 1.2s}.cn.ok .sf{opacity:.9;transition:opacity .7s}
+.cn .pr{fill:none;stroke:var(--c);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1px;stroke-dashoffset:calc((1 - var(--p,0))*1px);transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset 1.8s cubic-bezier(.3,.6,.2,1)}
+.cn .dl{transform-origin:60px 60px}.cn.sc .dl{animation:dl 3.2s ease-in-out infinite}.cn.lz .dl{animation:dl 1.1s linear infinite}.cn.hb .dl{animation:dl 7s linear infinite}@keyframes dl{to{transform:rotate(360deg)}}
+.cn .dr{transform-origin:14px 60px;transition:transform 1.3s cubic-bezier(.6,0,.2,1)}.cn.win .dr{transform:scaleX(.16)}.cn .gl{opacity:0}.cn.win .gl{opacity:1;transition:opacity .9s .2s;animation:gp 1.8s 1s ease-in-out infinite alternate}@keyframes gp{to{transform:scale(1.08)}}
+.cn .lzr{position:absolute;inset:-4%;opacity:0;pointer-events:none;transition:opacity .4s}.cn.lz .lzr{opacity:1}
+.cn .lzr i{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#ff3b5c,transparent);box-shadow:0 0 12px #ff3b5c;animation:lzs 1.3s ease-in-out infinite alternate}.cn .lzr i:nth-child(2){animation-delay:-.45s}.cn .lzr i:nth-child(3){animation-delay:-.9s}@keyframes lzs{from{top:6%}to{top:94%}}
+.cn .sp{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);border-radius:50%;pointer-events:none;box-shadow:0 0 10px currentColor;animation:spk 1.5s cubic-bezier(.1,.7,.2,1) forwards}
+@keyframes spk{from{transform:translate(-50%,-50%);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y) + 46px)) scale(.2);opacity:0}}
 </style>
 </head>
 <body>
@@ -891,18 +921,18 @@ function bqNext(t){let n=t+BQ.h;for(const e of EVL){if(e.st=='cancelled'||!e.fx|
 function bqWalk(t0,t1){let t=t0,n=0;while(n<5e3){const x=bqNext(t);if(x>t1)break;t=x;n++}return{n,t}}
 /* 12 raretés (0 Bronze · 1 Argent · 2 Or · 3 Diamant · 4 Émeraude · 5 Rubis · 6 Saphir · 7 Améthyste · 8 Etherium · 9 Oblivion · 10 Oméga · 11 Suprématie) : w = poids sur la roue, pay = [poids, gain min, gain max] à l’utilisation du jeton */
 const R=[
-{n:'Bronze',w:50,a:'#b8733c',b:'#f0b27a',c:'#6b3a17',g:'#e08a4a',tt:'none',pay:[[70,200,800],[25,800,2500],[5,2500,6000]]},
-{n:'Argent',w:25,a:'#b9c2cf',b:'#f4f7fb',c:'#6b7482',g:'#cfd8e6',tt:'repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 1px,transparent 1px 3px)',pay:[[65,800,2500],[28,2500,7000],[7,7000,15000]]},
-{n:'Or',w:15,a:'#e0a915',b:'#fff0a6',c:'#8a5a00',g:'#ffcf3a',tt:'radial-gradient(circle,rgba(255,255,255,.35) 0 1px,transparent 2px) 0 0/7px 7px',pay:[[60,2500,8000],[30,8000,20000],[10,20000,45000]]},
-{n:'Diamant',w:10,a:'#7fd8ff',b:'#ffffff',c:'#2d8cc0',g:'#8fe6ff',tt:'conic-gradient(from 20deg,rgba(255,255,255,.45),transparent 20%,rgba(255,255,255,.35) 40%,transparent 60%,rgba(255,255,255,.45) 80%,transparent)',pay:[[55,8000,25000],[33,25000,60000],[12,60000,120000]]},
-{n:'Émeraude',w:5,a:'#1fbf75',b:'#9dffcf',c:'#0b6b3e',g:'#35f0a0',tt:'repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 2px,transparent 2px 6px)',pay:[[50,25000,70000],[35,70000,150000],[15,150000,300000]]},
-{n:'Rubis',w:3.5,a:'#e0143c',b:'#ffb3c1',c:'#7a0620',g:'#ff4d6d',tt:'repeating-conic-gradient(rgba(255,255,255,.2) 0 10deg,transparent 10deg 20deg)',pay:[[50,45000,120000],[35,120000,240000],[15,240000,480000]]},
-{n:'Saphir',w:2.5,k:'tks',a:'#2a58ff',b:'#b4c8ff',c:'#0a1678',g:'#5a8bff',tt:'repeating-conic-gradient(from 11.25deg,rgba(255,255,255,.2) 0 22.5deg,rgba(8,20,100,.22) 22.5deg 45deg),repeating-radial-gradient(circle,rgba(255,255,255,.1) 0 2px,transparent 2px 9px)',pay:[[50,70000,180000],[35,180000,350000],[15,350000,700000]]},
-{n:'Améthyste',w:1,k:'tka',e:1,a:'#8a3fd8',b:'#ecd4ff',c:'#3d0f73',g:'#b36bff',tt:'repeating-conic-gradient(from 15deg,rgba(255,255,255,.24) 0 30deg,rgba(70,10,120,.24) 30deg 60deg)',pay:[[45,200000,500000],[35,500000,1000000],[20,1000000,2500000]]},
-{n:'Etherium',w:.5,k:'tke',e:1,a:'#19e3c3',b:'#d9fffb',c:'#07625f',g:'#5cf0e6',tt:'repeating-radial-gradient(circle,rgba(255,255,255,.22) 0 2px,transparent 2px 8px)',pay:[[45,500000,1200000],[35,1200000,2500000],[20,2500000,6000000]]},
-{n:'Oblivion',w:.2,k:'tkv',e:1,a:'#2a1566',b:'#8f6bff',c:'#04010d',g:'#7a4dff',tt:'none',pay:[[45,1200000,3000000],[35,3000000,6000000],[20,6000000,15000000]]},
-{n:'Oméga',w:.1,k:'tkx',e:1,a:'#ff3b1f',b:'#ffe0a0',c:'#5c0a00',g:'#ff6a2a',tt:'repeating-conic-gradient(rgba(255,214,120,.3) 0 6deg,transparent 6deg 12deg)',pay:[[45,3000000,7500000],[35,7500000,15000000],[20,15000000,40000000]]},
-{n:'Suprématie',w:.05,k:'tkz',e:1,a:'#ffd24a',b:'#ffffff',c:'#8a5a00',g:'#fff0a0',tt:'repeating-conic-gradient(rgba(255,255,255,.28) 0 1deg,rgba(150,95,0,.14) 1deg 2deg)',pay:[[45,8000000,20000000],[35,20000000,40000000],[20,40000000,100000000]]}];
+{n:'Bronze',w:50,a:'#b8733c',b:'#f0b27a',c:'#6b3a17',g:'#e08a4a',tt:'none',pay:[[70,200,800],[25,800,2500],[5,2500,5000]]},
+{n:'Argent',w:25,a:'#b9c2cf',b:'#f4f7fb',c:'#6b7482',g:'#cfd8e6',tt:'repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 1px,transparent 1px 3px)',pay:[[65,1000,2500],[28,2500,7000],[7,7000,15000]]},
+{n:'Or',w:15,a:'#e0a915',b:'#fff0a6',c:'#8a5a00',g:'#ffcf3a',tt:'radial-gradient(circle,rgba(255,255,255,.35) 0 1px,transparent 2px) 0 0/7px 7px',pay:[[60,2500,6000],[30,6000,20000],[10,20000,40000]]},
+{n:'Diamant',w:10,a:'#7fd8ff',b:'#ffffff',c:'#2d8cc0',g:'#8fe6ff',tt:'conic-gradient(from 20deg,rgba(255,255,255,.45),transparent 20%,rgba(255,255,255,.35) 40%,transparent 60%,rgba(255,255,255,.45) 80%,transparent)',pay:[[55,6000,20000],[33,20000,40000],[12,40000,80000]]},
+{n:'Émeraude',w:5,a:'#1fbf75',b:'#9dffcf',c:'#0b6b3e',g:'#35f0a0',tt:'repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 2px,transparent 2px 6px)',pay:[[50,20000,50000],[35,50000,100000],[15,100000,200000]]},
+{n:'Rubis',w:3.5,a:'#e0143c',b:'#ffb3c1',c:'#7a0620',g:'#ff4d6d',tt:'repeating-conic-gradient(rgba(255,255,255,.2) 0 10deg,transparent 10deg 20deg)',pay:[[50,50000,100000],[35,100000,200000],[15,200000,400000]]},
+{n:'Saphir',w:2.5,k:'tks',a:'#2a58ff',b:'#b4c8ff',c:'#0a1678',g:'#5a8bff',tt:'repeating-conic-gradient(from 11.25deg,rgba(255,255,255,.2) 0 22.5deg,rgba(8,20,100,.22) 22.5deg 45deg),repeating-radial-gradient(circle,rgba(255,255,255,.1) 0 2px,transparent 2px 9px)',pay:[[50,100000,200000],[35,200000,400000],[15,400000,800000]]},
+{n:'Améthyste',w:1,k:'tka',e:1,a:'#8a3fd8',b:'#ecd4ff',c:'#3d0f73',g:'#b36bff',tt:'repeating-conic-gradient(from 15deg,rgba(255,255,255,.24) 0 30deg,rgba(70,10,120,.24) 30deg 60deg)',pay:[[45,200000,400000],[35,400000,800000],[20,800000,1600000]]},
+{n:'Etherium',w:.5,k:'tke',e:1,a:'#19e3c3',b:'#d9fffb',c:'#07625f',g:'#5cf0e6',tt:'repeating-radial-gradient(circle,rgba(255,255,255,.22) 0 2px,transparent 2px 8px)',pay:[[45,400000,800000],[35,800000,1600000],[20,1600000,3200000]]},
+{n:'Oblivion',w:.2,k:'tkv',e:1,a:'#2a1566',b:'#8f6bff',c:'#04010d',g:'#7a4dff',tt:'none',pay:[[45,800000,1600000],[35,1600000,3200000],[20,3200000,6400000]]},
+{n:'Oméga',w:.1,k:'tkx',e:1,a:'#ff3b1f',b:'#ffe0a0',c:'#5c0a00',g:'#ff6a2a',tt:'repeating-conic-gradient(rgba(255,214,120,.3) 0 6deg,transparent 6deg 12deg)',pay:[[45,1600000,3200000],[35,3200000,6400000],[20,6400000,12800000]]},
+{n:'Suprématie',w:.05,k:'tkz',e:1,a:'#ffd24a',b:'#ffffff',c:'#8a5a00',g:'#fff0a0',tt:'repeating-conic-gradient(rgba(255,255,255,.28) 0 1deg,rgba(150,95,0,.14) 1deg 2deg)',pay:[[45,3200000,6400000],[35,6400000,12800000],[20,12800000,25200000]]}];
 const RS=R.reduce((t,r)=>t+r.w,0),wp=i=>{const x=R[i].w/RS*100;return x.toFixed(x<1?2:1).replace('.',',')};
 /* Quêtes : 5 à la fois, identiques pour tous les joueurs, renouvelées toutes les 30 min (voir QH ; l’horloge tourne même hors connexion).
    k = type (g gains · m5 / m10 multiplicateur obtenu · p paris joués), g = objectif, et une récompense parmi :
@@ -2114,9 +2144,37 @@ async function hsGo(){closeM();if(hsBusy)return;const b=hsBlock(hsTg,hsSl.a,hsAm
    d={id,hs:1,hsA:ME,hsB:hsTg,na:MYNAME,nb:nm(hsTg),ts:nowS(),ok,la:x.A,pb:x.e.p,T:x.T,ch:Math.round(x.ch*1e4)/100,amt:loot,pc:Math.round(loot/Math.max(x.B,1)*1e4)/100,fine,cost:x.c};
   await DB.doc('tables/'+id).set(d);
   hsL(S).cd=nowS()+HS.cd;hsSl.a=0;hsAuto=1;
-  HSD[id]=d;hsDirty=1;hsSweep();hsResult(d);hsPaint()}
+  HSD[id]=d;hsDirty=1;hsSweep();await hsCineH(d);hsResult(d);hsPaint()}
  catch(x){hsErr(x)}
  hsBusy=0}
+/* ═══ CINÉMATIQUES : moteur commun, protection et braquage ═══ */
+const cnW=(ms,s)=>new Promise(r=>{if(s.k)return r();const t=setTimeout(r,RM?ms/5:ms);s.f.push(()=>{clearTimeout(t);r()})}),
+CN_S='<svg viewBox="0 0 100 110"><defs><linearGradient id="cng" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><path class="sf" fill="url(#cng)" d="M50 6 88 20v30c0 24-18 40-38 46C30 90 12 74 12 50V20z"/><path class="sl" d="M50 6 88 20v30c0 24-18 40-38 46C30 90 12 74 12 50V20z"/><path class="ck" d="M32 52l13 13 25-27"/></svg>',
+CN_V='<svg viewBox="0 0 120 120"><defs><radialGradient id="cnv" cx=".4" cy=".35"><stop offset="0" stop-color="#5b6890"/><stop offset="1" stop-color="#1a2038"/></radialGradient><radialGradient id="cnl"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffd45e"/><stop offset="1" stop-color="#ffd45e" stop-opacity="0"/></radialGradient></defs><circle class="gl" cx="60" cy="60" r="50" fill="url(#cnl)"/><circle class="pr" cx="60" cy="60" r="57" pathLength="1"/><g class="dr"><circle cx="60" cy="60" r="46" fill="url(#cnv)" stroke="#c9d4ff" stroke-opacity=".6" stroke-width="2"/>'+[...Array(8)].map((_,i)=>`<circle cx="${(60+37*Math.cos(i*.785)).toFixed(1)}" cy="${(60+37*Math.sin(i*.785)).toFixed(1)}" r="2.2" fill="#c9d4ff" fill-opacity=".7"/>`).join('')+'<g class="dl"><circle cx="60" cy="60" r="20" fill="#0d1226" stroke="#c9d4ff" stroke-width="2"/><path d="M60 40v40M40 60h40M46 46l28 28M74 46 46 74" stroke="#c9d4ff" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="60" r="6" fill="var(--c)"/></g></g></svg><div class="lzr"><i></i><i></i><i></i></div>';
+function cnSp(e,n,col){const st=e.querySelector('.st');for(let i=0;i<n;i++){const p=document.createElement('i'),a=Math.random()*6.283,d=90+Math.random()*140;p.className='sp';p.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--s:${3+Math.random()*5}px;background:${col};color:${col};animation-delay:${Math.random()*.3}s`;st.append(p);setTimeout(()=>p.remove(),2000)}}
+function cnNum(el,to,ms,p){const t0=performance.now(),f=n=>{const k=Math.min(1,(n-t0)/ms);el.textContent=p+fm(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+async function cnRun(c,svg,fn){const e=document.createElement('div'),s={k:0,f:[]};e.className='cn';e.setAttribute('role','status');e.style.setProperty('--c',c);
+ e.innerHTML='<div class="fl"></div><div class="st"><i class="ring"></i><i class="ring"></i><i class="ring"></i>'+svg+'<div class="tx" aria-live="polite"><b></b><small></small></div></div><button class="btn s cns" type="button">Passer ›</button>';
+ e.querySelector('.cns').onclick=ev=>{ev.stopPropagation();s.k=1;s.f.splice(0).forEach(f=>f())};
+ const b=e.querySelector('.tx b'),m=e.querySelector('.tx small'),say=(t,u)=>{b.classList.remove('on');void b.offsetWidth;b.textContent=t||'';m.textContent=u||'';if(t)b.classList.add('on')};
+ document.body.append(e);requestAnimationFrame(()=>e.classList.add('on'));
+ try{await fn(e,s,say,m);await new Promise(r=>{setTimeout(()=>{e.onclick=r},900);setTimeout(r,RM?900:3600)})}catch(x){}
+ e.classList.remove('on');await new Promise(r=>setTimeout(r,650));e.remove()}
+/* Protection : le bouclier se dessine, se verrouille, puis la banque est déclarée sécurisée */
+const hsCineP=(L,c)=>cnRun('#7dd3fc',CN_S,async(e,s,say)=>{
+ e.classList.add('go');say('Activation de la protection','Niveau '+L+' · '+HS.np[L]+(c?' · −'+fm(c):''));await cnW(1700,s);
+ e.classList.add('ok');e.style.setProperty('--c','#4ade80');cnSp(e,28,'#86efac');say('Protection activée','Votre banque est désormais sécurisée');await cnW(1500,s)});
+/* Braquage : paiement, infiltration, contournement, suspense (battements qui s’accélèrent, noir), puis révélation */
+const hsCineH=d=>cnRun('#6aa8ff',CN_V,async(e,s,say,m)=>{const q=(k,v)=>e.style.setProperty(k,v);
+ e.classList.add('go');say('Paiement de l’opération','−'+fm(d.cost));await cnW(1700,s);
+ if(!s.k){say('Infiltration de la banque de '+d.nb,'Repérage des accès…');q('--p',.45);e.classList.add('sc');await cnW(2100,s)}
+ if(!s.k){say(d.pb?'Contournement de la protection':'Aucune protection détectée',d.pb?'Niveau '+d.pb+' · '+HS.np[d.pb]:'Accès direct au coffre');q('--p',.8);e.classList.remove('sc');e.classList.add('lz');q('--c','#fb7185');await cnW(2100,s)}
+ if(!s.k){e.classList.remove('lz');e.classList.add('hb');q('--vg',.85);q('--p',.94);q('--c','#6aa8ff');say('Dernière serrure…','');for(const h of [1.1,.8,.55,.38]){q('--hb',h+'s');await cnW(1100,s)}
+  if(!s.k){e.classList.add('dk');say('','');await cnW(1000,s)}}
+ e.classList.remove('hb','dk','lz','sc','go');q('--vg',.5);e.classList.add('fx',d.ok?'win':'ko');q('--c',d.ok?'#ffd45e':'#fb7185');
+ if(d.ok){q('--p',1);say('Braquage réussi','');cnNum(m,d.amt,1500,'+');cnSp(e,36,'#ffd45e')}
+ else{say('Braquage raté','Amende −'+fm(d.fine));cnSp(e,18,'#fb7185')}
+ await cnW(1200,s)});
 function hsResult(d){const ok=d.ok,net=d.amt-d.cost;
  openM(`<div class="mh"><h2>${ok?'💰 Braquage réussi !':'🚨 Braquage raté…'}</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><p>${ok?`Vous avez dérobé <b>${fm(d.amt)}</b> dans la banque de <b>${esc(d.nb)}</b> (${hsP(d.pc)} % de sa banque).`:`<b>${esc(d.nb)}</b> a repoussé votre équipe.`}</p>${lnTiles(ok?[['Butin','+'+fm(d.amt),1],['Coût engagé','−'+fm(d.cost)],['Chance',hsP(d.ch)+' %'],['Bilan',(net<0?'−':'+')+fm(Math.abs(net))]]:[['Amende','−'+fm(d.fine),1],['Coût engagé','−'+fm(d.cost)],['Chance',hsP(d.ch)+' %']])}<p class="mu sm">Votre niveau de braquage est retombé à 0.${ok?' La protection de la victime retombe à 0 et sa banque reste en alerte un moment.':` L’amende est versée à ${esc(d.nb)}, dont la protection retombe aussi à 0.`}</p>`)}
 function hsHit(x,d){openM(`<div class="mh"><h2>🚨 Banque braquée !</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><p><b>${esc(d.na)}</b> a dérobé <b>${fm(x)}</b> dans votre banque (${hsP(d.pc)} %).</p><p class="mu sm" style="margin:8px 0 14px">Votre protection est retombée à 0 : choisissez un niveau et activez-la de nouveau.</p><div class="chips" style="margin:0"><button class="btn" data-a="hsto">Sécuriser ma banque</button><button class="btn s" data-a="close">Plus tard</button></div>`)}
@@ -2124,7 +2182,7 @@ function hsHit(x,d){openM(`<div class="mh"><h2>🚨 Banque braquée !</h2><butto
 function hsProt(){const h=hsL(S),L=hsSl.p;if(L<=h.p)return toast('Choisissez un niveau supérieur à votre protection actuelle.');
  if(Object.values(HSD).some(d=>d.hsB===ME&&!hsDone(d.id+':b')))return toast('Une opération est en cours contre votre banque, réessayez dans un instant.');
  const c=hsCp(L)-hsCp(h.p);if(S.bal<c)return toast(`Il vous manque ${fm(c-S.bal)}.`);
- S.bal-=c;h.p=L;balQuiet=1;save();render();toast(`🛡 Protection niveau ${L} activée : ${HS.np[L]}`)}
+ S.bal-=c;h.p=L;balQuiet=1;save();render();hsCineP(L,c).then(()=>toast(`🛡 Protection niveau ${L} activée : ${HS.np[L]}`))}
 /* Ma part d’un braquage, appliquée une seule fois */
 function hsApply(d){const h=hsL(S),s=h.s,id=d.id;let r=null;
  if(d.hsA===ME&&!hsDone(id+':a')){hsMark(id+':a');
@@ -2171,8 +2229,7 @@ function hsPaint(){const e=$('#hsbox');if(!e||!ME||!e.offsetParent)return;
  const cc=Ps>h.p?hsCp(Ps)-hsCp(h.p):0,Bm=Math.max(bqVal(S.bk),1e4),T0=Math.max(HS.tmin,Math.floor(Bm*.1)),
   pbl=Ps<=h.p?(Ps==h.p&&h.p?'Cette protection est déjà active.':'Choisissez un niveau supérieur à votre protection actuelle.'):S.bal<cc?`Il vous manque ${fm(cc-S.bal)}.`:'';
  v.pC=cc?fm(cc):'—';v.pM=pbl||'Le coût n’est prélevé qu’à l’activation.';
- [5,10,15,20].forEach(a=>{v['pX'+a]=hsP(hsCh(a,Ps,T0,Bm)*100)+' %'});
- if(pb){pb.disabled=!!pbl;pb.textContent=(h.p?'🛡 Améliorer la protection':'🛡 Activer la protection')+(cc?' · '+fm(cc):'')}
+  if(pb){pb.disabled=!!pbl;pb.textContent=(h.p?'🛡 Améliorer la protection':'🛡 Activer la protection')+(cc?' · '+fm(cc):'')}
  Object.keys(v).forEach(k=>e.querySelectorAll('[data-hv="'+k+'"]').forEach(x=>{if(x.textContent!==v[k])x.textContent=v[k]}))}
 function hsTick(){if(hsDirty)hsSweep();hsPaint()}
 function rHeist(){const e=$('#hsbox');if(!e)return;
@@ -2193,12 +2250,10 @@ function rHeist(){const e=$('#hsbox');if(!e)return;
  <div class="lnt"><div><small class="mu"><i class="sd" id="hsDot"></i> ${esc(nm(hsTg))} · banque</small><b data-hv="tB"></b></div><div><small class="mu">Protection adverse</small><b data-hv="tP"></b></div></div>
  <label class="mu sm" for="hsAmt">Butin estimé (◆) <span data-hv="tM"></span></label><input class="in" id="hsAmt" type="number" inputmode="numeric" min="${HS.tmin}" step="1000" value="${hsAmt}" aria-label="Butin estimé">
  <div class="chips" style="margin:0">${[5,10,25,50].map(p=>`<button class="btn s" data-a="hsamt" data-v="${p}">${p} % de sa banque</button>`).join('')}</div>
- <div class="lnt">${tl(['Coût (payé au lancement)','aC'])}${tl(['Chance de réussite','aP',1])}${tl(['Butin réel si réussite','aR'])}${tl(['Amende si échec','aF'])}</div>
+ <div class="lnt">${tl(['Chance de réussite','aP',1])}${tl(['Butin réel si réussite','aR'])}${tl(['Amende si échec','aF'])}</div>
  <p class="mu sm" data-hv="aM"></p><button class="btn" id="hsAb" style="--c:#e11d48" data-a="hsask" disabled>⚔ Lancer le braquage</button>`:'<p class="mu">Aucun autre joueur pour l’instant : un autre joueur doit se connecter avec son compte (icône 👤).</p>'}</div></div></div>
  <div class="glass p hsc pr"><div class="lnh"><div><small class="mu">🛡 Protection de la banque</small><b data-hv="pN"></b></div><span class="lns" data-hv="pL"></span></div><div class="hsrow">${sl('p','Niveau de protection')}<div class="hsbody"><p class="mu sm" data-hv="pA"></p>
- <div class="lnt">${tl(['Coût d’activation','pC'])}</div><p class="mu sm">Chance d’un attaquant visant 10 % de votre banque, avec la protection choisie :</p>
- <div class="lnt">${[5,10,15,20].map(a=>tl(['Attaquant niv. '+a,'pX'+a])).join('')}</div>
- <p class="neg sm">⚠ Retombe à 0 dès que vous subissez un braquage, quelle qu’en soit l’issue.</p><p class="mu sm" data-hv="pM"></p><button class="btn" id="hsPb" data-a="hsprot" disabled>🛡 Activer la protection</button></div></div></div>
+ <div class="lnt">${tl(['Coût d’activation','pC'])}</div><p class="neg sm">⚠ Retombe à 0 dès que vous subissez un braquage, quelle qu’en soit l’issue.</p><p class="mu sm" data-hv="pM"></p><button class="btn" id="hsPb" data-a="hsprot" disabled>🛡 Activer la protection</button></div></div></div>
  </div><div class="glass p"><h2>Mes statistiques</h2>${lnTiles([['Braquages réussis',s.w],['Braquages ratés',s.l],['Butin total',fm(s.g)],['Coûts engagés',fm(s.c)],['Amendes payées',fm(s.f)],['Fois braqué',s.r],['Pertes subies',fm(s.x)],['Attaques repoussées',s.d],['Amendes reçues',fm(s.y)]])}</div>${mine.length?`<div class="glass p"><div class="row" style="margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Derniers braquages</h2><button class="btn s" data-a="hsclr">Supprimer l’historique</button></div><div class="hsh">${mine.map(hl).join('')}</div></div>`:''}<div class="glass p"><h2>Règles</h2><p class="mu sm">La chance de réussite est calculée en continu (de 2 à 95 %, au dixième de point près) : chaque niveau de braquage l’augmente d’environ 3 à 4 points, chaque niveau de protection adverse la réduit d’autant, et plus le butin estimé est élevé (par rapport à la banque visée et en valeur absolue), plus elle baisse. Le niveau de braquage n’est payé qu’au lancement ; il retombe à 0 après chaque braquage, réussi ou non. Réussite : vous obtenez 75 à 125 % du butin estimé (moins 1,2 % par niveau de protection adverse). Échec : vous payez une amende à la victime (au moins la moitié de la valeur de sa protection). Quelle que soit l’issue, la protection de la cible retombe à 0 et sa banque reste en alerte ${HS.imm/6e4} min. Votre équipe se repose ${HS.cd/6e4} min entre deux braquages. Butin estimé : de ${fm(HS.tmin)} à 50 % de la banque visée, qui doit contenir au moins ${fm(HS.min)}. Seule la banque à intérêts peut être braquée : l’argent placé au coffre-fort (section Banque) est hors d’atteinte.</p></div></div>`;
  hsBind(e);hsPaint()}
 
