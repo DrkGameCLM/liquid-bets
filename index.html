@@ -2253,9 +2253,9 @@ function gmRet(v){const k=+v;if(!((S.ga||{})[k]>0))return;const s0=JSON.stringif
    Appliquer un boost ou une mutation retire le jeton de la sélection principale ; il ne s’utilise ensuite que depuis la fenêtre « Jetons modifiés ». */
 const tkw=(i,s)=>mdIcon({r:i,k:null},s);
 const mdKey=(r,b,k)=>`${r}:${b||0}:${k||''}`;
-/* Un jeton peut cumuler plusieurs mutations : elles sont rangées dans « k » sous forme « noel+divin », toujours dans l’ordre de MUT (clé unique, quel que soit l’ordre d’application) */
+/* Un jeton peut cumuler plusieurs mutations : elles sont rangées dans « k » sous forme « noel+divin », dans l’ordre d’application : la 1re mutation est l’anneau intérieur, chaque nouvelle mutation ajoute son anneau juste après (à l’extérieur) des précédents. Deux ordres différents donnent deux piles de jetons distinctes (l’aspect n’est pas le même). */
 function mkL(k){return k?String(k).split('+').filter(Boolean):[]}
-function mkJ(a){const o=Object.keys(MUT);return [...new Set(a)].sort((x,y)=>o.indexOf(x)-o.indexOf(y)).join('+')||null}
+function mkJ(a){return [...new Set(a)].join('+')||null}
 function mdRead(key){const [r,b,...k]=String(key).split(':');return {r:+r,b:+b||0,k:k.join(':')||null}}
 function mdList(T){return Object.keys(T.md||{}).filter(x=>T.md[x]>0).map(x=>Object.assign({key:x,n:T.md[x]},mdRead(x))).filter(t=>R[t.r]).sort((a,b)=>a.r-b.r||b.b-a.b||String(a.k).localeCompare(String(b.k)))}
 function mdCount(T,i){return mdList(T).reduce((a,t)=>a+(i===undefined||t.r==i?t.n:0),0)}
