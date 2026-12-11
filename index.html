@@ -723,6 +723,26 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
 .cn .lzr i{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#ff3b5c,transparent);box-shadow:0 0 12px #ff3b5c;animation:lzs 1.3s ease-in-out infinite alternate}.cn .lzr i:nth-child(2){animation-delay:-.45s}.cn .lzr i:nth-child(3){animation-delay:-.9s}@keyframes lzs{from{top:6%}to{top:94%}}
 .cn .sp{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);border-radius:50%;pointer-events:none;box-shadow:0 0 10px currentColor;animation:spk 1.5s cubic-bezier(.1,.7,.2,1) forwards}
 @keyframes spk{from{transform:translate(-50%,-50%);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y) + 46px)) scale(.2);opacity:0}}
+
+/* ═══ Compteur de paris par arène + multiplicateurs garantis (bas de la fenêtre de la bulle) ═══ */
+.stage>.oxs{margin-block:auto}
+.apc{align-self:stretch;width:100%;box-sizing:border-box;padding:14px;border-radius:18px;background:linear-gradient(135deg,var(--g1),var(--g2));border:1px solid var(--bd);text-align:left;display:grid;gap:10px}
+.apt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.apt b{font-size:15px}
+.apn{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;color:var(--c)}
+.apb{height:10px;border-radius:99px;background:var(--g2);border:1px solid var(--bd);overflow:hidden}
+.apb i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--c),color-mix(in oklab,var(--c) 55%,#fff));transition:width .8s cubic-bezier(.3,.6,.2,1)}
+.apm{font-size:13px;margin:0}
+.apg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.apk{padding:8px 4px;border-radius:12px;border:1px solid var(--bd);background:var(--g2);text-align:center;display:grid;gap:1px;opacity:.72}
+.apk b{font-size:16px}.apk small{font-size:10.5px}.apk span{font-size:10px;font-weight:700}
+.apk.ok{opacity:1;border-color:var(--c);background:linear-gradient(135deg,color-mix(in oklab,var(--c) 22%,transparent),var(--g2))}
+.apk.nx{opacity:1;border-style:dashed;border-color:var(--c)}
+.apa{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;border:1px solid var(--c);background:color-mix(in oklab,var(--c) 14%,transparent);font-size:13px}
+.apu{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.od.gx{border-color:#ffd45e;background:linear-gradient(135deg,rgba(255,212,94,.28),var(--g2));box-shadow:0 0 18px -8px #ffd45e}.od.gx .odp{color:#b98200}.odb.gxb{color:#b98200}
+.xga{font-style:normal;font-size:10px;font-weight:800;line-height:1.3}
+.xi .xar{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:baseline}
+@media(max-width:520px){.apg{gap:4px}.apk b{font-size:15px}.apk small{font-size:9.5px}.apk span{font-size:9px}}
 </style>
 </head>
 <body>
@@ -755,7 +775,7 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
     <p class="mu sm" id="hint" style="margin-top:10px"></p>
     <div id="rsq" style="margin-top:10px"></div>
    </div>
-   <div class="glass p stage"><div class="oxs" id="oxs"><div class="ou"><div class="orb" id="orb"><div><b id="oM">?</b><small id="oL" class="mu"></small></div></div><div class="gain" id="oN"></div></div><div class="ou" id="ou2" hidden><div class="orb" id="orb2"><div><b id="oM2">?</b><small id="oL2" class="mu"></small></div></div><div class="gain" id="oN2"></div></div><div class="ou" id="ou3" hidden><div class="orb" id="orb3"><div><b id="oM3">?</b><small id="oL3" class="mu"></small></div></div><div class="gain" id="oN3"></div></div><div class="ou" id="ou4" hidden><div class="orb" id="orb4"><div><b id="oM4">?</b><small id="oL4" class="mu"></small></div></div><div class="gain" id="oN4"></div></div></div></div>
+   <div class="glass p stage"><div class="oxs" id="oxs"><div class="ou"><div class="orb" id="orb"><div><b id="oM">?</b><small id="oL" class="mu"></small></div></div><div class="gain" id="oN"></div></div><div class="ou" id="ou2" hidden><div class="orb" id="orb2"><div><b id="oM2">?</b><small id="oL2" class="mu"></small></div></div><div class="gain" id="oN2"></div></div><div class="ou" id="ou3" hidden><div class="orb" id="orb3"><div><b id="oM3">?</b><small id="oL3" class="mu"></small></div></div><div class="gain" id="oN3"></div></div><div class="ou" id="ou4" hidden><div class="orb" id="orb4"><div><b id="oM4">?</b><small id="oL4" class="mu"></small></div></div><div class="gain" id="oN4"></div></div></div><div class="apc" id="apc" aria-live="polite"></div></div>
   </div>
  </section>
 
@@ -795,24 +815,20 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
   <section class="v" id="v-qd"><h1>↯ Quitte ou double</h1><div id="qd"></div></section>
  <section class="v" id="v-trad">
   <h1>Trad</h1>
-  <p class="mu" style="margin:-8px 4px 16px">Échangez de l’argent, des tours de roue et des jetons avec un autre joueur, en toute sécurité.</p>
   <div id="xt"></div>
  </section>
  <!-- ═ PRÊT ═ -->
  <section class="v" id="v-loan">
   <h1>Prêt</h1>
-  <p class="mu" style="margin:-8px 4px 16px">Demandez de l’argent à votre frère : il accepte ou refuse et fixe librement son taux d’intérêt, puis vous confirmez (ou annulez) les conditions avant que la somme ne vous soit versée.</p>
   <div id="lnbox"></div>
  </section>
  <!-- ═ BRAQUAGE ═ -->
  <section class="v" id="v-hst">
   <h1>Braquage</h1>
-  <p class="mu" style="margin:-8px 4px 16px">Choisissez un niveau de braquage et un butin estimé : vous ne payez qu’au lancement, et votre niveau retombe à 0 après chaque braquage. Activez aussi une protection pour votre banque : elle retombe à 0 dès que vous subissez un braquage, quelle qu’en soit l’issue.</p>
   <div id="hsbox"></div>
  </section>
  <section class="v" id="v-bank">
   <h1>Banque</h1>
-  <p class="mu" style="margin:-8px 4px 16px">Placez des jetons en banque : ils rapportent des intérêts chaque heure, même quand le site est fermé. Plus la somme placée est grande, plus le taux baisse (de 3 % à 0,025 % par tranche). La banque est limitée à 50 M ◆ : une fois la limite atteinte, les intérêts s’arrêtent. Plus bas, le coffre-fort accepte autant de jetons que vous voulez, sans intérêt, et ne peut pas être braqué.</p>
   <div class="two">
    <div class="glass p">
     <h2>Votre épargne</h2>
@@ -839,7 +855,6 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
    <div class="csf-i" aria-hidden="true">🔒</div>
    <div>
     <h2>Coffre-fort <small>· banque sans intérêt</small></h2>
-    <p class="mu">Un deuxième compte pour mettre votre argent à l’abri : déposez-en autant que vous voulez, personne ne peut vous le voler. En contrepartie, il ne rapporte aucun intérêt.</p>
     <div class="csf-b"><span class="a">♾ Aucune limite de dépôt</span><span class="b">0 % d’intérêt</span><span class="c">🛡 Impossible à braquer</span></div>
    </div>
   </div>
@@ -887,6 +902,8 @@ const CAT=[
 {n:'Suprême',ic:'✪',c:'#e040fb',min:100000000,max:500000000,st:10000000,need:100000000,d:'Dès 100 000 000 ◆ en poche'}];
 /* Multiplicateurs communs à tous les salons : [multiplicateur, poids]. Les poids sont automatiquement rééquilibrés pour totaliser 100 %. */
 const MUL=[[0,25],[.5,20],[1,15],[1.5,10],[2,7.5],[3,5],[5,2.5],[10,1]],MS=MUL.reduce((t,x)=>t+x[1],0);
+/* Paliers du compteur de paris propre à chaque arène : [nombre de paris, multiplicateur garanti débloqué] */
+const GXT=[[100,2],[250,3],[500,5],[1000,10]];
 const OUT=['Tout perdu','Moitié perdue','Mise conservée','Petit gain','Mise doublée','Mise triplée','Gros gain','Jackpot'];
 
 /* ═══════════════ ÉVÉNEMENTS SPÉCIAUX : moteur (Firestore « events », identique pour tous les joueurs) ═══════════════
@@ -978,8 +995,8 @@ let qSl=qSlot();
 function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick();xTick();evTick();hsTick()}
 
 /* ═══════════════ ÉTAT + PERSISTANCE (localStorage, sauvegarde à chaque action) ═══════════════ */
-const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},cf:0,rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
-function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.rv=o.rv||1;d.st=Object.assign(def().st,o.st);d.cg=CAT.map((_,i)=>(o.cg&&o.cg[i])||0);rvMig(d)}}catch(e){}return d}
+const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),gt:CAT.map(()=>0),gx:{},gxA:{},inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},cf:0,rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
+function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.rv=o.rv||1;d.st=Object.assign(def().st,o.st);d.cg=CAT.map((_,i)=>(o.cg&&o.cg[i])||0);d.gt=CAT.map((_,i)=>(o.gt&&o.gt[i])||0);rvMig(d)}}catch(e){}return d}
 let S=load(),busy=0,wb=0,am=0,sel=0,admSel=0,admBo=2,admMu='noel',adminOK=0;
 const saveLocal=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}};
 /* save() = vraie modification : horodate, sauvegarde locale puis envoi (retardé) vers le compte partagé */
@@ -1008,21 +1025,22 @@ function closeM(){adminOK=0;const ov=$('#ov');if(!ov.classList.contains('on')||o
 
 /* ═══════════════ JEU : PARIS ═══════════════ */
 const lim=()=>{const c=CAT[S.cat];return [c.min,Math.max(c.min,Math.min(c.max,Math.floor(S.bal/c.st)*c.st))]}; /* seule la bulle principale engage la mise : les bulles bonus ne peuvent pas perdre */
-function setAmt(v){const c=CAT[S.cat],[a,b]=lim();am=cl(Math.round((+v||a)/c.st)*c.st,a,b);$('#amt').value=am;$('#rng').value=am;$('#rng').style.setProperty('--p',(b>a?(am-a)/(b-a)*100:100)+'%');$('#pot').textContent=evN()>1?`Gain maximal : ${fm(am*10*evN())} (×10 sur chacune des ${evN()} bulles) · mise engagée : ${fm(am)} (bulle${evN()>2?'s':''} bonus sans risque)`:`Gain maximal : ${fm(am*10)} (×10)`}
+function setAmt(v){const c=CAT[S.cat],[a,b]=lim();am=cl(Math.round((+v||a)/c.st)*c.st,a,b);$('#amt').value=am;$('#rng').value=am;$('#rng').style.setProperty('--p',(b>a?(am-a)/(b-a)*100:100)+'%');{const fk=gxForcedIdx(),gm=fk>=0?MUL[fk][0]:0;$('#pot').textContent=gm?`🎯 Résultat garanti ×${String(gm).replace('.',',')} : vous recevez ${fm(am*gm)} pour une mise de ${fm(am)}${evN()>1?' (bulles bonus sans risque, tirage normal)':''}`:evN()>1?`Gain maximal : ${fm(am*10*evN())} (×10 sur chacune des ${evN()} bulles) · mise engagée : ${fm(am)} (bulle${evN()>2?'s':''} bonus sans risque)`:`Gain maximal : ${fm(am*10)} (×10)`}}
 /* Affiche autant de bulles que l’événement en cours en demande (1, 2 ou 4) */
 function oxsSet(n){for(let j=2;j<=4;j++){const e=$('#ou'+j);if(e)e.hidden=n<j}const x=$('#oxs');x.classList.toggle('two',n==2);x.classList.toggle('four',n>2)}
 function bet(){
  const c=CAT[S.cat],n=evN();if(busy||S.bal<c.need||S.bal<c.min||am>S.bal)return; /* seule la bulle principale engage la mise */
- const a=am,W=gmW(),WS=safeW(W),s=S.st,RS2=[];oxsSet(n);
+ const a=am,W=gmW(),WS=safeW(W),s=S.st,RS2=[],fk=gxForcedIdx();oxsSet(n);
+ if(fk>=0)delete S.gxA[S.cat]; /* le multiplicateur armé est consommé par ce pari, uniquement dans cette arène */
  busy=1;$('#go').disabled=true;
  /* Gemmes placées : elles ont servi à ce tirage (W calculé ci-dessus), elles sont maintenant consommées et disparaissent de l’affichage */
- const gn=gmSum(S.ga);if(gn>0){S.ga={};gmLog('spent',null,gn);rPlay();rInv()}
+ const gn=gmSum(S.ga);if(gn>0&&fk<0){S.ga={};gmLog('spent',null,gn);rPlay();rInv()}
  /* j = 0 : bulle principale (cotes normales) · j ≥ 1 : bulles bonus sans risque (cotes WS : aucune perte possible) */
- for(let j=0;j<n;j++){const PW=j?WS:W,k=pick(MUL.map((_,i)=>i),i=>PW[i]),m=MUL[k][0],net=Math.round(a*m)-a;RS2.push([k,m,net]);
+ for(let j=0;j<n;j++){const PW=j?WS:W,k=(!j&&fk>=0)?fk:pick(MUL.map((_,i)=>i),i=>PW[i]),m=MUL[k][0],net=Math.round(a*m)-a;RS2.push([k,m,net]);
  S.bal+=net;S.max=Math.max(S.max,S.bal);S.cg[S.cat]=(S.cg[S.cat]||0)+1;s.g++;s.bm=Math.max(s.bm,m);qAdd('p',1);if(m==5)qAdd('m5',1);if(m==10)qAdd('m10',1);if(net>0)qAdd('g',net);
  if(net>0){s.w++;s.gain+=net;s.cs++;s.ms=Math.max(s.ms,s.cs);s.best=Math.max(s.best,net)}else{s.cs=0;if(net<0){s.loss-=net;s.worst=Math.max(s.worst,-net)}}
- const hh={t:Date.now(),c:S.cat,a,m,n:net,b:S.bal};if(j)hh.sf=1;S.h.unshift(hh);S.h.length=Math.min(S.h.length,CFG.keep);cvSync()}
- chk(4300);save(); // le résultat est enregistré tout de suite : rien n’est perdu si l’on ferme pendant l’animation
+ const hh={t:Date.now(),c:S.cat,a,m,n:net,b:S.bal};if(j)hh.sf=1;else if(fk>=0)hh.gx=1;S.h.unshift(hh);S.h.length=Math.min(S.h.length,CFG.keep);cvSync()}
+ const gl=gxSync(S);chk(4300);save();gxToast(gl,4300); // le résultat est enregistré tout de suite : rien n’est perdu si l’on ferme pendant l’animation
  obN=n;RS2.forEach(([k,m,net],j)=>orbAnim(c,k,m,net,a,j));
 }
 /* Quêtes : valide celles qui sont atteintes et offre la récompense */
@@ -1252,13 +1270,13 @@ function rPlay(){
  document.body.style.setProperty('--arena',c.c);document.body.style.setProperty('--lv',S.cat);[...$('#bga').children].forEach((e,i)=>e.classList.toggle('on',i==S.cat));
  $('#bet').style.setProperty('--c',c.c);$('#cn').textContent=c.n;$('#cn').style.color=c.c;
  const r=$('#rng');r.min=a;r.max=b;r.step=c.st;$('#amt').step=c.st;$('#amt').min=a;$('#amt').max=b;setAmt(am||a);
- const W=gmW(),has=(S.gm||0)>0||gmSum(S.ga)>0;
- $('#odds').innerHTML=MUL.map((x,i)=>{const g=(S.ga||{})[i]||0;return `<div class="od${g?' gm':''}"><b>${mx(x[0])}</b>${OUT[i]}<br><span class="odp">${(W[i]*100).toFixed(1).replace('.',',')} %</span>${g?`<small class="odb">💎${g} · +${gmFm(g*gmPts())} pts</small>`:''}${has?`<div class="odg"><button data-a="gmr" data-v="${i}"${g?'':' disabled'} aria-label="Reprendre une gemme">−</button><span>💎${g}</span><button data-a="gmu" data-v="${i}"${(S.gm||0)>0&&gmBase()[i]>0?'':' disabled'} aria-label="Placer une gemme">+</button></div>`:''}</div>`}).join('');
+ const W=gmW(),fk=gxForcedIdx(),has=(S.gm||0)>0||gmSum(S.ga)>0;
+ $('#odds').innerHTML=MUL.map((x,i)=>{const g=(S.ga||{})[i]||0;return `<div class="od${g?' gm':''}${i==fk?' gx':''}"><b>${mx(x[0])}</b>${OUT[i]}<br><span class="odp">${fk>=0?(i==fk?'100,0':'0,0'):(W[i]*100).toFixed(1).replace('.',',')} %</span>${i==fk?'<small class="odb gxb">🎯 Garanti</small>':''}${g?`<small class="odb">💎${g} · +${gmFm(g*gmPts())} pts</small>`:''}${has?`<div class="odg"><button data-a="gmr" data-v="${i}"${g?'':' disabled'} aria-label="Reprendre une gemme">−</button><span>💎${g}</span><button data-a="gmu" data-v="${i}"${(S.gm||0)>0&&gmBase()[i]>0?'':' disabled'} aria-label="Placer une gemme">+</button></div>`:''}</div>`}).join('');
  $('#gmst').textContent=has?`💎 ${S.gm||0} disponible${(S.gm||0)>1?'s':''}`:'';$('#gmst').style.display=has?'':'none';
- $('#gmnote').textContent=has?`Dans l’arène ${c.n}, chaque gemme placée ajoute exactement ${gmFm(gmPts())} point${gmPts()>1?'s':''} de probabilité à l’issue choisie (5 points en 1re arène, 0,5 de moins à chaque arène supérieure) ; les autres issues se rééquilibrent (total : 100 %). Les gemmes placées sont consommées au prochain tour.`:'';
- const lk=S.bal<c.need,poor=S.bal<c.min;$('#go').disabled=lk||poor||!!busy;
+ $('#gmnote').textContent=has?`Dans l’arène ${c.n}, chaque gemme placée ajoute exactement ${gmFm(gmPts())} point${gmPts()>1?'s':''} de probabilité à l’issue choisie (5 points en 1re arène, 0,5 de moins à chaque arène supérieure) ; les autres issues se rééquilibrent (total : 100 %). Les gemmes placées sont consommées au prochain tour.${fk>=0?' 🎯 Un multiplicateur garanti est actif : vos gemmes placées ne seront pas consommées à ce tour.':''}`:'';
+ const lk=S.bal<c.need,poor=S.bal<c.min;$('#go').disabled=lk||poor||!!busy;$('#go').textContent=fk>=0?`Miser · ×${String(MUL[fk][0]).replace('.',',')} garanti`:'Miser';
  $('#hint').innerHTML=lk?`🔒 Ce salon demande d’avoir ${fm(c.need)} en poche (il vous manque ${fm(c.need-S.bal)}).`:poor?`Solde insuffisant : mise minimale ${fm(c.min)}.`:evN()>1?'🛡 Les cotes ci-dessus concernent la bulle principale ; les bulles bonus ne font jamais perdre (×0 et ×0,5 deviennent « Mise conservée »).':'';
- rRes();
+ rRes();rApc();
 }
 function chart(){
  const p=(S.cv&&S.cv.length>1?S.cv:S.h).slice(0,60).map(h=>h.b).reverse();
@@ -1291,7 +1309,7 @@ function rInv(){
  if(sw){pop($('#dtk'));pop($('#dif'),{delay:60});pop($('#dtb'),{delay:120})}
  rIw();
 }
-function render(){if(mdMig(S))saveLocal();rTop();rPlay();rDash();rRew();rInv();pkR();rQd();rBank();rTrad();rLoan();rHeist()}
+function render(){if(mdMig(S))saveLocal();gxAuto();rTop();rPlay();rDash();rRew();rInv();pkR();rQd();rBank();rTrad();rLoan();rHeist()}
 const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠'],['qd','Quitte ou double','↯'],['trad','Trad','⇄'],['loan','Prêt','⇨'],['hst','Braquage','⚔'],['bank','Banque','⌂']];
 let entT=0;
 /* Entrée d’une page : les cartes arrivent en cascade ; le pavé de navigation glisse vers l’onglet actif */
@@ -1300,7 +1318,7 @@ function mvTi(first){document.querySelectorAll('nav').forEach(n=>{const t=n.quer
 function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.body.classList.toggle('arena',v=='play');document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v==v));mvTi();xNavScroll();entry(v);lnBadge();scrollTo({top:0,behavior:'smooth'})}
 
 /* ═══════════════ ACTIONS (délégation d’événements : data-a="nom") ═══════════════ */
-const A={trclr:trClrAsk,trclr2:trClr,lnclr:lnClrAsk,lnclr2:lnClr,hsclr:hsClrAsk,hsclr2:hsClr,hsprot:()=>hsProt(),hsask:()=>hsAsk(),hsgo:()=>hsGo(),hsto:()=>{closeM();go('hst')},hsstep:v=>{const q=String(v).split(':');hsSet(q[0],hsSl[q[0]]+(+q[1]))},hstg:v=>hsPick(v),hsamt:v=>hsQuick(+v),lnsend:lnSend,lnto:v=>{lnTo=v;rLoan()},lnq:v=>{const i=$('#lna');if(i)i.value=v},lnrq:v=>{const [id,p,r]=v.split('|'),i=$('#lnr-'+p+'-'+id);if(i){i.value=r;lnPrev(i)}},lnok:lnAccept,lnno:lnDecline,lnyes:lnConfirm,lnx:lnCancelAsk,lnx2:lnCancel,lnrp:lnRepayAsk,lnrp2:lnRepay,qds:()=>qdStart(),qdq:v=>qdQuick(v),qdp:()=>qdPlay(),qdc:()=>qdCash(),qdn:()=>qdNew(),qdh:()=>qdHist('all'),qdf:v=>qdHist(v),pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,gmu:gmUse,gmr:gmRet,mua:v=>modApply('k',v),mdb:v=>{const [m,...k]=v.split('|');modApply('b',m,k.join('|'))},mdm:v=>{const [m,...k]=v.split('|');modApply('k',m,k.join('|'))},xm:v=>{trM=v;rTrad()},xt:v=>{trT=v;rTrad()},xq:v=>{const i=$('#xq');if(i)i.value=Math.max(1,Math.floor(+i.max*v))},xop:v=>trOp(v=='+'?1:-1),xcf:v=>trConfirm(v!='0'),xcan:trCancelAsk,xcan2:trCancel,xinv:trInvite,xok:trAccept,xno:trDecline,xdone:xDoneClose,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,cfm:v=>{cfM=v;$('#cfx').value='';rSafe()},cfq:v=>{const m=cfMax();$('#cfx').value=Math.floor(m*v)||(m>0?1:0)},cfg:cfGo,gok:giftClose,go,bet,spin,use:v=>use(v),close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
+const A={gxon:v=>gxOn(v),gxoff:()=>gxOff(),trclr:trClrAsk,trclr2:trClr,lnclr:lnClrAsk,lnclr2:lnClr,hsclr:hsClrAsk,hsclr2:hsClr,hsprot:()=>hsProt(),hsask:()=>hsAsk(),hsgo:()=>hsGo(),hsto:()=>{closeM();go('hst')},hsstep:v=>{const q=String(v).split(':');hsSet(q[0],hsSl[q[0]]+(+q[1]))},hstg:v=>hsPick(v),hsamt:v=>hsQuick(+v),lnsend:lnSend,lnto:v=>{lnTo=v;rLoan()},lnq:v=>{const i=$('#lna');if(i)i.value=v},lnrq:v=>{const [id,p,r]=v.split('|'),i=$('#lnr-'+p+'-'+id);if(i){i.value=r;lnPrev(i)}},lnok:lnAccept,lnno:lnDecline,lnyes:lnConfirm,lnx:lnCancelAsk,lnx2:lnCancel,lnrp:lnRepayAsk,lnrp2:lnRepay,qds:()=>qdStart(),qdq:v=>qdQuick(v),qdp:()=>qdPlay(),qdc:()=>qdCash(),qdn:()=>qdNew(),qdh:()=>qdHist('all'),qdf:v=>qdHist(v),pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,gmu:gmUse,gmr:gmRet,mua:v=>modApply('k',v),mdb:v=>{const [m,...k]=v.split('|');modApply('b',m,k.join('|'))},mdm:v=>{const [m,...k]=v.split('|');modApply('k',m,k.join('|'))},xm:v=>{trM=v;rTrad()},xt:v=>{trT=v;rTrad()},xq:v=>{const i=$('#xq');if(i)i.value=Math.max(1,Math.floor(+i.max*v))},xop:v=>trOp(v=='+'?1:-1),xcf:v=>trConfirm(v!='0'),xcan:trCancelAsk,xcan2:trCancel,xinv:trInvite,xok:trAccept,xno:trDecline,xdone:xDoneClose,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,cfm:v=>{cfM=v;$('#cfx').value='';rSafe()},cfq:v=>{const m=cfMax();$('#cfx').value=Math.floor(m*v)||(m>0?1:0)},cfg:cfGo,gok:giftClose,go,bet,spin,use:v=>use(v),close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
  cat:v=>{S.cat=+v;save();rPlay();rInv();pop($('#odds'));pop($('#cn'))},
  q:v=>{const [a,b]=lim();setAmt(a+(b-a)*v)},
  sel:v=>{sel=+v;rInv()},
@@ -1353,7 +1371,7 @@ let DB=null,ME=null,OWN=false,RO=0,PL={},NM={},online=new Set(),dv=null,admT=nul
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]),
  ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`},
  nm=i=>i===ME?'Moi':(NM[i]||'Joueur'),
- norm=s=>{const d=def();Object.assign(d,s);d.rv=s.rv||1;d.st=Object.assign(def().st,s.st||{});d.cg=CAT.map((_,i)=>(s.cg&&s.cg[i])||0);mdMig(d);return d},
+ norm=s=>{const d=def();Object.assign(d,s);d.rv=s.rv||1;d.st=Object.assign(def().st,s.st||{});d.cg=CAT.map((_,i)=>(s.cg&&s.cg[i])||0);d.gt=CAT.map((_,i)=>(s.gt&&s.gt[i])||0);mdMig(d);return d},
  withV=fn=>{const my=S,o=dv&&PL[dv];if(o)S=o.n;try{fn()}finally{S=my}}; // exécute fn avec les données du joueur affiché
 function rDash(){rPl();withV(rDash0)}
 function rPl(){
@@ -1661,7 +1679,7 @@ function qdFx(k){const b=$('#qdfx');if(!b||RM)return;const R2=(a,c)=>a+Math.rand
  else{for(let i=0;i<34;i++)add('i','qdcoin',`left:${R2(4,96)}%;--y:${R2(260,420)}px;--r:${R2(-360,360)}deg;--sz:${R2(14,26)}px;--d:${R2(1.3,2.1)}s;animation-delay:${R2(0,.7)}s`,'◆')}}
 /* Rendu : trois zones (partie / résultat / nouvelle partie) + historique, chacune redessinée uniquement si son contenu change */
 function qdIdle(){const bal=S.bal,v=Math.min(bal,Math.max(1,qdAmt||Math.floor(bal/10)));
- return `<div class="glass p"><h2>Nouvelle partie</h2><p class="mu sm" style="margin-bottom:12px">Choisissez librement votre mise de départ : elle est prélevée sur votre solde principal. À chaque tour, vous avez <b>exactement 50 %</b> de chances de doubler vos gains (×2, ×4, ×8, ×16, ×32, jusqu’à ×64) et <b>50 %</b> de perdre toute la mise. Après chaque tour réussi, continuez ou <b>encaissez</b> : vos gains sont versés immédiatement sur votre solde.</p>
+ return `<div class="glass p"><h2>Nouvelle partie</h2>
  <label class="mu sm" for="qdb">Mise de départ (◆) · disponible : <b id="qdav">${fm(bal)}</b></label>
  <div class="stp" style="margin-top:6px"><button class="sb" data-s="-1" aria-label="Diminuer la mise">−</button><input class="in" id="qdb" type="number" inputmode="numeric" min="1" max="${bal}" step="1" value="${v}" aria-label="Mise de départ"><button class="sb" data-s="1" aria-label="Augmenter la mise">+</button></div>
  <div class="q4" style="grid-template-columns:repeat(3,1fr)"><button class="btn s" data-a="qdq" data-v=".25">25 %</button><button class="btn s" data-a="qdq" data-v=".5">50 %</button><button class="btn s" data-a="qdq" data-v="1">Tout</button></div>
@@ -1776,32 +1794,33 @@ setInterval(tick,1000);
    SÉQUESTRE : ce qu’un joueur place dans son offre sort aussitôt de son compte (S.tr.esc) ; il ne peut donc pas le dépenser ailleurs.
    Quand les deux joueurs ont confirmé LA MÊME version des offres, une transaction passe la session à « done » et chacun reçoit l’offre de l’autre.
    Si l’échange est annulé, chacun récupère exactement son séquestre. Chaque échange n’est appliqué qu’une seule fois (S.trD). */
-const ez=()=>({bal:0,sp:0,inv:{},bo:{},mu:{},md:{}});
+const ez=()=>({bal:0,sp:0,inv:{},bo:{},mu:{},md:{},gx:{}});
 const trN=o=>{const r=ez();if(!o)return r;r.bal=Math.max(0,Math.floor(+o.bal||0));r.sp=Math.max(0,Math.floor(+o.sp||0));
  Object.keys(o.inv||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.inv[k]||0));if(n&&R[k])r.inv[k]=n});
  Object.keys(o.bo||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.bo[k]||0));if(n&&[2,4,8,16].includes(+k))r.bo[k]=n});
  Object.keys(o.mu||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.mu[k]||0));if(n&&MUT[k])r.mu[k]=n});
- Object.keys(o.md||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.md[k]||0)),t=mdRead(k);if(n&&R[t.r]&&(t.b||t.k)&&(!t.b||[2,4,8,16].includes(t.b))&&mkL(t.k).every(x=>MUT[x])){const key=mdKey(t.r,t.b,mkJ(mkL(t.k)));r.md[key]=(r.md[key]||0)+n}});return r};
-const trEmpty=o=>!o.bal&&!o.sp&&['inv','bo','mu','md'].every(c=>!Object.keys(o[c]).length);
-/* Clés d’objets échangeables : bal, sp, i<rareté>, B<multiplicateur> (boost), M<clé> (mutation), D<rareté:boost:mutation> (jeton modifié) */
-const trBag=k=>({B:'bo',M:'mu',D:'md'})[k[0]]||'inv',trStock=k=>{const n={B:'bst',M:'mu',D:'md'}[k[0]]||'inv';return S[n]||(S[n]={})};
+ Object.keys(o.md||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.md[k]||0)),t=mdRead(k);if(n&&R[t.r]&&(t.b||t.k)&&(!t.b||[2,4,8,16].includes(t.b))&&mkL(t.k).every(x=>MUT[x])){const key=mdKey(t.r,t.b,mkJ(mkL(t.k)));r.md[key]=(r.md[key]||0)+n}});
+ Object.keys(o.gx||{}).forEach(k=>{const n=Math.max(0,Math.floor(+o.gx[k]||0)),p=String(k).split('-'),a=+p[0],m=+p[1];if(n&&p.length==2&&Number.isInteger(a)&&CAT[a]&&GXT.some(x=>x[1]==m))r.gx[gxK(a,m)]=(r.gx[gxK(a,m)]||0)+n});return r};
+const trEmpty=o=>!o.bal&&!o.sp&&['inv','bo','mu','md','gx'].every(c=>!Object.keys(o[c]).length);
+/* Clés d’objets échangeables : bal, sp, i<rareté>, B<multiplicateur> (boost), M<clé> (mutation), D<rareté:boost:mutation> (jeton modifié), G<arène>-<×m> (multiplicateur garanti, lié à son arène) */
+const trBag=k=>({B:'bo',M:'mu',D:'md',G:'gx'})[k[0]]||'inv',trStock=k=>{const n={B:'bst',M:'mu',D:'md',G:'gx'}[k[0]]||'inv';return S[n]||(S[n]={})};
 const trOf=(o,k)=>k=='bal'?o.bal:k=='sp'?o.sp:(o[trBag(k)][k.slice(1)]||0);
 const trGet=k=>k=='bal'?S.bal:k=='sp'?S.sp:(trStock(k)[k.slice(1)]||0);
 const trPut=(o,k,q)=>{if(k=='bal'){o.bal+=q;return}if(k=='sp'){o.sp+=q;return}const a=o[trBag(k)],i=k.slice(1);a[i]=(a[i]||0)+q;if(a[i]<=0)delete a[i]};
 const trSet=(k,q)=>{if(k=='bal'){S.bal+=q;return}if(k=='sp'){S.sp+=q;return}const a=trStock(k),i=k.slice(1);a[i]=(a[i]||0)+q;if(a[i]<=0)delete a[i]};
-const trBack=o=>{S.bal+=o.bal;S.sp+=o.sp;[['inv',S.inv],['bo',S.bst||(S.bst={})],['mu',S.mu||(S.mu={})],['md',S.md||(S.md={})]].forEach(([c,t])=>Object.keys(o[c]).forEach(i=>t[i]=(t[i]||0)+o[c][i]))};
-const trDiff=(a,b)=>{const r=ez();r.bal=Math.max(0,a.bal-b.bal);r.sp=Math.max(0,a.sp-b.sp);['inv','bo','mu','md'].forEach(c=>Object.keys(a[c]).forEach(k=>{const x=a[c][k]-(b[c][k]||0);if(x>0)r[c][k]=x}));return r};
+const trBack=o=>{S.bal+=o.bal;S.sp+=o.sp;[['inv',S.inv],['bo',S.bst||(S.bst={})],['mu',S.mu||(S.mu={})],['md',S.md||(S.md={})],['gx',S.gx||(S.gx={})]].forEach(([c,t])=>Object.keys(o[c]).forEach(i=>t[i]=(t[i]||0)+o[c][i]))};
+const trDiff=(a,b)=>{const r=ez();r.bal=Math.max(0,a.bal-b.bal);r.sp=Math.max(0,a.sp-b.sp);['inv','bo','mu','md','gx'].forEach(c=>Object.keys(a[c]).forEach(k=>{const x=a[c][k]-(b[c][k]||0);if(x>0)r[c][k]=x}));return r};
 const trErr=e=>toast(e&&e.code=='permission-denied'?'⚠ Échange refusé par Firebase (règles Firestore).':'⚠ Échange impossible pour le moment, réessayez.');
 const mdTag=t=>[t.b?`⚡×${t.b}`:'',...mkL(t.k).filter(k=>MUT[k]).map(k=>`${MUT[k].ic} ${MUT[k].n}`)].filter(Boolean).join(' · ');
 /* Jeton avec ses mutations : --ts = taille du jeton (px), --nl = nombre de couches ; chaque mutation ajoute une couche (anneau .mfr + particules .mfp, balises <u> : aucune règle de style de conteneur ne les touche) dont le rayon dépend de son rang --n. */
 function mdIcon(t,s){const L=mkL(t.k).filter(x=>MUT[x]),px=parseFloat(s)||64;
  return `<div class="tkw${L.length?' mt':''}" style="--ts:${px};--nl:${L.length}">${tk(t.r,s)}${L.map((x,n)=>{const v=`--n:${n};--rd:${n%2?'reverse':'normal'};--pr:${n%2?'normal':'reverse'};--pf:${n%2?'reverse':'normal'}`;return `<u class="mfr mf-${x}" style="${v}"></u><u class="mfp mf-${x}" style="${v}"></u>`}).join('')}</div>`}
 /* Un appareil resté sur une ancienne version ignorerait les jetons modifiés et les jetons Etherium, Oblivion, Oméga et Suprématie reçus (ils seraient perdus ; version 3 = 12 raretés) : chacun annonce sa version dans la session */
-const TRV=3,trMdOk=d=>!!(d&&d.v&&d.v[ME==d.a?d.b:d.a]>=TRV),trNv=k=>k[0]=='D'||(k[0]=='i'&&+k.slice(1)>7);
+const TRV=4,trVo=d=>(d&&d.v&&d.v[ME==d.a?d.b:d.a])||0,trMdOk=d=>trVo(d)>=3,trGxOk=d=>trVo(d)>=4,trNv=k=>k[0]=='D'||k[0]=='G'||(k[0]=='i'&&+k.slice(1)>7),trKOk=(d,k)=>k[0]=='G'?trGxOk(d):trNv(k)?trMdOk(d):true;
 const TRT=()=>[{k:'bal',n:'Argent',h:'<i class="xic">◆</i>'},{k:'sp',n:'Roues',h:'<i class="xic">🎡</i>'},...R.map((r,i)=>({k:'i'+i,n:r.n,h:tk(i,34)})),...[2,4,8,16].map(m=>({k:'B'+m,n:'Boost ×'+m,h:'<i class="xic">⚡</i>'})),...Object.keys(MUT).map(k=>({k:'M'+k,n:MUT[k].n,h:`<i class="xic">${MUT[k].ic}</i>`}))];
 let trVs=null,trId=null,trD=null,trUn=null,trM='+',trT='bal',trBusy=0,trFirst=0,trAskId=null;
 const xNavScroll=()=>{const t=document.querySelector('#bnav .tab.on');if(t&&innerWidth<761)t.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})};
-const xItems=o=>trEmpty(o)?'<p class="mu sm">Rien pour l’instant</p>':[o.bal?`<div class="xi"><i class="xic">◆</i><b>${f(o.bal)}</b></div>`:'',o.sp?`<div class="xi"><i class="xic">🎡</i><b>${f(o.sp)}</b></div>`:'',...Object.keys(o.inv).map(k=>`<div class="xi">${tk(+k,30)}<b>×${f(o.inv[k])}</b><span class="mu sm">${R[k].n}</span></div>`),...Object.keys(o.bo).map(m=>`<div class="xi"><i class="xic">⚡</i><b>×${m}</b><span class="mu sm">Boost · ${f(o.bo[m])}</span></div>`),...Object.keys(o.mu).map(k=>`<div class="xi"><i class="xic">${MUT[k]?MUT[k].ic:'🧬'}</i><b>${MUT[k]?MUT[k].n:esc(k)}</b><span class="mu sm">${f(o.mu[k])}</span></div>`),...Object.keys(o.md).map(k=>{const t=mdRead(k);return `<div class="xi">${mdIcon(t,30)}<b>×${f(o.md[k])}</b><span class="mu sm">${R[t.r].n} · ${mdTag(t)}</span></div>`})].join('');
+const xItems=o=>trEmpty(o)?'<p class="mu sm">Rien pour l’instant</p>':[o.bal?`<div class="xi"><i class="xic">◆</i><b>${f(o.bal)}</b></div>`:'',o.sp?`<div class="xi"><i class="xic">🎡</i><b>${f(o.sp)}</b></div>`:'',...Object.keys(o.inv).map(k=>`<div class="xi">${tk(+k,30)}<b>×${f(o.inv[k])}</b><span class="mu sm">${R[k].n}</span></div>`),...Object.keys(o.bo).map(m=>`<div class="xi"><i class="xic">⚡</i><b>×${m}</b><span class="mu sm">Boost · ${f(o.bo[m])}</span></div>`),...Object.keys(o.mu).map(k=>`<div class="xi"><i class="xic">${MUT[k]?MUT[k].ic:'🧬'}</i><b>${MUT[k]?MUT[k].n:esc(k)}</b><span class="mu sm">${f(o.mu[k])}</span></div>`),...Object.keys(o.md).map(k=>{const t=mdRead(k);return `<div class="xi">${mdIcon(t,30)}<b>×${f(o.md[k])}</b><span class="mu sm">${R[t.r].n} · ${mdTag(t)}</span></div>`}),...Object.keys(o.gx||{}).map(k=>{const [a,m]=k.split('-');return `<div class="xi"><i class="xic">🎯</i><b>×${m} garanti</b><span class="mu sm"><i class="xar" style="background:${CAT[a].c}"></i>Arène ${CAT[a].n} · ${f(o.gx[k])}</span></div>`})].join('');
 
 /* ── Invitations ── */
 function trListen(){DB.collection('tables').where('trTo','==',ME).onSnapshot(q=>q.docChanges().forEach(c=>{const d=c.doc.data();
@@ -1809,7 +1828,7 @@ function trListen(){DB.collection('tables').where('trTo','==',ME).onSnapshot(q=>
   else if(d.st!='invite'&&trAskId==d.id){trAskId=null;closeM();toast('L’invitation d’échange a été annulée.')}}),trErr);
  trAttach()}
 const trAttach=()=>{if(DB&&S.tr&&S.tr.id!=trId)trOpen(S.tr.id)};
-function trAsk(d){trAskId=d.id;openM(`<div class="mh"><h2>🤝 Invitation d’échange</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><p style="margin-bottom:14px"><b>${esc(d.na||'Un joueur')}</b> vous propose un échange d’argent, de tours de roue et de jetons.</p><div class="chips" style="margin:0"><button class="btn" data-a="xok" data-v="${esc(d.id)}">Accepter</button><button class="btn s" data-a="xno" data-v="${esc(d.id)}">Refuser</button></div>`)}
+function trAsk(d){trAskId=d.id;openM(`<div class="mh"><h2>🤝 Invitation d’échange</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><p style="margin-bottom:14px"><b>${esc(d.na||'Un joueur')}</b> vous propose un échange d’argent, de tours de roue, de jetons et de multiplicateurs garantis.</p><div class="chips" style="margin:0"><button class="btn" data-a="xok" data-v="${esc(d.id)}">Accepter</button><button class="btn s" data-a="xno" data-v="${esc(d.id)}">Refuser</button></div>`)}
 async function trAccept(id){trAskId=null;if(S.tr){closeM();return toast('Un échange est déjà en cours.')}
  try{const r=DB.doc('tables/'+id),q=await r.get();if(!q.exists||q.data().st!='invite'){closeM();return toast('Cette invitation n’est plus valable.')}
   S.tr={id,esc:ez()};save();await r.update({st:'open'});closeM();trOpen(id);go('trad')}
@@ -1848,6 +1867,7 @@ function trPopup(rec,who){const L=[];if(rec.bal)L.push(`<div class="gfl"><i>◆<
  Object.keys(rec.inv).forEach(i=>L.push(`<div class="gfl">${tk(+i,34)}<b>+${rec.inv[i]}</b><span>jeton${rec.inv[i]>1?'s':''} ${R[i].n}</span></div>`));
  Object.keys(rec.bo||{}).forEach(m=>L.push(`<div class="gfl"><i>⚡</i><b>+${rec.bo[m]}</b><span>boost ×${m}</span></div>`));Object.keys(rec.mu||{}).forEach(k=>L.push(`<div class="gfl"><i>${MUT[k]?MUT[k].ic:'🧬'}</i><b>+${rec.mu[k]}</b><span>mutation ${MUT[k]?MUT[k].n:esc(k)}</span></div>`));
  Object.keys(rec.md).forEach(k=>{const t=mdRead(k),n=rec.md[k];L.push(`<div class="gfl">${mdIcon(t,34)}<b>+${n}</b><span>jeton${n>1?'s':''} ${R[t.r].n} · ${mdTag(t)}</span></div>`)});
+ Object.keys(rec.gx||{}).forEach(k=>{const [a,m]=k.split('-'),n=rec.gx[k];L.push(`<div class="gfl"><i>🎯</i><b>+${n}</b><span>multiplicateur garanti ×${m} · arène ${CAT[a].n}</span></div>`)});
  const o=$('#trp');if(o)o.remove();const e=document.createElement('div');e.id='trp';e.className='gfv';
  e.innerHTML=`<div class="glass gfw" role="dialog" aria-label="Échange terminé"><small class="mu">Échange avec ${esc(who||'l’autre joueur')}</small><h2>🤝 Échange terminé</h2><div class="gfs">${L.join('')||'<p class="mu">Vous n’avez rien reçu cette fois.</p>'}</div><button class="btn" data-a="xdone" style="width:100%">Continuer</button><div class="gfb"><i style="animation-duration:4s"></i></div></div>`;
  document.body.append(e);clearTimeout(trPopup._t);trPopup._t=setTimeout(xDoneClose,4000);if(L.length)celebrate('#5ee0d0')}
@@ -1857,7 +1877,7 @@ function xDoneClose(){clearTimeout(trPopup._t);const e=$('#trp');if(e){e.id='';e
 async function trOp(sign){
  if(!S.tr||!trD||trD.st!='open'||trBusy)return;const k=trT,q=Math.floor(+($('#xq')||{}).value||0),off=trN(trD.o&&trD.o[ME]),mx=sign>0?trGet(k):trOf(off,k);
  if(q<1||q>mx){toast(sign>0?'Quantité indisponible.':'Rien à retirer.');return}
- if(sign>0&&trNv(k)&&!trMdOk(trD)){toast('L’autre joueur doit recharger la page pour recevoir ces jetons.');return}
+ if(sign>0&&!trKOk(trD,k)){toast(k[0]=='G'?'L’autre joueur doit recharger la page pour recevoir ces multiplicateurs.':'L’autre joueur doit recharger la page pour recevoir ces jetons.');return}
  trBusy=1;const esc=trN(S.tr.esc),nx=trN(esc);trPut(nx,k,sign*q);
  const upd={['o.'+ME]:nx,['ok.'+trD.a]:false,['ok.'+trD.b]:false,ver:firebase.firestore.FieldValue.increment(1)};
  try{
@@ -1877,24 +1897,25 @@ function trClrAsk(){lnAsk('Supprimer l’historique des échanges ?','Tous les �
 function trClr(){closeM();S.trH=[];save();rTrad()}
 /* ── Affichage : salon / invitation envoyée / salle d’échange (structure construite une fois, mises à jour ciblées) ── */
 function xLobby(e){const ids=Object.keys(PL),sig=JSON.stringify([ids.map(i=>[i,nm(i),isOn(i)]),!!S.tr,(S.trH||[]).map(x=>x.id)]);if(e.dataset.m=='l'&&e._s===sig)return;e.dataset.m='l';e._s=sig;
- e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Échanger avec un joueur</h2><p class="mu sm" style="margin-bottom:6px">Invitez un joueur, placez chacun vos offres (argent, tours de roue, jetons, modifiés compris), puis confirmez tous les deux. L’échange est instantané ; en cas d’annulation, chacun récupère exactement ce qu’il avait déposé.</p><h2 style="margin-top:20px">Joueurs</h2>${ids.length?ids.map(i=>`<div class="lbr"><span class="pc2"><i class="sd${isOn(i)?' on':''}"></i><b class="pn">${esc(nm(i))}</b><span class="mu sm">${isOn(i)?'en ligne':'hors ligne'}</span></span><button class="btn s" data-a="xinv" data-v="${esc(i)}"${S.tr||!isOn(i)?' disabled':''}>Inviter</button></div>`).join(''):'<p class="mu">Aucun autre joueur pour l’instant.</p>'}</div>${trHist()}`}
+ e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Échanger avec un joueur</h2><p class="mu sm" style="margin-bottom:6px">Invitez un joueur, placez chacun vos offres (argent, tours de roue, jetons, modifiés compris, et multiplicateurs garantis avec leur arène), puis confirmez tous les deux. L’échange est instantané ; en cas d’annulation, chacun récupère exactement ce qu’il avait déposé.</p><h2 style="margin-top:20px">Joueurs</h2>${ids.length?ids.map(i=>`<div class="lbr"><span class="pc2"><i class="sd${isOn(i)?' on':''}"></i><b class="pn">${esc(nm(i))}</b><span class="mu sm">${isOn(i)?'en ligne':'hors ligne'}</span></span><button class="btn s" data-a="xinv" data-v="${esc(i)}"${S.tr||!isOn(i)?' disabled':''}>Inviter</button></div>`).join(''):'<p class="mu">Aucun autre joueur pour l’instant.</p>'}</div>${trHist()}`}
 function xBuild(e){e.dataset.m='r';e.dataset.id=trId;e._s='';
  e.innerHTML=`<div class="xr"><div class="xh"><div><small class="mu">Échange avec</small><h2 id="xn"></h2></div><button class="chip" data-a="xcan">Annuler l’échange</button></div><div class="xg"><div class="xl2"><div class="glass p xo"><div class="xoh"><b>Votre offre</b><span class="xs" id="xs-me"></span></div><div class="xit" id="xi-me"></div></div><div class="glass p xo"><div class="xoh"><b id="xon">Son offre</b><span class="xs" id="xs-ot"></span></div><div class="xit" id="xi-ot"></div></div></div><div class="glass p xw"><div class="xbs"><button class="xb" data-a="xm" data-v="+" aria-label="Ajouter à mon offre">+</button><button class="xb" data-a="xm" data-v="=" aria-label="Confirmer">=</button><button class="xb" data-a="xm" data-v="-" aria-label="Retirer de mon offre">−</button></div><div class="xc" id="xc"></div></div></div></div>`}
 function xFill(id,o){const e=$(id),h=xItems(o);if(e._h!==h){e._h=h;e.innerHTML=h}}
 function xcRender(mo,oo,mOk,oOk,on){
- const c=$('#xc'),okMd=trMdOk(trD),av=k=>trM=='-'?trOf(mo,k):trNv(k)&&!okMd?0:trGet(k),
+ const c=$('#xc'),okMd=trMdOk(trD),okGx=trGxOk(trD),av=k=>trM=='-'?trOf(mo,k):!trKOk(trD,k)?0:trGet(k),
   has=mdList(S).length>0,
   MD=[...new Set([...Object.keys(S.md||{}),...Object.keys(mo.md)])].filter(k=>av('D'+k)>0).map(k=>{const t=mdRead(k);return {k:'D'+k,t,n:R[t.r].n,h:mdIcon(t,34),x:`<i class="xtm">${mdTag(t)}</i>`}}).sort((a,b)=>a.t.r-b.t.r||b.t.b-a.t.b),
-  T=[...TRT(),...MD];
+  GX=[...new Set([...Object.keys(S.gx||{}),...Object.keys(mo.gx||{})])].filter(k=>av('G'+k)>0).map(k=>{const [a,m]=k.split('-').map(Number);return {k:'G'+k,a,m,n:'×'+m+' garanti',h:'<i class="xic">🎯</i>',x:`<i class="xga" style="color:${CAT[a].c}">Arène ${CAT[a].n}</i>`}}).sort((p,q)=>p.a-q.a||p.m-q.m),
+  T=[...TRT(),...MD,...GX];
  document.querySelectorAll('.xb').forEach(b=>b.classList.toggle('on',b.dataset.v==trM));
  if(trM!='='&&!av(trT)){const f0=T.find(t=>av(t.k)>0);if(f0)trT=f0.k}
- const sig=trM=='='?['=',JSON.stringify(mo),JSON.stringify(oo),mOk,oOk,trD.ver,on].join('|'):[trM,trT,JSON.stringify(mo),S.bal,S.sp,JSON.stringify([S.inv,S.bst,S.mu,S.md]),okMd].join('|');
+ const sig=trM=='='?['=',JSON.stringify(mo),JSON.stringify(oo),mOk,oOk,trD.ver,on].join('|'):[trM,trT,JSON.stringify(mo),S.bal,S.sp,JSON.stringify([S.inv,S.bst,S.mu,S.md,S.gx]),okMd,okGx].join('|');
  if(c._s===sig)return;c._s=sig;
  if(trM=='='){const none=trEmpty(mo)&&trEmpty(oo);
   c.innerHTML=`<div class="xsum"><small class="mu">Vous donnez</small><div class="xit">${xItems(mo)}</div></div><div class="xsum"><small class="mu">Vous recevez</small><div class="xit">${xItems(oo)}</div></div><p class="sm ${mOk?'pos':'mu'}">${mOk&&oOk?'Finalisation de l’échange…':mOk?`✓ Confirmé · en attente de ${esc(on)}`:oOk?`${esc(on)} a confirmé : à vous !`:'Vérifiez les deux offres. Toute modification annule les confirmations.'}</p><button class="btn" data-a="xcf" data-v="${mOk?0:1}"${!mOk&&none?' disabled':''} style="width:100%;--c:${mOk?'#8b90a0':'#5b6cff'}">${mOk?'Modifier ma confirmation':'Confirmer l’échange'}</button>`}
  else{const mx=av(trT),bal=trT=='bal',st=bal?Math.max(1,Math.pow(10,Math.max(0,String(mx).length-3))):1;
   const bt=t=>{const n=av(t.k);return `<button class="xt${t.k==trT?' on':''}" data-a="xt" data-v="${t.k}"${n?'':' disabled'}>${t.h}<b>${t.n}</b>${t.x||''}<small>${f(n)}</small></button>`},
-   sec=MD.length?`<small class="mu xth">Jetons modifiés</small>${MD.map(bt).join('')}`:trM=='+'&&!okMd&&(has||R.some((_,i)=>i>7&&S.inv[i]>0))?`<small class="mu xth">Jetons modifiés ou de haute rareté : ${esc(on)} doit d’abord recharger la page.</small>`:'';
+   sec=(MD.length?`<small class="mu xth">Jetons modifiés</small>${MD.map(bt).join('')}`:trM=='+'&&!okMd&&(has||R.some((_,i)=>i>7&&S.inv[i]>0))?`<small class="mu xth">Jetons modifiés ou de haute rareté : ${esc(on)} doit d’abord recharger la page.</small>`:'')+(GX.length?`<small class="mu xth">Multiplicateurs garantis (chacun n’est utilisable que dans son arène)</small>${GX.map(bt).join('')}`:trM=='+'&&!okGx&&Object.keys(S.gx||{}).length?`<small class="mu xth">Multiplicateurs garantis : ${esc(on)} doit d’abord recharger la page.</small>`:'');
   c.innerHTML=`<div class="xtg">${TRT().map(bt).join('')}${sec}</div><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="xq" type="number" inputmode="numeric" min="1" max="${mx}" step="${st}" value="${Math.min(mx,bal?Math.max(1,st):1)}" aria-label="Quantité"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div>${bal?'<div class="q4" style="grid-template-columns:repeat(3,1fr)"><button class="btn s" data-a="xq" data-v=".25">25 %</button><button class="btn s" data-a="xq" data-v=".5">50 %</button><button class="btn s" data-a="xq" data-v="1">Tout</button></div>':''}<button class="btn" data-a="xop" data-v="${trM}"${mx<1?' disabled':''} style="width:100%;--c:${trM=='+'?'#16a34a':'#e11d48'}">${trM=='+'?'Ajouter à mon offre':'Retirer de mon offre'}</button>`}
  c.classList.remove('xa');void c.offsetWidth;c.classList.add('xa')}
 function rTrad(){const e=$('#xt');if(!e)return;
@@ -2289,6 +2310,48 @@ function admInfo(){const T=admT&&PL[admT]?PL[admT].n:S,set=(id,t)=>{const e=$('#
  set('ami',Object.keys(MUT).map(k=>`${MUT[k].n} : ${mu[k]||0}${cm(k)?` (+${cm(k)} appliquée${cm(k)>1?'s':''})`:''}`).join(' · '));
  set('agi',`En stock : ${T.gm||0} · Placées par le joueur : ${gmSum(T.ga)}`)}
 
+/* ═══════════════ COMPTEUR DE PARIS PAR ARÈNE + MULTIPLICATEURS GARANTIS ═══════════════
+   Compteur de l’arène a = S.cg[a] : c’est le même que « Paris par arène » des statistiques (une bulle jouée = un pari) ; les paris des autres arènes n’y entrent jamais.
+   S.gt[a] = paliers déjà crédités pour l’arène a · S.gx = multiplicateurs garantis en réserve {« arène-×m » : quantité} · S.gxA = multiplicateur armé {arène : ×m}.
+   Un multiplicateur armé sort de la réserve (il n’est donc plus échangeable) et il est consommé par la PROCHAINE mise dans CETTE arène seulement :
+   la bulle principale tombe alors exactement sur ce multiplicateur (les bulles bonus d’un événement restent aléatoires). Les gemmes placées ne sont pas consommées ce tour-là. */
+const gxK=(a,m)=>a+'-'+m,gxN=a=>Math.max(0,Math.floor(+(S.cg&&S.cg[a])||0)),gxOwn=(a,m)=>Math.max(0,Math.floor(+((S.gx||{})[gxK(a,m)])||0)),gxIdx=m=>MUL.findIndex(x=>x[0]==m);
+const gxArm=()=>+((S.gxA||{})[S.cat])||0;
+/* Indice de l’issue garantie pour le prochain pari de l’arène courante (-1 : aucun multiplicateur armé, ou issue désactivée par l’événement en cours) */
+const gxForcedIdx=()=>{const m=gxArm();if(!m)return -1;const i=gxIdx(m);return i>=0&&gmBase()[i]>0?i:-1};
+/* Crédite les paliers atteints qui ne l’ont pas encore été (une seule fois par palier et par arène) ; renvoie la liste [arène, ×m, paris] des nouveautés */
+function gxSync(T=S){
+ if(!T||!T.cg)return [];
+ if(!Array.isArray(T.gt))T.gt=CAT.map(()=>0);
+ if(!T.gx||typeof T.gx!='object')T.gx={};
+ const L=[];
+ CAT.forEach((c,a)=>{let t=Math.max(0,Math.floor(+T.gt[a]||0));
+  while(t<GXT.length&&(+T.cg[a]||0)>=GXT[t][0]){const k=gxK(a,GXT[t][1]);T.gx[k]=(T.gx[k]||0)+1;L.push([a,GXT[t][1],GXT[t][0]]);t++}
+  T.gt[a]=t});
+ return L}
+const gxToast=(L,d=0)=>L.forEach(([a,m,n],i)=>toast(`🎯 ${CAT[a].n} : ${f(n)} paris atteints, multiplicateur garanti ×${m} débloqué !`,d+i*350));
+function gxAuto(){const L=gxSync(S);if(L.length){save();gxToast(L,300)}}
+function gxOn(v){const m=+v,a=S.cat;
+ if(!GXT.some(x=>x[1]==m))return;
+ if(gxOwn(a,m)<1){toast(`Aucun multiplicateur ×${m} disponible dans l’arène ${CAT[a].n}.`);return}
+ if(!(gmBase()[gxIdx(m)]>0)){toast('Ce multiplicateur est indisponible pendant l’événement en cours.');return}
+ const A=S.gxA||(S.gxA={}),G=S.gx||(S.gx={}),cur=+A[a]||0;
+ if(cur)G[gxK(a,cur)]=(G[gxK(a,cur)]||0)+1; /* un seul multiplicateur armé par arène : l’ancien retourne en réserve */
+ const k=gxK(a,m);G[k]=(G[k]||0)-1;if(G[k]<=0)delete G[k];A[a]=m;
+ save();render();toast(`🎯 ×${m} garanti activé pour votre prochaine mise dans ${CAT[a].n}`)}
+function gxOff(){const a=S.cat,A=S.gxA||{},m=+A[a]||0;if(!m)return;
+ const k=gxK(a,m),G=S.gx||(S.gx={});G[k]=(G[k]||0)+1;delete A[a];save();render();toast(`×${m} remis en réserve`)}
+function rApc(){const e=$('#apc');if(!e)return;
+ const a=S.cat,c=CAT[a],n=gxN(a),ni=GXT.findIndex(x=>n<x[0]),nx=ni<0?null:GXT[ni],arm=gxArm(),ok=arm?gxForcedIdx()>=0:true,
+  owned=GXT.filter(x=>gxOwn(a,x[1])>0),pct=nx?Math.min(100,n/nx[0]*100):100;
+ const h=`<div class="apt"><b>🎯 Compteur de paris · ${c.n}</b><span class="apn">${f(n)} pari${n>1?'s':''}</span></div>`
+  +`<div class="apb" role="progressbar" aria-valuemin="0" aria-valuemax="${nx?nx[0]:GXT[GXT.length-1][0]}" aria-valuenow="${n}"><i style="width:${pct.toFixed(1)}%"></i></div>`
+  +`<p class="apm">${nx?`Prochain palier : <b>${f(nx[0])} paris → ×${nx[1]}</b> · encore <b>${f(nx[0]-n)}</b> pari${nx[0]-n>1?'s':''}`:'🏆 Tous les paliers de cette arène sont débloqués'}</p>`
+  +`<div class="apg">${GXT.map(([th,m],i)=>{const done=n>=th,q=gxOwn(a,m);return `<div class="apk${done?' ok':''}${i==ni?' nx':''}"><b>×${m}</b><small>${f(th)} paris</small><span>${done?'✓ débloqué':'🔒 verrouillé'}${q?`<br>${q} en réserve`:''}</span></div>`}).join('')}</div>`
+  +(arm?`<div class="apa"><span>✨ <b>×${arm} garanti</b> activé : votre prochaine mise dans ${c.n} tombera sur ×${arm}.${ok?'':' <b>Indisponible tant que l’événement en cours dure</b> (il reste armé).'}</span><button class="btn s" data-a="gxoff">Désactiver</button></div>`:'')
+  +(owned.length?`<div class="apu"><small class="mu">${arm?'Remplacer par :':'Activer :'}</small>${owned.map(([th,m])=>`<button class="btn s" data-a="gxon" data-v="${m}"${m==arm?' disabled':''}>×${m} · ${gxOwn(a,m)} dispo</button>`).join('')}</div>`:'');
+ if(e._h!==h){e._h=h;e.style.setProperty('--c',c.c);e.innerHTML=h}}
+
 /* ═══════════════ GEMMES : points de probabilité par gemme (dégressifs selon l’arène), réellement utilisés par le tirage ═══════════════
    S.gm = gemmes disponibles · S.ga = gemmes placées par issue {indice : nombre} · S.gl = journal des opérations.
    Chaque gemme ajoute EXACTEMENT gmPts() points à son issue (5 en 1re arène, −0,5 par arène supérieure, 1,5 en 8e) ; les issues sans gemme se répartissent le reste proportionnellement à leur probabilité d’origine, pour un total de 100 %.
@@ -2372,11 +2435,11 @@ function rIw(){const e=$('#iw');if(!e)return;
  const card=t=>{const x=R[t.r],ml=mkL(t.k),key=esc(t.key),
    add=(t.b?'':nb.map(v=>`<button class="bsk" data-a="mdb" data-v="${v}|${key}" aria-label="Ajouter un boost ×${v}">+ ⚡×${v}</button>`).join(''))+(nk.filter(k=>!ml.includes(k)).map(k=>`<button class="btn s" data-a="mdm" data-v="${esc(k)}|${key}">+ ${MUT[k].ic} ${MUT[k].n}</button>`).join(''));
   return `<div class="mdc" style="--g:${x.g}">${mdIcon(t,56)}<div class="mdi"><b>Jeton ${x.n}${t.n>1?` ×${t.n}`:''}</b><div class="mdt">${t.b?`<span class="mdg b">⚡ Boost ×${t.b}</span>`:''}${ml.map(k=>{const m=MUT[k]||{n:k,ic:'🧬'};return `<span class="mdg k${k=='divin'?' dv':''}">${m.ic} ${esc(m.n)}</span>`}).join('')}</div></div><button class="btn mdu" style="--c:${x.c}" data-a="use" data-v="${key}">Utiliser</button>${add?`<div class="mda">${add}</div>`:''}</div>`};
- const aside=`<div class="glass p iwc mdw"><div class="bsh"><h2>🗃️ Jetons modifiés</h2>${tot?`<span class="mu sm">${tot} mis de côté</span>`:''}</div>${L.length?`<div class="mdl">${L.map(card).join('')}</div><p class="mu sm">Ces jetons restent ici jusqu’à ce que vous les utilisiez ou les échangiez dans « Trad ». « Utiliser un jeton », plus haut, ne prend que des jetons standards.</p>`:'<p class="mu sm">Aucun jeton modifié. Appliquez un boost ou une mutation : le jeton quitte la sélection principale et vient se ranger ici, pour plus tard.</p>'}</div>`;
- const boost=`<div class="glass p iwc"><h2>⚡ Boosts</h2>${nb.length?`<div class="bsc">${nb.map(m=>`<button class="bsk" data-a="bsa" data-v="${m}"${q?'':' disabled'}>×${m}<small>${bs[m]}</small></button>`).join('')}</div><p class="mu sm">${tokLine}. Un clic applique le boost à un jeton, qui passe dans « Jetons modifiés » : à son utilisation, le gain est multiplié.</p>`:'<p class="mu sm">Aucun boost pour l’instant. Les boosts reçus apparaîtront ici.</p>'}</div>`;
- const muta=`<div class="glass p iwc"><h2>🧬 Mutations</h2>${nk.length?nk.map(k=>`<div class="mur"><i class="mui">${MUT[k].ic}</i><div><b>${MUT[k].n}</b> <span class="mu sm">×${mu[k]}</span><p class="mu sm">${MUT[k].d}</p></div><button class="btn s" data-a="mua" data-v="${k}"${q?'':' disabled'}>Appliquer</button></div>`).join('')+`<p class="mu sm">${tokLine}. Appliquer une mutation n’utilise pas le jeton : il passe dans « Jetons modifiés ». Un jeton peut cumuler plusieurs mutations différentes, leurs effets s’additionnent.</p>`:'<p class="mu sm">Aucune mutation pour l’instant. Les mutations reçues apparaîtront ici, séparées des boosts.</p>'}</div>`;
+ const aside=`<div class="glass p iwc mdw"><div class="bsh"><h2>🗃️ Jetons modifiés</h2>${tot?`<span class="mu sm">${tot} mis de côté</span>`:''}</div>${L.length?`<div class="mdl">${L.map(card).join('')}</div>`:''}</div>`;
+ const boost=`<div class="glass p iwc"><h2>⚡ Boosts</h2>${nb.length?`<div class="bsc">${nb.map(m=>`<button class="bsk" data-a="bsa" data-v="${m}"${q?'':' disabled'}>×${m}<small>${bs[m]}</small></button>`).join('')}</div><p class="mu sm">${tokLine}</p>`:''}</div>`;
+ const muta=`<div class="glass p iwc"><h2>🧬 Mutations</h2>${nk.length?nk.map(k=>`<div class="mur"><i class="mui">${MUT[k].ic}</i><div><b>${MUT[k].n}</b> <span class="mu sm">×${mu[k]}</span></div><button class="btn s" data-a="mua" data-v="${k}"${q?'':' disabled'}>Appliquer</button></div>`).join('')+`<p class="mu sm">${tokLine}</p>`:''}</div>`;
  const ga=S.ga||{},pl=gmSum(ga),W=gmW(),gl=(S.gl||[]).slice(0,5);
- const gems=`<div class="glass p iwc"><h2>💎 Gemmes</h2><div class="gmrow"><div><b class="gmbig">${S.gm||0}</b><small class="mu">disponible${(S.gm||0)>1?'s':''}</small></div><div><b class="gmbig">${pl}</b><small class="mu">placée${pl>1?'s':''}</small></div></div>${pl?`<div class="iwl">${Object.keys(ga).sort((a,b)=>a-b).map(k=>`<div class="iwr"><b>${mx(MUL[k][0])}</b><span>${OUT[k]}</span><b>💎${ga[k]} · +${gmFm(ga[k]*gmPts())} pts → ${(W[k]*100).toFixed(1).replace('.',',')} %</b></div>`).join('')}</div>`:''}${gl.length?`<div class="gml">${gl.map(x=>`<small class="mu">${new Date(x.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${x.a=='use'?'placée sur '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='ret'?'reprise de '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='quest'?'reçue (quête) +'+x.n:x.a=='spent'?x.n+(x.n>1?' consommées':' consommée')+' au tirage':x.n>0?'reçue (administration) +'+x.n:'retirée (administration) '+x.n}</small>`).join('')}</div>`:''}<p class="mu sm">Placez vos gemmes dans « Jouer », sur l’issue de votre choix : chaque gemme ajoute ${gmFm(gmPts())} point${gmPts()>1?'s':''} de probabilité dans votre arène actuelle (5 en 1re arène, 0,5 de moins à chaque arène supérieure) pour le prochain tour, puis elle est consommée. Seule l’administration peut en donner ou en retirer.</p></div>`;
+ const gems=`<div class="glass p iwc"><h2>💎 Gemmes</h2><div class="gmrow"><div><b class="gmbig">${S.gm||0}</b><small class="mu">disponible${(S.gm||0)>1?'s':''}</small></div><div><b class="gmbig">${pl}</b><small class="mu">placée${pl>1?'s':''}</small></div></div>${pl?`<div class="iwl">${Object.keys(ga).sort((a,b)=>a-b).map(k=>`<div class="iwr"><b>${mx(MUL[k][0])}</b><span>${OUT[k]}</span><b>💎${ga[k]} · +${gmFm(ga[k]*gmPts())} pts → ${(W[k]*100).toFixed(1).replace('.',',')} %</b></div>`).join('')}</div>`:''}${gl.length?`<div class="gml">${gl.map(x=>`<small class="mu">${new Date(x.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · ${x.a=='use'?'placée sur '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='ret'?'reprise de '+(MUL[x.k]?mx(MUL[x.k][0]):''):x.a=='quest'?'reçue (quête) +'+x.n:x.a=='spent'?x.n+(x.n>1?' consommées':' consommée')+' au tirage':x.n>0?'reçue (administration) +'+x.n:'retirée (administration) '+x.n}</small>`).join('')}</div>`:''}</div>`;
  const h=aside+boost+muta+gems;if(e._h!==h){e._h=h;e.innerHTML=h}}
 
 /* ═══════════════ DÉMARRAGE ═══════════════ */
