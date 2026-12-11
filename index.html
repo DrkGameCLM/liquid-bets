@@ -2100,8 +2100,8 @@ async function lnRepay(id){const d=LN[id];closeM();if(lnBusy)return;
    S.hs = {p : protection active (0-20, payée à l’activation), cd : repos, ids : parts appliquées, s : statistiques, v : version}.
    Chance (continue, de 2 à 95 %) = 2 % + 93 % × σ(z), z = 1 + 0,17·(niveau − protection) − 9·(butin ÷ banque) − 0,45·log10(butin ÷ 1000) ÷ 4. */
 const HS={max:20,cd:6e5,imm:9e5,min:1e4,tmin:1e3,cap:.5,
- na:['Civil','Pickpocket','Rôdeur','Chapardeur','Cambrioleur','Perceur de serrures','Perceur de coffres','Faussaire','Escroc','Saboteur','Hacker','Stratège','Chef d’équipe','Chef de gang','Cerveau','Architecte du crime','Parrain','Fantôme','Légende du crime','Roi du braquage','Empereur du crime'],
- np:['Aucune','Verrou','Verrous renforcés','Judas','Caméras','Alarme','Détecteurs','Coffre blindé','Porte blindée','Vigile','Vigiles armés','Chiens de garde','Biométrie','Sas blindé','Mur d’enceinte','Bunker','Cryptage','Drones','Forteresse','Citadelle','Inviolable']};
+ na:['Niv 0','Niv 1','Niv 2','Niv 3','Niv 4','Niv 5','Niv 6','Niv 7','Niv 8','Niv 9','Niv 10','Niv 11','Niv 12','Niv 13','Niv 14','Niv 15','Niv 16','Niv 17','Niv 18','Niv 19','Niv 20'],
+ np:['Niv 0','Niv 1','Niv 2','Niv 3','Niv 4','Niv 5','Niv 6','Niv 7','Niv 8','Niv 9','Niv 10','Niv 11','Niv 12','Niv 13','Niv 14','Niv 15','Niv 16','Niv 17','Niv 18','Niv 19','Niv 20']};
 /* ═══════════════ COÛTS PAR NIVEAU : modifiez directement les nombres (1re valeur = niveau 1, … dernière = niveau 20) ═══════════════ */
 const HS_COUT_BRAQUAGE=[
   5000, 7500, 10000, 15000, 20000,
