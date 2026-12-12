@@ -1649,7 +1649,7 @@ function pkR(){
  if(e.dataset.m!='t'){e.dataset.m='t';pkBuild(e)}
  pkUp()}
 /* ═══════════════ QUITTE OU DOUBLE ═══════════════
-   Mise de départ prélevée sur le solde. À chaque tour : EXACTEMENT 50 % de doubler (×2 → ×4 → … → ×64), 50 % de tout perdre.
+   Mise de départ prélevée sur le solde. À chaque tour : EXACTEMENT 40 % de doubler (×2 → ×4 → … → ×64), 60 % de tout perdre.
    Après chaque tour réussi : continuer ou ENCAISSER (stake × multiplicateur versé aussitôt sur le solde). À ×64 : encaissement seul.
    Le tirage est décidé et enregistré AVANT l’animation : S.qg = partie en cours (reprise après actualisation / fermeture), S.qd = historique.
    Actualiser ou fermer pendant l’animation ne change donc jamais le résultat. */
@@ -1669,7 +1669,7 @@ function qdStart(){if(qdBusy||S.qg)return;const i=$('#qdb'),a=Math.floor(+(i&&i.
  if(a<1)return toast('Choisissez une mise d’au moins 1 ◆.');if(a>S.bal)return toast(`Solde insuffisant : mise maximale ${fm(S.bal)}.`);
  balQuiet=1;S.bal-=a;S.qg={id:Date.now(),t0:Date.now(),s:a,m:1,p:[]};qdLast=null;qdAmt=a;save();render();toast(`↯ Partie lancée : mise de ${fm(a)}`)}
 function qdPlay(){const g=S.qg;if(!g||qdBusy||g.m>=64)return;
- const win=rnd(2)===1,m0=g.m;qdBusy=1; /* rnd : tirage cryptographique non biaisé → 50 % exactement */
+ const win=rnd(100)<40,m0=g.m;qdBusy=1; /* rnd : tirage cryptographique non biaisé → 40 % de victoire, 60 % de perte, exactement */
  if(win){g.m*=2;g.p.push(g.m);save()}else qdEnd(g,'loss');
  qdAnim(win,win?g.m:m0)}
 function qdCash(){const g=S.qg;if(!g||qdBusy||g.m<2)return;const r=qdEnd(g,g.m>=64?'max':'cash');render();rQd();
@@ -1707,8 +1707,8 @@ function qdGame(g){const m=g.m,pay=g.s*m,max=m>=64,nx=m*2;
  <div class="glass qdstage" id="qdst"><div class="qdfx" id="qdfx"></div>
   <div class="qdlad">${QDM.map(x=>`<div class="qds${x<=m?' done':''}${x==m?' cur':''}${x==64?' top':''}" data-m="${x}">×${x}</div>`).join('')}</div><div class="qdbn" id="qdbn"></div>
   <div class="qdco" id="qdco"><b id="qdcv">×${m}</b><small id="qdcs">${m>1?'en jeu':'départ'}</small></div>
-  ${max?'<p class="qdmxn">Multiplicateur maximal atteint : encaissez en toute sécurité.</p>':`<div class="qdodds"><span class="y">50 % · ×${nx}</span><span class="n">50 % · tout perdre</span></div>`}</div>
- <div class="qdact${max?' one':''}"><button class="qdcash${max?' gold':''}" id="qdcash" data-a="qdc"${m>1?'':' disabled'}><b>ENCAISSER</b><span>${m>1?`${fm(pay)} · gain ${sg(pay-g.s)} ◆`:'Réussissez d’abord un tour'}</span></button>${max?'':`<button class="qdgo" id="qdgo" data-a="qdp"><b>${m>1?'CONTINUER':'TENTER ×2'}</b><span>50 % ×${nx} · 50 % tout perdre</span></button>`}</div>`}
+  ${max?'<p class="qdmxn">Multiplicateur maximal atteint : encaissez en toute sécurité.</p>':`<div class="qdodds"><span class="y">40 % · ×${nx}</span><span class="n">60 % · tout perdre</span></div>`}</div>
+ <div class="qdact${max?' one':''}"><button class="qdcash${max?' gold':''}" id="qdcash" data-a="qdc"${m>1?'':' disabled'}><b>ENCAISSER</b><span>${m>1?`${fm(pay)} · gain ${sg(pay-g.s)} ◆`:'Réussissez d’abord un tour'}</span></button>${max?'':`<button class="qdgo" id="qdgo" data-a="qdp"><b>${m>1?'CONTINUER':'TENTER ×2'}</b><span>40 % ×${nx} · 60 % tout perdre</span></button>`}</div>`}
 function qdResult(r){const w=r.r!='loss';
  return `<div class="glass p qdres ${w?'w':'l'}"><div class="qdfx" id="qdfx"></div><div class="qdrt">${w?(r.r=='max'?'MAXIMUM ×64 !':'ENCAISSÉ'):'PERDU'}</div><b class="qdrv ${w?'pos':'neg'}">${sg(r.n)} ◆</b>
  <p>${w?`Vous avez encaissé <b>${fm(r.pay)}</b> (×${r.m}) pour une mise de ${fm(r.s)} : la somme est déjà sur votre solde principal.`:`Vous avez perdu votre mise de <b>${fm(r.s)}</b>${r.p.length?` après avoir atteint ×${r.m}`:' dès le premier tour'}.`}</p><p class="mu sm">${qdPath(r)}</p>
