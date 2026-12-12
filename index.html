@@ -775,6 +775,17 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
 .ivrk{letter-spacing:2px;font-size:9px}
 .ivmd .chips{margin:0 0 12px}
 @media(max-width:760px){.ivh{grid-template-columns:1fr}.ivh .btn{width:100%}}
+
+/* ═══ CLASSEMENT ═══ */
+.rkg{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}
+.rkr{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:13px 14px;border-radius:18px;border:1px solid transparent;transition:background .3s,border-color .3s}
+.rkr+.rkr{margin-top:8px}.rkr.me{background:linear-gradient(135deg,var(--g1),var(--g2));border-color:var(--bd);box-shadow:inset 0 1px 1px rgba(255,255,255,.4)}
+.rkr b{min-width:0;overflow:hidden;text-overflow:ellipsis}.rkv{font-variant-numeric:tabular-nums;font-size:17px}
+.rkb{display:grid;place-items:center;min-width:48px;height:34px;padding:0 10px;border-radius:99px;font-weight:800;font-size:13px;color:#2a1c00;background:linear-gradient(180deg,#fff6c8,#f0b429);box-shadow:inset 0 1px 1px rgba(255,255,255,.85),0 6px 16px -6px #f0b429}
+.rkb.p2{color:#1c2430;background:linear-gradient(180deg,#f7f9fc,#aeb9c9);box-shadow:inset 0 1px 1px #fff,0 6px 14px -8px #aeb9c9}
+.rkb.p3{color:#2a1200;background:linear-gradient(180deg,#f0c9a0,#b8733c);box-shadow:inset 0 1px 1px rgba(255,255,255,.7)}
+.rkn{margin-top:12px}.rkh{margin-top:16px}.rkh .tw{margin-top:12px}
+@media(max-width:760px){.rkg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -872,6 +883,22 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
    <button class="btn" id="ivadd" data-a="ivnew">＋ Nouvel investissement</button>
   </div>
   <div class="ivg" id="ivl"></div>
+ </section>
+
+
+ <!-- ═ CLASSEMENT ═ -->
+ <section class="v" id="v-rk">
+  <h1>Classement</h1>
+  <div class="tiles">
+   <div class="glass tile"><small class="mu">Bonus horaire actuel</small><b id="rkbn">—</b><small class="mu" id="rkbs"></small></div>
+   <div class="glass tile"><small class="mu">Prochain versement</small><b id="rkcd">—</b></div>
+   <div class="glass tile"><small class="mu">Bonus reçus au total</small><b id="rkbt">0</b></div>
+  </div>
+  <div class="rkg"><div class="glass p" id="rk-w"></div><div class="glass p" id="rk-g"></div></div>
+  <div class="glass p rkh">
+   <div class="row" style="flex-wrap:wrap"><h2 style="margin:0">Historique des places</h2><button class="btn s" id="rkclr" data-a="rkclr">Supprimer l’historique</button></div>
+   <div id="rkhl"></div>
+  </div>
  </section>
 
  <section class="v" id="v-bank">
@@ -1039,10 +1066,10 @@ function rRes(){const e=$('#rsq');if(!e)return;
  if(!w){if(e.dataset.k!='r'){e.dataset.k='r';e.innerHTML=`<button class="btn s" data-a="rescue">Recevoir un coup de pouce (+${fm(CFG.rescue)})</button>`}}
  else{if(e.dataset.k!='w'){e.dataset.k='w';e.innerHTML=`<p class="mu sm">⏳ Prochain coup de pouce de ${fm(CFG.rescue)} dans <b id="rsc"></b></p>`}$('#rsc').textContent=mmss(w)}}
 let qSl=qSlot();
-function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick();ivTick();xTick();evTick();hsTick()}
+function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick();ivTick();rkTick();xTick();evTick();hsTick()}
 
 /* ═══════════════ ÉTAT + PERSISTANCE (localStorage, sauvegarde à chaque action) ═══════════════ */
-const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),gt:CAT.map(()=>0),gx:{},gxA:{},inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},cf:0,iv:{l:[],g:0,n:0},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
+const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),gt:CAT.map(()=>0),gx:{},gxA:{},inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},cf:0,iv:{l:[],g:0,n:0},rk:{t:0,l:[],b:0,p:{w:0,g:0}},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
 function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.rv=o.rv||1;d.st=Object.assign(def().st,o.st);d.cg=CAT.map((_,i)=>(o.cg&&o.cg[i])||0);d.gt=CAT.map((_,i)=>(o.gt&&o.gt[i])||0);rvMig(d)}}catch(e){}return d}
 let S=load(),busy=0,wb=0,am=0,sel=0,admSel=0,admBo=2,admMu='noel',adminOK=0;
 const saveLocal=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}};
@@ -1377,8 +1404,8 @@ function rInv(){
  if(sw){pop($('#dtk'));pop($('#dif'),{delay:60});pop($('#dtb'),{delay:120})}
  rIw();
 }
-function render(){if(mdMig(S))saveLocal();gxAuto();rTop();rPlay();rDash();rRew();rInv();pkR();rQd();rBank();rIvs();rTrad();rLoan();rHeist();blkApply()}
-const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠'],['qd','Quitte ou double','↯'],['trad','Trad','⇄'],['loan','Prêt','⇨'],['hst','Braquage','⚔'],['bank','Banque','⌂'],['ivs','Investissement','↗']];
+function render(){if(mdMig(S))saveLocal();gxAuto();rTop();rPlay();rDash();rRew();rInv();pkR();rQd();rBank();rIvs();rRk();rTrad();rLoan();rHeist();blkApply()}
+const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠'],['qd','Quitte ou double','↯'],['trad','Trad','⇄'],['loan','Prêt','⇨'],['hst','Braquage','⚔'],['bank','Banque','⌂'],['ivs','Investissement','↗'],['rk','Classement','♛']];
 let entT=0;
 /* Entrée d’une page : les cartes arrivent en cascade ; le pavé de navigation glisse vers l’onglet actif */
 function entry(v){const e=$('#v-'+v);e.querySelectorAll('.cat,.tile,.it,.ob,.p').forEach((x,i)=>x.style.setProperty('--k',i));e.classList.add('ent');clearTimeout(entT);entT=setTimeout(()=>e.classList.remove('ent'),1500)}
@@ -1939,6 +1966,55 @@ const IVA={ivnew:ivNew,ivo:v=>ivDet(v),ivmk:ivMake,ivgo2:ivOp,
  ivsl:v=>{const x=ivGet(ivO);if(x){x.sl=+v;save();ivDet(x.id)}},ivtp:v=>{const x=ivGet(ivO);if(x){x.tp=+v;save();ivDet(x.id)}},
  ivcl:()=>{const x=ivGet(ivO),b=$('#ivcl');if(!x||!b)return;if(!b.classList.contains('arm')){const t=b.textContent;b.classList.add('arm');b.textContent='Confirmer la clôture définitive';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent=t}},3500);return}ivClose(x)}};
 Object.assign(A,IVA);
+
+/* ═══════════════ CLASSEMENT : fortune totale et gains cumulés, face aux autres joueurs ═══════════════
+   S.rk = {t : dernière heure traitée, l : historique des places [{k 'w'|'g', r 1|2, s début, e fin (0 = en cours), b bonus reçus pendant la période}], b : total des bonus, p : dernière place connue}.
+   Place = 1 + nombre d’adversaires à égalité ou devant : il faut être STRICTEMENT devant pour être 1er (une égalité laisse les deux à la 2e place, sans bonus).
+   Bonus : à chaque heure pleine, +RKC.r (5 %) de la fortune totale par classement où l’on est 1er (+10 % si les deux). Heures manquées hors connexion : créditées (24 h maximum)
+   seulement si l’on était 1er lors de la dernière visite ET qu’on l’est toujours. Remise à zéro avec le compte (def()). */
+const RKC={r:.05,max:24,keep:500,T:{w:'Fortune totale actuelle',g:'Gains cumulés depuis le début'}};
+const rkW=n=>n.bal+Math.floor(bqVal(n.bk))+Math.floor(+n.cf||0)+Math.floor(ivVal(n)),
+ rkD=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}),
+ rkDur=ms=>{const m=Math.max(0,Math.floor(ms/6e4)),h=Math.floor(m/60);return m<1?'< 1 min':h<1?m+' min':h<48?h+' h '+String(m%60).padStart(2,'0'):Math.floor(h/24)+' j '+h%24+' h'};
+function rkPos(k){const ids=Object.keys(PL);if(!ME||!ids.length)return null;
+ const val=n=>k=='w'?rkW(n):Math.floor(n.st&&n.st.gain||0),
+  rows=[{id:ME,nm:MYNAME||'Moi',v:val(S),me:1},...ids.map(i=>({id:i,nm:nm(i),v:val(PL[i].n)}))];
+ rows.forEach(x=>x.r=1+rows.filter(y=>y!==x&&y.v>=x.v).length);
+ rows.sort((a,b)=>a.r-b.r||b.v-a.v||(b.me?1:0)-(a.me?1:0));
+ const m=rows.find(x=>x.me);return{rows,m,r:m.r}}
+/* Suivi continu : une période s’ouvre dès que l’on est 1er ou 2e, et se ferme quand la place change */
+function rkTrack(){const R=S.rk,now=Date.now();
+ for(const k of['w','g']){const q=rkPos(k);if(!q)continue;
+  let o=R.l.find(x=>x.k==k&&!x.e);if(o&&o.r!==q.r){o.e=now;o=null}
+  if(!o&&q.r<3)R.l.unshift({k,r:q.r,s:now,e:0,b:0});R.p[k]=q.r}
+ if(R.l.length>RKC.keep)R.l.length=RKC.keep}
+function rkBonus(){const R=S.rk,H=ivSlot();if(!R.t){R.t=H;return 0}if(H<=R.t)return 0;
+ const a=rkPos('w'),b=rkPos('g');if(!a||!b)return 0;
+ const n=Math.min(H-R.t,RKC.max),F=[['w',a],['g',b]].filter(([k,q])=>R.p[k]==1&&q.r==1);R.t=H;if(!F.length)return 0;
+ let tot=0;for(let i=0;i<n;i++){const g=Math.floor(wealth()*RKC.r*F.length);S.bal+=g;tot+=g}
+ if(tot<1)return 0;S.max=Math.max(S.max,S.bal);R.b+=tot;
+ F.forEach(([k])=>{const o=R.l.find(x=>x.k==k&&!x.e);if(o)o.b+=tot/F.length});return tot}
+function rkTick(){const R=S.rk;if(!R||!ME)return;
+ const g=rkBonus();rkTrack();
+ if(g>0){save();toast(`♛ Bonus de classement : +${fm(g)}`);render()}
+ else if($('#v-rk').classList.contains('on'))rRk();
+ const c=$('#rkcd');if(c)c.textContent=mmss(ivLeft())}
+function rkPanel(k){const q=rkPos(k),T=RKC.T[k];
+ if(!q)return`<h2>${T}</h2><p class="mu">Aucun autre joueur pour l’instant : votre frère doit se connecter avec son compte (icône 👤).</p>`;
+ const top=Math.max(...q.rows.filter(x=>!x.me).map(x=>x.v)),d=q.m.v-top,
+  note=q.r==1?`Vous devancez le 2e de ${fm(d)}.`:`Il vous manque ${fm(top-q.m.v+1)} pour passer 1er.`;
+ return`<h2>${T}</h2>${q.rows.map(x=>`<div class="rkr${x.me?' me':''}"><span class="rkb p${Math.min(x.r,3)}">${x.r==1?'1er':x.r+'e'}</span><b>${esc(x.nm)}${x.me?' <small class="mu">· vous</small>':''}</b><b class="rkv">${fm(x.v)}</b></div>`).join('')}<p class="mu sm rkn">${note}</p>`}
+function rRk(){const w=$('#rk-w');if(!w)return;const R=S.rk,qa=rkPos('w'),qb=rkPos('g'),k=qa&&qb?(qa.r==1?1:0)+(qb.r==1?1:0):0;
+ const set=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
+ set('#rk-w',rkPanel('w'));set('#rk-g',rkPanel('g'));
+ $('#rkbn').textContent=!qa?'—':k?'+'+(RKC.r*100*k)+' %':'Aucun';$('#rkbn').className=k?'pos':'';
+ $('#rkbs').textContent=!qa?'En attente d’un autre joueur':k?`≈ +${fm(Math.floor(wealth()*RKC.r*k))} à la prochaine heure`:'Soyez 1er pour gagner +5 % par classement';
+ $('#rkbt').textContent=fm(Math.floor(R.b));$('#rkclr').disabled=!R.l.length;
+ const now=Date.now();
+ set('#rkhl',R.l.length?`<div class="tw"><table><thead><tr><th>Classement</th><th>Place</th><th>Début</th><th>Fin</th><th>Durée</th><th>Bonus</th></tr></thead><tbody>${R.l.map(x=>`<tr><td>${x.k=='w'?'Fortune totale':'Gains cumulés'}</td><td><span class="rkb p${x.r}" style="display:inline-grid;min-width:42px;height:24px;font-size:12px">${x.r==1?'1er':'2e'}</span></td><td>${rkD(x.s)}</td><td>${x.e?rkD(x.e):'<b class="pos">En cours</b>'}</td><td>${rkDur((x.e||now)-x.s)}</td><td class="${x.b>0?'pos':''}">${x.b>0?'+'+f(x.b):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mu" style="margin-top:12px">Aucune période enregistrée : elles apparaissent dès que vous êtes 1er ou 2e.</p>')}
+Object.assign(A,{rkclr:()=>{const b=$('#rkclr');if(!b||b.disabled)return;
+ if(!b.classList.contains('arm')){const t=b.textContent;b.classList.add('arm');b.textContent='Confirmer la suppression';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent=t}},3500);return}
+ S.rk.l=[];save();rRk();toast('🗑 Historique du classement supprimé')}});
 
 /* ═══════════════ CADEAUX : fenêtre centrale (3 s) quand l’administrateur crédite ce compte ═══════════════ */
 let gSh=0,gT=0;
