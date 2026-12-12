@@ -753,6 +753,28 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
 .xga{font-style:normal;font-size:10px;font-weight:800;line-height:1.3}
 .xi .xar{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:baseline}
 @media(max-width:520px){.apg{gap:4px}.apk b{font-size:15px}.apk small{font-size:9.5px}.apk span{font-size:9px}}
+
+/* ═══ INVESTISSEMENT ═══ */
+.ivh{display:grid;grid-template-columns:1.2fr 1.6fr auto;gap:22px;align-items:center;margin-bottom:16px}
+.ivh1 b{display:block;font-size:clamp(28px,4.6vw,44px);line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ivh2{display:flex;gap:26px;flex-wrap:wrap}.ivh2>div{min-width:96px}.ivh2 b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.ivmt{position:relative;height:4px;border-radius:9px;margin-top:10px;background:linear-gradient(90deg,var(--ko),var(--mu),var(--ok));opacity:.85}
+.ivmt i{position:absolute;top:50%;left:50%;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.28);transform:translate(-50%,-50%);transition:left .9s cubic-bezier(.2,.9,.3,1)}
+.ivg{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px}
+.ivc{--c:#6aa8ff;cursor:pointer;display:grid;gap:10px;transition:transform .3s cubic-bezier(.2,.9,.3,1.2),box-shadow .3s}
+.ivc:hover{transform:translateY(-4px);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 22px 50px -12px var(--c)}.ivc:active{transform:scale(.98)}
+.ivt{display:flex;align-items:center;gap:10px;min-width:0}.ivt>div{min-width:0}.ivt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ivi{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:15px;font-style:normal;font-size:21px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 60%,transparent),color-mix(in srgb,var(--c) 14%,transparent));box-shadow:inset 0 1px 1px rgba(255,255,255,.5)}
+.ivb{padding:3px 10px;border-radius:99px;font-weight:700;font-size:12px;background:var(--g2);border:1px solid var(--bd);white-space:nowrap;font-variant-numeric:tabular-nums}.ivb small{opacity:.7}
+.ivv{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.ivsp{display:block;width:100%;height:56px}.ivsp.big{height:150px}
+.ivem{grid-column:1/-1;text-align:center;padding:42px 20px}.ivem i{display:block;font-size:42px;font-style:normal;margin-bottom:8px}
+.ivpf{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin:12px 0}
+.ivp{--c:#6aa8ff;padding:12px;border-radius:18px;text-align:left;display:grid;gap:2px;cursor:pointer;transition:transform .25s cubic-bezier(.2,.9,.3,1.3),box-shadow .3s}
+.ivp i{font-style:normal;font-size:22px}.ivp small{font-size:11px;line-height:1.3}.ivp.on{transform:translateY(-3px);box-shadow:inset 0 0 0 2px var(--c),0 12px 30px -10px var(--c)}
+.ivrk{letter-spacing:2px;font-size:9px}
+.ivmd .chips{margin:0 0 12px}
+@media(max-width:760px){.ivh{grid-template-columns:1fr}.ivh .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -837,6 +859,23 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
   <h1>Braquage</h1>
   <div id="hsbox"></div>
  </section>
+
+ <!-- ═ INVESTISSEMENT ═ -->
+ <section class="v" id="v-ivs">
+  <h1>Investissement</h1>
+  <div class="glass p ivh">
+   <div class="ivh1"><small class="mu">Valeur du portefeuille</small><b id="ivtot">0</b><span id="ivpl" class="sm"></span></div>
+   <div class="ivh2">
+    <div><small class="mu">Climat du marché</small><b id="ivmk">—</b><div class="ivmt"><i id="ivmi"></i></div></div>
+    <div><small class="mu">Prochaine clôture</small><b id="ivcd">—</b></div>
+    <div><small class="mu">Placements actifs</small><b id="ivn">0 / 10</b></div>
+   </div>
+   <button class="btn" id="ivadd" data-a="ivnew">＋ Nouvel investissement</button>
+  </div>
+  <div class="ivg" id="ivl"></div>
+  <p class="mu sm" style="margin:16px 4px 0">À chaque heure pleine, tous les placements sont réévalués : tendance propre au profil, climat du marché, aléa et chocs rares. Plus un capital est gros, plus son rendement s’érode. Les gains et pertes ne sont définitifs qu’au retrait.</p>
+ </section>
+
  <section class="v" id="v-bank">
   <h1>Banque</h1>
   <div class="two">
@@ -1002,10 +1041,10 @@ function rRes(){const e=$('#rsq');if(!e)return;
  if(!w){if(e.dataset.k!='r'){e.dataset.k='r';e.innerHTML=`<button class="btn s" data-a="rescue">Recevoir un coup de pouce (+${fm(CFG.rescue)})</button>`}}
  else{if(e.dataset.k!='w'){e.dataset.k='w';e.innerHTML=`<p class="mu sm">⏳ Prochain coup de pouce de ${fm(CFG.rescue)} dans <b id="rsc"></b></p>`}$('#rsc').textContent=mmss(w)}}
 let qSl=qSlot();
-function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick();xTick();evTick();hsTick()}
+function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick();ivTick();xTick();evTick();hsTick()}
 
 /* ═══════════════ ÉTAT + PERSISTANCE (localStorage, sauvegarde à chaque action) ═══════════════ */
-const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),gt:CAT.map(()=>0),gx:{},gxA:{},inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},cf:0,rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
+const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),gt:CAT.map(()=>0),gx:{},gxA:{},inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},cf:0,iv:{l:[],g:0,n:0},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
 function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.rv=o.rv||1;d.st=Object.assign(def().st,o.st);d.cg=CAT.map((_,i)=>(o.cg&&o.cg[i])||0);d.gt=CAT.map((_,i)=>(o.gt&&o.gt[i])||0);rvMig(d)}}catch(e){}return d}
 let S=load(),busy=0,wb=0,am=0,sel=0,admSel=0,admBo=2,admMu='noel',adminOK=0;
 const saveLocal=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}};
@@ -1281,7 +1320,7 @@ function hist(fl='all'){
 let bShown=null,bTw=0,balQuiet=0;
 /* Fortune totale = solde + banque (intérêts dus inclus) + coffre-fort : même calcul que la tuile « Fortune totale ».
    La courbe enregistre cette valeur (w) : un dépôt ou un retrait en banque / au coffre ne la fait plus bouger. Les anciens points (solde seul, sans w) sont écartés : ils ne peuvent pas être convertis. */
-const wealth=()=>S.bal+Math.floor(bqVal(S.bk))+Math.floor(+S.cf||0);
+const wealth=()=>S.bal+Math.floor(bqVal(S.bk))+Math.floor(+S.cf||0)+Math.floor(ivVal(S));
 function cvSync(){const c=S.cv||(S.cv=[]),W=wealth();for(let i=c.length;i--;)if(typeof c[i].w!=='number')c.splice(i,1);if(!c.length||c[0].w!==W){c.unshift({t:Date.now(),b:S.bal,w:W});if(c.length>120)c.length=120}}
 function rTop(){
  const e=$('#hBal'),to=S.bal,q=balQuiet;balQuiet=0;cvSync();
@@ -1316,7 +1355,7 @@ function chart(){
  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="ch"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6aa8ff" stop-opacity=".5"/><stop offset="1" stop-color="#6aa8ff" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${l} ${W},${H}" fill="url(#gr)"/><polyline points="${l}" fill="none" stroke="#8ec5ff" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
 }
 function rDash0(){
- const s=S.st,bq=bqVal(S.bk),be=Math.floor((S.bk?S.bk.e:0)+(S.bk&&S.bk.a>0?bq-S.bk.a:0)),T=[['Solde actuel',fm(S.bal)],['En banque',fm(Math.floor(bq)),'+'+fm(be)+' d’intérêts'],['Au coffre-fort',fm(Math.floor(+S.cf||0))],['Fortune totale',fm(S.bal+Math.floor(bq)+Math.floor(+S.cf||0))],['Gains cumulés',fm(s.gain)],['Pertes cumulées',fm(s.loss)],['Bilan net',sg(s.gain-s.loss)+' ◆','',s.gain-s.loss>0?'pos':s.gain-s.loss<0?'neg':''],['Parties jouées',f(s.g)],['Taux de réussite',s.g?(s.w/s.g*100).toFixed(1).replace('.',',')+' %':'—'],['Meilleur gain',fm(s.best)],['Meilleur multiplicateur',s.bm?mx(s.bm):'—'],['Plus grosse perte',fm(s.worst)],['Meilleure série',s.ms+' victoire'+(s.ms>1?'s':'')],['Pic de solde',fm(S.max)],['Jetons utilisés',f(S.tu),'+'+fm(S.tg)+' gagnés']];
+ const s=S.st,bq=bqVal(S.bk),be=Math.floor((S.bk?S.bk.e:0)+(S.bk&&S.bk.a>0?bq-S.bk.a:0)),T=[['Solde actuel',fm(S.bal)],['En banque',fm(Math.floor(bq)),'+'+fm(be)+' d’intérêts'],['Au coffre-fort',fm(Math.floor(+S.cf||0))],['Investissements',fm(Math.floor(ivVal(S))),sg(ivPL(S))+' ◆ de résultat latent'],['Fortune totale',fm(S.bal+Math.floor(bq)+Math.floor(+S.cf||0)+Math.floor(ivVal(S)))],['Gains cumulés',fm(s.gain)],['Pertes cumulées',fm(s.loss)],['Bilan net',sg(s.gain-s.loss)+' ◆','',s.gain-s.loss>0?'pos':s.gain-s.loss<0?'neg':''],['Parties jouées',f(s.g)],['Taux de réussite',s.g?(s.w/s.g*100).toFixed(1).replace('.',',')+' %':'—'],['Meilleur gain',fm(s.best)],['Meilleur multiplicateur',s.bm?mx(s.bm):'—'],['Plus grosse perte',fm(s.worst)],['Meilleure série',s.ms+' victoire'+(s.ms>1?'s':'')],['Pic de solde',fm(S.max)],['Jetons utilisés',f(S.tu),'+'+fm(S.tg)+' gagnés']];
  $('#tiles').innerHTML=T.map(t=>`<div class="glass tile"><small class="mu">${t[0]}</small><b class="${t[3]||''}">${t[1]}</b>${t[2]?`<small class="mu">${t[2]}</small>`:''}</div>`).join('');
  $('#chart').innerHTML=chart();
  $('#cgs').innerHTML=CAT.map((c,i)=>`<span class="chip sm"><i class="dot" style="background:${c.c}"></i>${c.n} : ${S.cg[i]}</span>`).join('');
@@ -1340,8 +1379,8 @@ function rInv(){
  if(sw){pop($('#dtk'));pop($('#dif'),{delay:60});pop($('#dtb'),{delay:120})}
  rIw();
 }
-function render(){if(mdMig(S))saveLocal();gxAuto();rTop();rPlay();rDash();rRew();rInv();pkR();rQd();rBank();rTrad();rLoan();rHeist();blkApply()}
-const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠'],['qd','Quitte ou double','↯'],['trad','Trad','⇄'],['loan','Prêt','⇨'],['hst','Braquage','⚔'],['bank','Banque','⌂']];
+function render(){if(mdMig(S))saveLocal();gxAuto();rTop();rPlay();rDash();rRew();rInv();pkR();rQd();rBank();rIvs();rTrad();rLoan();rHeist();blkApply()}
+const V=[['play','Jouer','◆'],['dash','Statistiques','▤'],['rew','Récompenses','✺'],['inv','Inventaire','⬡'],['poker','Poker','♠'],['qd','Quitte ou double','↯'],['trad','Trad','⇄'],['loan','Prêt','⇨'],['hst','Braquage','⚔'],['bank','Banque','⌂'],['ivs','Investissement','↗']];
 let entT=0;
 /* Entrée d’une page : les cartes arrivent en cascade ; le pavé de navigation glisse vers l’onglet actif */
 function entry(v){const e=$('#v-'+v);e.querySelectorAll('.cat,.tile,.it,.ob,.p').forEach((x,i)=>x.style.setProperty('--k',i));e.classList.add('ent');clearTimeout(entT);entT=setTimeout(()=>e.classList.remove('ent'),1500)}
@@ -1810,6 +1849,98 @@ function cfGo(){const mx=cfMax(),n=Math.floor(+$('#cfx').value||0);
  if(cfM=='d'){S.bal-=n;S.cf=cfV()+n;toast(`🔒 ${fm(n)} placés au coffre-fort`)}
  else{S.bal+=n;S.max=Math.max(S.max,S.bal);S.cf=Math.max(0,cfV()-n);toast(`🔓 ${fm(n)} retirés du coffre-fort`)}
  $('#cfx').value='';balQuiet=1;save();render()}
+
+/* ═══════════════ INVESTISSEMENT : jusqu’à 10 placements actifs, réévalués à chaque heure pleine ═══════════════
+   S.iv = {l : placements, g : résultats réalisés, n : compteur d’identifiants}. Placement : {id,nm,p profil,v valeur,a capital net investi,t dernière clôture traitée (n° d’heure),
+   i indice de performance (base 100, insensible aux dépôts/retraits),x historique de l’indice,k heures écoulées,r dernier rendement,hi/lo meilleure/pire heure,o ouverture,sl stop-loss,tp objectif}.
+   Rendement horaire = tendance du profil × érosion due à la taille du capital + sensibilité au climat commun du marché + aléa gaussien + choc rare (krach ou envolée).
+   Les heures manquées hors connexion sont toutes traitées au retour (stop-loss et objectif compris). Réglages : tableau IV.P (m tendance, s volatilité, b sensibilité au marché, j/d/u chocs). */
+const IV={max:10,min:100,cap:1e9,K:2e7,hr:36e5,pts:72,P:{
+ obl:{n:'Obligations',ic:'🏛',c:'#5ee0d0',k:1,m:.0032,s:.005,b:.15,j:.002,d:.02,u:.01,t:'Revenu stable, presque sans surprise.'},
+ imm:{n:'Immobilier',ic:'🏢',c:'#6aa8ff',k:2,m:.005,s:.009,b:.3,j:.003,d:.05,u:.03,t:'Croissance régulière, peu sensible aux crises.'},
+ or:{n:'Or & refuges',ic:'🪙',c:'#ffd45e',k:2,m:.0045,s:.014,b:-.6,j:.005,d:.05,u:.07,t:'Progresse quand le marché recule.'},
+ act:{n:'Actions',ic:'📈',c:'#b784ff',k:3,m:.0085,s:.026,b:1,j:.007,d:.1,u:.08,t:'Suit le marché : gains et chutes marqués.'},
+ cry:{n:'Crypto',ic:'₿',c:'#ff9f5a',k:4,m:.0125,s:.055,b:1.4,j:.014,d:.26,u:.26,t:'Très volatil : envolées et effondrements.'},
+ vc:{n:'Capital-risque',ic:'🚀',c:'#ff7ab6',k:5,m:.015,s:.075,b:1.2,j:.02,d:.4,u:1,t:'Pari extrême : jackpot rare ou perte lourde.'}}};
+let ivPf='act',ivO=0,ivMd='a';
+const ivHash=n=>{let x=Math.imul(n^0x9e3779b9,0x85ebca6b);x^=x>>>13;x=Math.imul(x,0xc2b2ae35);x^=x>>>16;return(x>>>0)/4294967296},
+ /* climat commun à tous les joueurs : onde douce de -1 (baissier) à +1 (haussier), un cycle environ toutes les 30 h */
+ ivMkt=h=>{const L=30,k=Math.floor(h/L),w=(1-Math.cos((h-k*L)/L*Math.PI))/2;return(ivHash(k)*(1-w)+ivHash(k+1)*w)*2-1},
+ ivSlot=()=>Math.floor(Date.now()/IV.hr),ivLeft=()=>IV.hr-Date.now()%IV.hr,
+ ivRk=k=>'<span class="ivrk">'+'●'.repeat(k)+'○'.repeat(5-k)+'</span>',
+ ivP=r=>(r>=0?'+':'−')+Math.abs(r*100).toFixed(2).replace('.',',')+' %',
+ ivAge=x=>{const h=Math.floor((Date.now()-x.o)/36e5);return h<1?'< 1 h':h<48?h+' h':Math.floor(h/24)+' j'},
+ ivGet=id=>ivS().l.find(x=>x.id==id),
+ ivS=()=>S.iv||(S.iv={l:[],g:0,n:0});
+function ivVal(n){return n&&n.iv&&n.iv.l?n.iv.l.reduce((s,x)=>s+x.v,0):0}
+function ivPL(n){return n&&n.iv&&n.iv.l?Math.round(n.iv.l.reduce((s,x)=>s+x.v-x.a,0)):0}
+function ivRet(p,v,h){const Q=IV.P[p],z=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
+ let r=Q.m/Math.pow(1+v/IV.K,.5)+Q.b*ivMkt(h)*.004+Q.s*z;
+ if(Math.random()<Q.j)r+=Math.random()<.5?-Q.d*(.5+Math.random()):Q.u*(.5+Math.random());return Math.max(-.9,r)}
+function ivEnd(x){const I=ivS();S.bal+=Math.floor(x.v);S.max=Math.max(S.max,S.bal);I.g+=x.v-x.a;I.l=I.l.filter(y=>y!==x)}
+/* Clôture horaire : traite chaque heure écoulée, placement par placement */
+function ivSettle(){const I=ivS(),H=ivSlot(),m=[];
+ for(const x of I.l.slice()){let n=0;
+  while(x.t<H&&n++<4000){x.t++;x.k=(x.k||0)+1;const r=ivRet(x.p,x.v,x.t);x.v*=1+r;x.i*=1+r;x.r=r;x.hi=Math.max(x.hi,r);x.lo=Math.min(x.lo,r);x.x.push(+x.i.toFixed(3));if(x.x.length>IV.pts)x.x.shift();
+   const pc=x.v/x.a-1,gl=Math.floor(x.v)-Math.floor(x.a);
+   if(x.v<1){m.push(`💥 ${x.nm} : faillite, capital perdu`);ivEnd(x);break}
+   if(x.tp&&pc>=x.tp){m.push(`🎯 ${x.nm} : objectif atteint (${sg(gl)} ◆), clôturé`);ivEnd(x);break}
+   if(x.sl&&pc<=-x.sl){m.push(`🛑 ${x.nm} : stop-loss déclenché (${sg(gl)} ◆), clôturé`);ivEnd(x);break}}
+  if(x.t<H)x.t=H}
+ return m}
+function ivTick(){const I=S.iv;if(!I)return;
+ if(I.l.length&&ivSlot()>Math.min(...I.l.map(x=>x.t))){const v0=ivVal(S),m=ivSettle(),d=Math.round(ivVal(S)-v0);
+  save();if(I.l.length||m.length)toast(`📊 Clôture horaire : ${sg(d)} ◆ sur les placements`);m.forEach((t,i)=>toast(t,(i+1)*450));
+  rTop();rIvs();if($('#v-dash').classList.contains('on'))rDash();ivRefresh()}
+ const c=$('#ivcd');if(c)c.textContent=mmss(ivLeft())}
+const ivSpark=(x,up,gid,big)=>{const w=big?560:260,h=big?150:56;if(x.length<2)return`<svg viewBox="0 0 ${w} ${h}" class="ivsp${big?' big':''}" preserveAspectRatio="none"><line x1="0" x2="${w}" y1="${h/2}" y2="${h/2}" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="3 6" vector-effect="non-scaling-stroke"/></svg>`;
+ const lo=Math.min(...x),hi=Math.max(...x),sp=hi-lo||1,p=x.map((v,i)=>[(i/(x.length-1)*w).toFixed(1),(h-5-(v-lo)/sp*(h-10)).toFixed(1)].join(',')).join(' '),c=up?'var(--ok)':'var(--ko)',id='ivg'+gid;
+ return`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" class="ivsp${big?' big':''}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><polygon points="0,${h} ${p} ${w},${h}" fill="url(#${id})"/><polyline points="${p}" fill="none" stroke="${c}" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>`};
+const ivCard=x=>{const P=IV.P[x.p],pl=x.v-x.a,tr=x.i/100-1,r=x.r||0;
+ return`<div class="glass p ivc" style="--c:${P.c}" data-a="ivo" data-v="${x.id}" role="button" tabindex="0"><div class="row"><div class="ivt"><i class="ivi">${P.ic}</i><div><b>${esc(x.nm)}</b><small class="mu">${P.n} · ${ivRk(P.k)}</small></div></div><span class="ivb ${r>=0?'pos':'neg'}">${ivP(r)}<small> /h</small></span></div><div class="ivv">${fm(Math.floor(x.v))}</div><div class="row sm"><b class="${pl>=0?'pos':'neg'}">${sg(Math.round(pl))} ◆</b><b class="${tr>=0?'pos':'neg'}">${ivP(tr)}</b></div>${ivSpark(x.x,tr>=0,x.id)}<div class="row sm mu"><span>Investi ${fm(Math.floor(x.a))}</span><span>${ivAge(x)}</span></div></div>`};
+function rIvs(){const e=$('#ivl');if(!e)return;const I=ivS(),L=I.l,v=ivVal(S),pl=ivPL(S),inv=L.reduce((s,x)=>s+x.a,0),m=ivMkt(ivSlot());
+ kTw($('#ivtot'),Math.floor(v),'');const p=$('#ivpl');p.className='sm '+(pl>=0?'pos':'neg');
+ p.textContent=L.length?`${sg(pl)} ◆ · ${ivP(inv>0?v/inv-1:0)} · Réalisé : ${sg(Math.round(I.g))} ◆`:`Réalisé : ${sg(Math.round(I.g))} ◆`;
+ $('#ivn').textContent=`${L.length} / ${IV.max}`;$('#ivadd').disabled=L.length>=IV.max;
+ $('#ivmk').textContent=m>.33?'Haussier ▲':m<-.33?'Baissier ▼':'Neutre ▬';$('#ivmi').style.left=((m+1)/2*100).toFixed(1)+'%';
+ const h=L.map(ivCard).join('')||`<div class="glass p ivem"><i>📊</i><h3>Aucun placement actif</h3><p class="mu" style="margin:6px 0 16px">Choisissez un profil, fixez votre montant et laissez le marché travailler.</p><button class="btn" data-a="ivnew">Créer mon premier investissement</button></div>`;
+ if(e._h!==h){e._h=h;e.innerHTML=h}}
+const ivMax=()=>{if(!ivO)return Math.max(0,Math.min(Math.floor(S.bal),IV.cap));const x=ivGet(ivO);return!x?0:ivMd=='a'?Math.max(0,Math.min(Math.floor(S.bal),Math.floor(IV.cap-x.v))):Math.floor(x.v)};
+const ivIn=(ph,val)=>{const mx=ivMax();return`<div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="ivx" type="number" inputmode="numeric" min="1" max="${mx}" step="${Math.max(1,Math.pow(10,Math.max(0,String(mx).length-3)))}" placeholder="${ph}" value="${val}" aria-label="Montant"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><div class="q4">${[['.25','25 %'],['.5','50 %'],['.75','75 %'],['1','Tout']].map(([v,t])=>`<button class="btn s" data-a="ivq" data-v="${v}">${t}</button>`).join('')}</div>`};
+function ivNew(){if(ivS().l.length>=IV.max){toast(`Limite atteinte : ${IV.max} investissements actifs.`);return}
+ ivO=0;openM(`<div class="mh"><h2>Nouvel investissement</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div><input class="in" id="ivnm" maxlength="24" placeholder="Nom personnalisé (facultatif)" style="font-size:16px"><div class="ivpf">${Object.entries(IV.P).map(([k,P])=>`<button class="glass ivp${k==ivPf?' on':''}" style="--c:${P.c}" data-a="ivp" data-v="${k}"><i>${P.ic}</i><b>${P.n}</b>${ivRk(P.k)}<small class="mu">${P.t}</small></button>`).join('')}</div><p class="mu sm" id="ivpi" style="margin-bottom:12px"></p>${ivIn('Montant à investir',Math.min(Math.floor(S.bal),Math.max(IV.min,1000)))}<p class="mu sm" style="margin-bottom:6px">Disponible : ${fm(S.bal)} · minimum ${fm(IV.min)}</p><button class="btn big" id="ivgo" data-a="ivmk" style="margin-top:10px">Investir</button>`);ivInfo()}
+function ivInfo(){const e=$('#ivpi');if(e){const P=IV.P[ivPf];e.innerHTML=`${P.ic} <b>${P.n}</b> · tendance ≈ ${ivP(P.m).replace('+','+')}/h · variations jusqu’à ±${(P.s*200).toFixed(0)} % par heure`}}
+function ivMake(){const I=ivS(),n=Math.floor(+$('#ivx').value||0),P=IV.P[ivPf];
+ if(I.l.length>=IV.max)return toast(`Limite atteinte : ${IV.max} investissements actifs.`);
+ if(n<IV.min)return toast(`Montant minimal : ${fm(IV.min)}.`);if(n>S.bal)return toast('Solde insuffisant.');if(n>IV.cap)return toast(`Maximum par investissement : ${fm(IV.cap)}.`);
+ const id=++I.n,nm=($('#ivnm').value||'').trim().slice(0,24)||`${P.n} ${id}`;
+ S.bal-=n;I.l.push({id,nm,p:ivPf,v:n,a:n,t:ivSlot(),i:100,x:[100],k:0,r:0,hi:-9,lo:9,o:Date.now(),sl:0,tp:0});
+ toast(`${P.ic} ${nm} : ${fm(n)} investis`);balQuiet=1;save();closeM();render();go('ivs')}
+function ivDet(id){const x=ivGet(id);if(!x){closeM();return}ivO=id;const P=IV.P[x.p],pl=x.v-x.a,tr=x.i/100-1,k=x.k||0,old=$('#ivx'),keep=old?old.value:'';
+ const T=[['Capital investi',fm(Math.floor(x.a))],['Gain / perte',sg(Math.round(pl))+' ◆',pl>=0?'pos':'neg'],['Rendement total',ivP(tr),tr>=0?'pos':'neg'],['Dernière heure',k?ivP(x.r):'—',x.r>=0?'pos':'neg'],['Moyenne / heure',k?ivP(Math.pow(x.i/100,1/k)-1):'—',x.i>=100?'pos':'neg'],['Ancienneté',ivAge(x)],['Meilleure heure',k?ivP(x.hi):'—','pos'],['Pire heure',k?ivP(x.lo):'—','neg']];
+ const ch=(a,cur,fmt)=>[0,...a].map(v=>`<button class="chip${+cur==v?' on':''}" data-a="${fmt}" data-v="${v}">${v?(fmt=='ivsl'?'−':'+')+v*100+' %':'Aucun'}</button>`).join('');
+ openM(`<div id="ivdet" style="--c:${P.c}"><div class="mh"><div class="ivt"><i class="ivi">${P.ic}</i><div><h2>${esc(x.nm)}</h2><small class="mu">${P.n} · ${ivRk(P.k)}</small></div></div><button class="x" data-a="close" aria-label="Fermer">✕</button></div>
+ <div class="ivv" style="font-size:34px">${fm(Math.floor(x.v))}</div><div class="${pl>=0?'pos':'neg'}" style="font-weight:700;margin-bottom:6px">${sg(Math.round(pl))} ◆ · ${ivP(tr)}</div>${ivSpark(x.x,tr>=0,'d'+x.id,1)}
+ <div class="tiles" style="grid-template-columns:repeat(4,1fr);margin:14px 0">${T.map(t=>`<div class="glass tile"><small class="mu">${t[0]}</small><b class="${t[2]||''}" style="font-size:15px">${t[1]}</b></div>`).join('')}</div>
+ <div class="ivmd"><h2>Gérer ce placement</h2><div class="chips"><button class="chip${ivMd=='a'?' on':''}" data-a="ivm" data-v="a">Ajouter des fonds</button><button class="chip${ivMd=='w'?' on':''}" data-a="ivm" data-v="w">Retirer</button></div>
+ <p class="mu sm" style="margin-bottom:8px">${ivMd=='a'?`Disponible : ${fm(S.bal)}`:`Valeur retirable : ${fm(Math.floor(x.v))} · le capital investi diminue au prorata`}</p>${ivIn('Montant',keep)}
+ <button class="btn" data-a="ivgo2" style="width:100%">${ivMd=='a'?'Ajouter au placement':'Retirer cette somme'}</button></div>
+ <div style="margin-top:18px"><h2>Automatismes</h2><p class="mu sm" style="margin-bottom:6px">Stop-loss : clôture si la perte atteint</p><div class="chips" style="margin:0 0 10px">${ch([.1,.25,.5],x.sl,'ivsl')}</div><p class="mu sm" style="margin-bottom:6px">Objectif : clôture si le gain atteint</p><div class="chips" style="margin:0 0 4px">${ch([.25,.5,1],x.tp,'ivtp')}</div></div>
+ <button class="btn s" id="ivcl" data-a="ivcl" style="width:100%;margin-top:18px">Tout récupérer · ${fm(Math.floor(x.v))} et clôturer</button></div>`)}
+function ivRefresh(){const o=$('#ov');if($('#ivdet')&&o.classList.contains('on')&&!o.classList.contains('out'))ivDet(ivO)}
+function ivOp(){const x=ivGet(ivO);if(!x)return;const n=Math.floor(+$('#ivx').value||0),mx=ivMax(),I=ivS();
+ if(mx<1){toast(ivMd=='a'?(S.bal<1?'Solde insuffisant.':`Maximum par investissement atteint (${fm(IV.cap)}).`):'Rien à retirer.');return}
+ if(n<1||n>mx){toast(`Choisissez un montant entre 1 et ${fm(mx)}.`);return}
+ if(ivMd=='a'){S.bal-=n;x.v+=n;x.a+=n;toast(`＋ ${fm(n)} ajoutés à ${x.nm}`)}
+ else{if(n>=Math.floor(x.v)){ivClose(x);return}const fr=n/x.v;I.g+=n-x.a*fr;x.a*=1-fr;x.v-=n;S.bal+=n;S.max=Math.max(S.max,S.bal);toast(`− ${fm(n)} retirés de ${x.nm}`)}
+ const k=$('#ivx');if(k)k.value='';balQuiet=1;save();render();ivDet(x.id)}
+function ivClose(x){const g=Math.floor(x.v),d=Math.round(x.v-x.a);ivEnd(x);toast(`${d>=0?'✅':'📉'} ${x.nm} clôturé : ${fm(g)} récupérés (${sg(d)} ◆)`);balQuiet=1;save();closeM();render()}
+const IVA={ivnew:ivNew,ivo:v=>ivDet(v),ivmk:ivMake,ivgo2:ivOp,
+ ivp:v=>{ivPf=v;document.querySelectorAll('#mod .ivp').forEach(b=>b.classList.toggle('on',b.dataset.v==v));ivInfo()},
+ ivm:v=>{ivMd=v;ivDet(ivO)},ivq:v=>{const m=ivMax(),i=$('#ivx');if(i)i.value=Math.floor(m*v)||(m>0?1:0)},
+ ivsl:v=>{const x=ivGet(ivO);if(x){x.sl=+v;save();ivDet(x.id)}},ivtp:v=>{const x=ivGet(ivO);if(x){x.tp=+v;save();ivDet(x.id)}},
+ ivcl:()=>{const x=ivGet(ivO),b=$('#ivcl');if(!x||!b)return;if(!b.classList.contains('arm')){const t=b.textContent;b.classList.add('arm');b.textContent='Confirmer la clôture définitive';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent=t}},3500);return}ivClose(x)}};
+Object.assign(A,IVA);
 
 /* ═══════════════ CADEAUX : fenêtre centrale (3 s) quand l’administrateur crédite ce compte ═══════════════ */
 let gSh=0,gT=0;
