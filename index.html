@@ -797,12 +797,11 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
   <div class="cats" id="cats"></div>
   <div class="two">
    <div class="glass p" id="bet">
-    <h2>Votre mise</h2>
     <div class="row" style="margin-bottom:10px"><b id="cn" style="font-size:20px"></b></div>
     <div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer la mise">−</button><input class="in" id="amt" type="number" inputmode="numeric" aria-label="Montant de la mise"><button class="sb" data-s="1" aria-label="Augmenter la mise">+</button></div>
     <input id="rng" type="range" aria-label="Curseur de mise">
     <p class="mu sm" id="pot" style="margin-bottom:14px"></p>
-    <div class="row" style="justify-content:space-between;align-items:baseline"><h2>Issues possibles</h2><span class="gmc" id="gmst"></span></div><div class="odds" id="odds"></div><p class="mu sm" id="gmnote" style="margin-top:8px"></p>
+    <div class="row" style="justify-content:flex-end;align-items:baseline"><span class="gmc" id="gmst"></span></div><div class="odds" id="odds"></div><p class="mu sm" id="gmnote" style="margin-top:8px"></p>
     <button class="btn big" id="go" data-a="bet">Miser</button>
     <p class="mu sm" id="hint" style="margin-top:10px"></p>
     <div id="rsq" style="margin-top:10px"></div>
@@ -873,7 +872,6 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
    <button class="btn" id="ivadd" data-a="ivnew">＋ Nouvel investissement</button>
   </div>
   <div class="ivg" id="ivl"></div>
-  <p class="mu sm" style="margin:16px 4px 0">À chaque heure pleine, tous les placements sont réévalués : tendance propre au profil, climat du marché, aléa et chocs rares. Plus un capital est gros, plus son rendement s’érode. Les gains et pertes ne sont définitifs qu’au retrait.</p>
  </section>
 
  <section class="v" id="v-bank">
@@ -1703,7 +1701,7 @@ function kLobby(e){
  const ids=Object.keys(PL),sig=JSON.stringify([ids.map(i=>[i,nm(i),isOn(i)]),!!pkInv,S.bal>=200]),was=e.dataset.m=='l';
  if(was&&(e._s===sig||(document.activeElement&&document.activeElement.id=='pkb')))return;
  const el=$('#pkb'),pv=was&&el&&el.value?el.value:Math.min(S.bal,1000);e.dataset.m='l';e._s=sig;
- e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Texas Hold’em à deux</h2><p class="mu sm" style="margin-bottom:16px">Chaque joueur choisit sa propre mise de départ, prélevée sur son solde. Le gagnant d’une main ramasse le pot. En quittant la table, vous récupérez vos jetons.</p><label class="mu sm" for="pkb">Votre mise de départ (◆)</label><div class="stp" style="margin-top:6px"><button class="sb" data-s="-1" aria-label="Diminuer la mise">−</button><input class="in" id="pkb" type="number" inputmode="numeric" min="200" max="${S.bal}" step="100" value="${esc(pv)}"><button class="sb" data-s="1" aria-label="Augmenter la mise">+</button></div>${S.bal<200?'<p class="neg sm">Il vous faut au moins 200 ◆ pour jouer.</p>':''}<h2 style="margin-top:20px">Joueurs</h2>${ids.length?ids.map(i=>`<div class="lbr"><span class="pc2"><i class="sd${isOn(i)?' on':''}"></i><b class="pn">${esc(nm(i))}</b><span class="mu sm">${isOn(i)?'en ligne':'hors ligne'}</span></span><button class="btn s" data-a="pkinv" data-v="${esc(i)}"${pkInv||S.bal<200||!isOn(i)?' disabled':''}>Inviter</button></div>`).join(''):'<p class="mu">Aucun autre joueur pour l’instant.</p>'}${pkInv?'<p class="sm" style="margin-top:14px">⏳ En attente de réponse… <button class="chip" data-a="pkcx">Annuler</button></p>':''}</div>`}
+ e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto"><label class="mu sm" for="pkb">Votre mise de départ (◆)</label><div class="stp" style="margin-top:6px"><button class="sb" data-s="-1" aria-label="Diminuer la mise">−</button><input class="in" id="pkb" type="number" inputmode="numeric" min="200" max="${S.bal}" step="100" value="${esc(pv)}"><button class="sb" data-s="1" aria-label="Augmenter la mise">+</button></div>${S.bal<200?'<p class="neg sm">Il vous faut au moins 200 ◆ pour jouer.</p>':''}<h2 style="margin-top:20px">Joueurs</h2>${ids.length?ids.map(i=>`<div class="lbr"><span class="pc2"><i class="sd${isOn(i)?' on':''}"></i><b class="pn">${esc(nm(i))}</b><span class="mu sm">${isOn(i)?'en ligne':'hors ligne'}</span></span><button class="btn s" data-a="pkinv" data-v="${esc(i)}"${pkInv||S.bal<200||!isOn(i)?' disabled':''}>Inviter</button></div>`).join(''):'<p class="mu">Aucun autre joueur pour l’instant.</p>'}${pkInv?'<p class="sm" style="margin-top:14px">⏳ En attente de réponse… <button class="chip" data-a="pkcx">Annuler</button></p>':''}</div>`}
 function pkR(){
  const e=$('#pk');if(!e)return;
  if(!ME){e.dataset.m='';e.innerHTML='<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Saloon de poker</h2><p class="mu">Connectez-vous (icône 👤) pour jouer au poker à deux.</p></div>';return}
@@ -2070,7 +2068,7 @@ function trClrAsk(){lnAsk('Supprimer l’historique des échanges ?','Tous les �
 function trClr(){closeM();S.trH=[];save();rTrad()}
 /* ── Affichage : salon / invitation envoyée / salle d’échange (structure construite une fois, mises à jour ciblées) ── */
 function xLobby(e){const ids=Object.keys(PL),sig=JSON.stringify([ids.map(i=>[i,nm(i),isOn(i)]),!!S.tr,(S.trH||[]).map(x=>x.id)]);if(e.dataset.m=='l'&&e._s===sig)return;e.dataset.m='l';e._s=sig;
- e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Échanger avec un joueur</h2><p class="mu sm" style="margin-bottom:6px">Invitez un joueur, placez chacun vos offres (argent, tours de roue, jetons, modifiés compris, et multiplicateurs garantis avec leur arène), puis confirmez tous les deux. L’échange est instantané ; en cas d’annulation, chacun récupère exactement ce qu’il avait déposé.</p><h2 style="margin-top:20px">Joueurs</h2>${ids.length?ids.map(i=>`<div class="lbr"><span class="pc2"><i class="sd${isOn(i)?' on':''}"></i><b class="pn">${esc(nm(i))}</b><span class="mu sm">${isOn(i)?'en ligne':'hors ligne'}</span></span><button class="btn s" data-a="xinv" data-v="${esc(i)}"${S.tr||!isOn(i)?' disabled':''}>Inviter</button></div>`).join(''):'<p class="mu">Aucun autre joueur pour l’instant.</p>'}</div>${trHist()}`}
+ e.innerHTML=`<div class="glass p" style="max-width:640px;margin:0 auto"><h2>Joueurs</h2>${ids.length?ids.map(i=>`<div class="lbr"><span class="pc2"><i class="sd${isOn(i)?' on':''}"></i><b class="pn">${esc(nm(i))}</b><span class="mu sm">${isOn(i)?'en ligne':'hors ligne'}</span></span><button class="btn s" data-a="xinv" data-v="${esc(i)}"${S.tr||!isOn(i)?' disabled':''}>Inviter</button></div>`).join(''):'<p class="mu">Aucun autre joueur pour l’instant.</p>'}</div>${trHist()}`}
 function xBuild(e){e.dataset.m='r';e.dataset.id=trId;e._s='';
  e.innerHTML=`<div class="xr"><div class="xh"><div><small class="mu">Échange avec</small><h2 id="xn"></h2></div><button class="chip" data-a="xcan">Annuler l’échange</button></div><div class="xg"><div class="xl2"><div class="glass p xo"><div class="xoh"><b>Votre offre</b><span class="xs" id="xs-me"></span></div><div class="xit" id="xi-me"></div></div><div class="glass p xo"><div class="xoh"><b id="xon">Son offre</b><span class="xs" id="xs-ot"></span></div><div class="xit" id="xi-ot"></div></div></div><div class="glass p xw"><div class="xbs"><button class="xb" data-a="xm" data-v="+" aria-label="Ajouter à mon offre">+</button><button class="xb" data-a="xm" data-v="=" aria-label="Confirmer">=</button><button class="xb" data-a="xm" data-v="-" aria-label="Retirer de mon offre">−</button></div><div class="xc" id="xc"></div></div></div></div>`}
 function xFill(id,o){const e=$(id),h=xItems(o);if(e._h!==h){e._h=h;e.innerHTML=h}}
@@ -2206,7 +2204,7 @@ function lnForm(L){
  if(pend)return `<div class="glass p"><h2>Demander un prêt</h2><p class="mu">Une demande est déjà en cours : terminez-la (ci-dessous) avant d’en faire une nouvelle.</p></div>`;
  const pick=ids.length>1?`<div class="chips" style="margin:0 0 12px">${ids.map(i=>`<button class="chip pc${i===to?' on':''}" data-a="lnto" data-v="${esc(i)}"><i class="sd${isOn(i)?' on':''}"></i><span class="pn">${esc(nm(i))}</span></button>`).join('')}</div>`
   :`<div class="lbr" style="margin:0 0 12px"><span class="pc2"><i class="sd${isOn(to)?' on':''}"></i><b class="pn">${esc(nm(to))}</b><span class="mu sm">${isOn(to)?'en ligne':'hors ligne'}</span></span></div>`;
- return `<div class="glass p"><h2>Demander un prêt${ids.length>1?'':' à votre frère'}</h2>${pick}<div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer le montant">−</button><input class="in" id="lna" data-keep type="number" inputmode="numeric" min="1" max="${LNM}" step="100" placeholder="Montant (◆)" aria-label="Montant demandé"><button class="sb" data-s="1" aria-label="Augmenter le montant">+</button></div><div class="q4">${[1e3,5e3,1e4,5e4].map(n=>`<button class="btn s" data-a="lnq" data-v="${n}">${f(n)}</button>`).join('')}</div><p class="mu sm" style="margin-bottom:4px">Votre frère reçoit la demande, l’accepte ou la refuse et fixe son taux d’intérêt. Vous voyez ensuite le récapitulatif et confirmez (ou annulez) : tant que vous n’avez pas confirmé, rien n’est versé.</p><button class="btn big" data-a="lnsend">Envoyer la demande</button></div>`}
+ return `<div class="glass p"><h2>Demander un prêt${ids.length>1?'':' à votre frère'}</h2>${pick}<div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer le montant">−</button><input class="in" id="lna" data-keep type="number" inputmode="numeric" min="1" max="${LNM}" step="100" placeholder="Montant (◆)" aria-label="Montant demandé"><button class="sb" data-s="1" aria-label="Augmenter le montant">+</button></div><div class="q4">${[1e3,5e3,1e4,5e4].map(n=>`<button class="btn s" data-a="lnq" data-v="${n}">${f(n)}</button>`).join('')}</div><button class="btn big" data-a="lnsend">Envoyer la demande</button></div>`}
 function lnBadge(){const n=Object.values(LN).filter(lnAct).length,on=n>0&&!$('#v-loan').classList.contains('on');document.querySelectorAll('.tab[data-v=loan]').forEach(t=>t.classList.toggle('nw',on))}
 function rLoan(){const e=$('#lnbox');if(!e)return;
  if(!ME){const h='<div class="lnw"><div class="glass p"><h2>Prêt</h2><p class="mu">Connectez-vous (icône 👤) pour emprunter à votre frère ou lui prêter de l’argent.</p></div></div>';if(e._s!==h){e._s=h;e.innerHTML=h}lnBadge();return}
@@ -2425,7 +2423,7 @@ function hsBind(e){const i=e.querySelector('#hsAmt');if(i)i.addEventListener('in
 function hsPaint(){const e=$('#hsbox');if(!e||!ME||!e.offsetParent)return;
  const h=hsL(S),A=hsSl.a,Ps=hsSl.p,tg=hsTg&&hsEff(hsTg),v={};
  ['a','p'].forEach(k=>{const el=e.querySelector('.hsv[data-k="'+k+'"]');if(el){el.style.setProperty('--v',hsSl[k]/HS.max*100+'%');el.setAttribute('aria-valuenow',hsSl[k])}});
- v.aN=HS.na[A];v.pN=HS.np[Ps];v.pA=Ps>h.p?`Amélioration : niveau ${h.p} → niveau ${Ps}.`:h.p?'Le trait vert sur la barre marque votre niveau actuel ; appuyez sur ＋ pour l’améliorer.':'Appuyez sur ＋ pour protéger votre banque.';
+ v.aN=HS.na[A];v.pN=HS.np[Ps];
  const ab=e.querySelector('#hsAb'),pb=e.querySelector('#hsPb');
  if(tg){const B=tg.bank,Tm=Math.floor(B*HS.cap),Tc=cl(hsAmt,HS.tmin,Math.max(Tm,HS.tmin)),c=hsCa(A),ch=hsCh(A,tg.p,Tc,B),[lo,hi]=hsRgL(Tc,tg.p),bl=hsBlock(hsTg,A,hsAmt),dot=e.querySelector('#hsDot');
   v.tB=fm(Math.floor(B));v.tP=`Niv. ${tg.p} · ${HS.np[tg.p]}`;v.tM=`(max. ${fm(Tm)})`;
@@ -2436,7 +2434,7 @@ function hsPaint(){const e=$('#hsbox');if(!e||!ME||!e.offsetParent)return;
   if(ab){ab.disabled=!!bl;ab.textContent=A?'⚔ Lancer le braquage · '+fm(c):'⚔ Lancer le braquage'}}
  const cc=Ps>h.p?hsCp(Ps)-hsCp(h.p):0,Bm=Math.max(bqVal(S.bk),1e4),T0=Math.max(HS.tmin,Math.floor(Bm*.1)),
   pbl=Ps<=h.p?(Ps==h.p&&h.p?'Cette protection est déjà active.':'Choisissez un niveau supérieur à votre protection actuelle.'):S.bal<cc?`Il vous manque ${fm(cc-S.bal)}.`:'';
- v.pC=cc?fm(cc):'—';v.pM=pbl||'Le coût n’est prélevé qu’à l’activation.';
+ v.pC=cc?fm(cc):'—';
   if(pb){pb.disabled=!!pbl;pb.textContent=(h.p?'🛡 Améliorer la protection':'🛡 Activer la protection')+(cc?' · '+fm(cc):'')}
  Object.keys(v).forEach(k=>e.querySelectorAll('[data-hv="'+k+'"]').forEach(x=>{if(x.textContent!==v[k])x.textContent=v[k]}))}
 function hsTick(){if(hsDirty)hsSweep();hsPaint()}
@@ -2460,8 +2458,8 @@ function rHeist(){const e=$('#hsbox');if(!e)return;
  <label class="mu sm" for="hsAmt">Butin estimé (◆) <span data-hv="tM"></span></label><input class="in" id="hsAmt" type="number" inputmode="numeric" min="${HS.tmin}" step="1000" value="${hsAmt}" aria-label="Butin estimé">
  <div class="lnt">${tl(['Chance de réussite','aP',1])}${tl(['Butin réel si réussite','aR'])}${tl(['Amende si échec','aF'])}</div>
  <p class="mu sm" data-hv="aM"></p><button class="btn" id="hsAb" style="--c:#e11d48" data-a="hsask" disabled>⚔ Lancer le braquage</button>`:'<p class="mu">Aucun autre joueur pour l’instant : un autre joueur doit se connecter avec son compte (icône 👤).</p>'}</div></div></div>
- <div class="glass p hsc pr">${bn(h.p)}<div class="lnh"><div><small class="mu">🛡 Niveau choisi</small><b data-hv="pN"></b></div></div><div class="hsrow">${sl('p','Niveau de protection',h.p)}<div class="hsbody"><p class="mu sm" data-hv="pA"></p>
- <div class="lnt">${tl(['Coût d’activation','pC'])}</div><p class="neg sm">⚠ Retombe à 0 dès que vous subissez un braquage, quelle qu’en soit l’issue.</p><p class="mu sm" data-hv="pM"></p><button class="btn" id="hsPb" data-a="hsprot" disabled>🛡 Activer la protection</button></div></div></div>
+ <div class="glass p hsc pr">${bn(h.p)}<div class="lnh"><div><small class="mu">🛡 Niveau choisi</small><b data-hv="pN"></b></div></div><div class="hsrow">${sl('p','Niveau de protection',h.p)}<div class="hsbody">
+ <div class="lnt">${tl(['Coût d’activation','pC'])}</div><button class="btn" id="hsPb" data-a="hsprot" disabled>🛡 Activer la protection</button></div></div></div>
  </div><div class="glass p"><h2>Mes statistiques</h2>${lnTiles([['Braquages réussis',s.w],['Braquages ratés',s.l],['Butin total',fm(s.g)],['Coûts engagés',fm(s.c)],['Amendes payées',fm(s.f)],['Fois braqué',s.r],['Pertes subies',fm(s.x)],['Attaques repoussées',s.d],['Amendes reçues',fm(s.y)]])}</div>${mine.length?`<div class="glass p"><div class="row" style="margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Derniers braquages</h2><button class="btn s" data-a="hsclr">Supprimer l’historique</button></div><div class="hsh">${mine.map(hl).join('')}</div></div>`:''}</div>`;
  hsBind(e);hsPaint()}
 
