@@ -1076,12 +1076,18 @@ let qSl=qSlot();
 function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+mmss(qLeft());if(qSlot()!==qSl){qSl=qSlot();rRew()}rRes();bqTick();ivTick();rkTick();xTick();evTick();hsTick()}
 
 /* ═══════════════ ÉTAT + PERSISTANCE (localStorage, sauvegarde à chaque action) ═══════════════ */
+/* Compteurs par arène : S.cg[a] = paris, S.gt[a] = paliers crédités, S.gx = réserve {« a-×m » : n}, S.gxA = armé {a : ×m}. Normalisés à chaque chargement (local, cloud, copie d’un autre joueur) : tableaux de la bonne taille, entiers ≥ 0, clés valides uniquement. */
+const cgFix=d=>{const N=CAT.length,iv=(x,mx)=>Math.min(mx,Math.max(0,Math.floor(+x)||0)),G={},A={},sg0=d.gx&&typeof d.gx=='object'?d.gx:{},sa0=d.gxA&&typeof d.gxA=='object'?d.gxA:{};
+ d.cg=CAT.map((_,i)=>iv(Array.isArray(d.cg)?d.cg[i]:0,1e9));d.gt=CAT.map((_,i)=>iv(Array.isArray(d.gt)?d.gt[i]:0,GXT.length));
+ Object.keys(sg0).forEach(k=>{const q=k.split('-'),a=+q[0],m=+q[1],n=iv(sg0[k],1e6);if(q.length==2&&Number.isInteger(a)&&a>=0&&a<N&&GXT.some(x=>x[1]==m)&&n)G[k]=n});
+ Object.keys(sa0).forEach(k=>{const a=+k,m=+sa0[k];if(Number.isInteger(a)&&a>=0&&a<N&&GXT.some(x=>x[1]==m))A[a]=m});d.gx=G;d.gxA=A;return d};
 const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),gt:CAT.map(()=>0),gx:{},gxA:{},inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},cf:0,iv:{l:[],g:0,n:0},rk:{t:0,l:[],b:0,p:{w:0,g:0}},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
-function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.rv=o.rv||1;d.st=Object.assign(def().st,o.st);d.cg=CAT.map((_,i)=>(o.cg&&o.cg[i])||0);d.gt=CAT.map((_,i)=>(o.gt&&o.gt[i])||0);rvMig(d)}}catch(e){}return d}
-let S=load(),busy=0,wb=0,am=0,sel=0,admSel=0,admBo=2,admMu='noel',adminOK=0;
-const saveLocal=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}};
+function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.rv=o.rv||1;d.st=Object.assign(def().st,o.st);cgFix(d);rvMig(d)}}catch(e){}return d}
+let S=load(),busy=0,wb=0,am=0,sel=0,admSel=0,admBo=2,admMu='noel',adminOK=0,admAr=0;
+/* Sauvegarde locale PROPRE À CHAQUE COMPTE (clé « …@uid ») : deux comptes sur un même navigateur ou deux onglets ne s’écrasent plus */
+const saveLocal=()=>{try{localStorage.setItem(ME?CFG.key+'@'+ME:CFG.key,JSON.stringify(S))}catch(e){}};
 /* save() = vraie modification : horodate, sauvegarde locale puis envoi (retardé) vers le compte partagé */
-const save=()=>{S.ts=Date.now();if(ME)S.uid=ME;saveLocal();cloudSave()};
+const save=()=>{S.ts=Math.max(Date.now(),(S.ts||0)+1);if(ME&&!firstSnap)S.uid=ME;saveLocal();cloudSave()}; /* version strictement croissante, même si l’horloge recule ; l’identité n’est apposée qu’une fois le serveur consulté */
 
 /* ═══════════════ OUTILS ═══════════════ */
 const $=s=>document.querySelector(s),f=n=>Math.round(n).toLocaleString('fr-FR'),fm=n=>f(n)+' ◆';
@@ -1310,16 +1316,26 @@ function login(){
  if(++a.f>=5){a.u=Date.now()+60000;a.f=0}save();pe.textContent='Mot de passe incorrect.';
 }
 /* Panneau complet, accessible uniquement après saisie du mot de passe */
-function admPanel(){adminOK=1;openM(`<div class="mh"><h2>⚙ Administration</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div>${admTargets()}<p class="mu sm" id="asm" style="margin:-6px 0 12px"></p><div id="abk" style="margin:0 0 16px"></div>${OWN?`<button class="btn big" data-a="evo" style="margin:0 0 18px;--c:#ff9f5a">🎉 Événements spéciaux</button>`:`<p class="mu sm" style="margin:0 0 16px">🎉 Événements : connectez-vous avec le compte administrateur pour les gérer.</p>`}<h2>Jetons</h2><div class="inv sm4">${R.map((r,i)=>`<div class="glass it${i==admSel?' on':''}" style="--g:${r.g}" data-a="ar" data-v="${i}">${tk(i,52)}<span class="sm">${r.n}</span></div>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="aq" type="number" min="1" max="999" value="1" aria-label="Quantité"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="ag">Attribuer</button><button class="btn s" data-a="ar2">Retirer</button></span></div><h2>Tours de roue</h2><div class="bt ad"><button class="btn s" data-a="as" data-v="1">+1</button><button class="btn s" data-a="as" data-v="5">+5</button><button class="btn s" data-a="as" data-v="-1">−1</button></div><h2>Boosts</h2><div class="chips" id="abc" style="margin:0 0 8px">${[2,4,8,16].map(m=>`<button class="chip${m==admBo?' on':''}" data-a="abs" data-v="${m}">×${m}</button>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="abq" type="number" min="1" max="999" value="1" aria-label="Quantité de boosts"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="abg">Attribuer</button><button class="btn s" data-a="abr">Retirer</button></span></div><p class="mu sm" id="abi" style="margin:6px 0 0"></p><h2>Mutations</h2><div class="chips" id="amc" style="margin:0 0 8px">${Object.keys(MUT).map(k=>`<button class="chip${k==admMu?' on':''}" data-a="ams" data-v="${k}">${MUT[k].ic} ${MUT[k].n}</button>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="amq" type="number" min="1" max="999" value="1" aria-label="Quantité de mutations"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="amg">Attribuer</button><button class="btn s" data-a="amr">Retirer</button></span></div><p class="mu sm" id="ami" style="margin:6px 0 0"></p><h2>Gemmes</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="agq" type="number" min="1" max="999" value="1" aria-label="Quantité de gemmes"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="agg">Attribuer</button><button class="btn s" data-a="agr">Retirer</button></span></div><p class="mu sm" id="agi" style="margin:6px 0 0"></p><p class="mu sm" style="margin:4px 0 0">Seule l’administration peut donner ou retirer des gemmes. Chaque gemme placée par le joueur sur une issue ajoute exactement 5 points de probabilité à cette issue en 1re arène, puis 0,5 point de moins à chaque arène supérieure (1,5 point en 8e arène).</p><h2>Solde</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="ab" type="number" min="0" step="10000" value="100000" aria-label="Montant"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn s" data-a="ab" data-v="+">Ajouter</button><button class="btn s" data-a="ab" data-v="-">Retirer</button><button class="btn s" data-a="ab" data-v="=">Définir</button></span></div><h2>Données</h2><div class="bt"><button class="btn s" data-a="hc">Vider l’historique</button><button class="btn s" data-a="rs" style="color:var(--ko)">Réinitialiser la partie</button></div>`);asm();admBlkUp()}
+function admPanel(){adminOK=1;openM(`<div class="mh"><h2>⚙ Administration</h2><button class="x" data-a="close" aria-label="Fermer">✕</button></div>${admTargets()}<p class="mu sm" id="asm" style="margin:-6px 0 12px"></p><div id="abk" style="margin:0 0 16px"></div>${OWN?`<button class="btn big" data-a="evo" style="margin:0 0 18px;--c:#ff9f5a">🎉 Événements spéciaux</button>`:`<p class="mu sm" style="margin:0 0 16px">🎉 Événements : connectez-vous avec le compte administrateur pour les gérer.</p>`}<h2>Jetons</h2><div class="inv sm4">${R.map((r,i)=>`<div class="glass it${i==admSel?' on':''}" style="--g:${r.g}" data-a="ar" data-v="${i}">${tk(i,52)}<span class="sm">${r.n}</span></div>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="aq" type="number" min="1" max="999" value="1" aria-label="Quantité"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="ag">Attribuer</button><button class="btn s" data-a="ar2">Retirer</button></span></div><h2>Tours de roue</h2><div class="bt ad"><button class="btn s" data-a="as" data-v="1">+1</button><button class="btn s" data-a="as" data-v="5">+5</button><button class="btn s" data-a="as" data-v="-1">−1</button></div><h2>Boosts</h2><div class="chips" id="abc" style="margin:0 0 8px">${[2,4,8,16].map(m=>`<button class="chip${m==admBo?' on':''}" data-a="abs" data-v="${m}">×${m}</button>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="abq" type="number" min="1" max="999" value="1" aria-label="Quantité de boosts"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="abg">Attribuer</button><button class="btn s" data-a="abr">Retirer</button></span></div><p class="mu sm" id="abi" style="margin:6px 0 0"></p><h2>Mutations</h2><div class="chips" id="amc" style="margin:0 0 8px">${Object.keys(MUT).map(k=>`<button class="chip${k==admMu?' on':''}" data-a="ams" data-v="${k}">${MUT[k].ic} ${MUT[k].n}</button>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="amq" type="number" min="1" max="999" value="1" aria-label="Quantité de mutations"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="amg">Attribuer</button><button class="btn s" data-a="amr">Retirer</button></span></div><p class="mu sm" id="ami" style="margin:6px 0 0"></p><h2>Gemmes</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="agq" type="number" min="1" max="999" value="1" aria-label="Quantité de gemmes"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="agg">Attribuer</button><button class="btn s" data-a="agr">Retirer</button></span></div><p class="mu sm" id="agi" style="margin:6px 0 0"></p><p class="mu sm" style="margin:4px 0 0">Seule l’administration peut donner ou retirer des gemmes. Chaque gemme placée par le joueur sur une issue ajoute exactement 5 points de probabilité à cette issue en 1re arène, puis 0,5 point de moins à chaque arène supérieure (1,5 point en 8e arène).</p><h2>Compteurs de paris par arène</h2><div class="chips" id="acc" style="margin:0 0 8px">${CAT.map((c,i)=>`<button class="chip${i==admAr?' on':''}" data-a="acs" data-v="${i}"><i class="dot" style="background:${c.c}"></i>${c.n}</button>`).join('')}</div><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="acq" type="number" min="0" max="1000000" step="10" value="10" aria-label="Nombre de paris"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn" data-a="acg">Ajouter</button><button class="btn s" data-a="acr">Retirer</button><button class="btn s" data-a="acd">Définir</button></span></div><div class="bt ad"><button class="btn s" data-a="acz" style="color:var(--ko)">Remettre cette arène à 0</button></div><p class="mu sm" id="aci" style="margin:6px 0 0"></p><h2>Solde</h2><div class="row ad"><div class="stp"><button class="sb" data-s="-1" aria-label="Diminuer">−</button><input class="in" id="ab" type="number" min="0" step="10000" value="100000" aria-label="Montant"><button class="sb" data-s="1" aria-label="Augmenter">+</button></div><span class="bt"><button class="btn s" data-a="ab" data-v="+">Ajouter</button><button class="btn s" data-a="ab" data-v="-">Retirer</button><button class="btn s" data-a="ab" data-v="=">Définir</button></span></div><h2>Données</h2><div class="bt"><button class="btn s" data-a="hc">Vider l’historique</button><button class="btn s" data-a="rs" style="color:var(--ko)">Réinitialiser la partie</button></div>`);asm();admBlkUp()}
 let admRs=0; /* 1 pendant une réinitialisation : le compte repart de zéro, ce n’est pas un cadeau */
-const adm2=async fn=>{
+/* Action administrateur appliquée à UN compte : le sien, ou celui de la cible figée au moment du clic (tid).
+   Pour un autre joueur : transaction Firestore sur l’état SERVEUR le plus récent (jamais une copie locale périmée) ; la variable globale S ne désigne
+   le compte ciblé que pendant fn(), de façon synchrone : aucun tick, aucune sauvegarde ni aucun rendu ne peut s’exécuter sur le mauvais compte. */
+const adm2=async(fn,tid)=>{
  if(!adminOK)return;
- if(!admT||!PL[admT]){fn();admRs=0;save();render();asm();return}
- /* Compte d’un autre joueur : l’action s’applique à sa copie, écrite côté serveur (refusée si on n’est pas propriétaire) */
- const my=S;
- try{S=JSON.parse(JSON.stringify(PL[admT].n));const b0=JSON.parse(JSON.stringify(S));fn();if(admRs)admRs=0;else admGift(b0);S.ts=Math.max(Date.now(),(PL[admT].ts||0)+1);await DB.doc('players/'+admT).update({s:S,ts:S.ts,seen:PL[admT].seen||0});PL[admT]=Object.assign({},PL[admT],{s:S,n:S,ts:S.ts})}
- catch(e){toast('⚠ Écriture refusée : seul le propriétaire de la page peut modifier un autre compte')}
- finally{S=my}
+ const id=tid===undefined?admT:tid;
+ if(!id||id===ME||!PL[id]){fn();admRs=0;save();render();asm();return}
+ const my=S,ref=DB.doc('players/'+id);
+ try{
+  const T=await DB.runTransaction(async tx=>{
+   const sn=await tx.get(ref);if(!sn.exists)throw new Error('absent');
+   const d=sn.data();let T=norm(JSON.parse(JSON.stringify(d.s)));const b0=JSON.parse(JSON.stringify(T));
+   S=T;admRs=0;
+   try{fn();T=S;if(admRs)admRs=0;else{admGift(b0);T=S}}finally{S=my}
+   T.ts=Math.max(Date.now(),(d.ts||0)+1);
+   tx.update(ref,{s:T,ts:T.ts,seen:d.seen||0});return T});
+  PL[id]=Object.assign({},PL[id],{s:T,n:norm(JSON.parse(JSON.stringify(T))),ts:T.ts})}
+ catch(e){S=my;toast(e&&e.code=='permission-denied'?'⚠ Écriture refusée : seul le propriétaire de la page peut modifier un autre compte':'⚠ Opération non appliquée (compte introuvable ou connexion perdue) : réessayez')}
  render();asm()},
  aqv=()=>cl(parseInt($('#aq').value)||1,1,999);
 
@@ -1454,7 +1470,7 @@ const A={gxon:v=>gxOn(v),gxoff:()=>gxOff(),trclr:trClrAsk,trclr2:trClr,lnclr:lnC
   const lw0=await lnFetch(u);
   /* Demandes et offres de prêt EN ATTENTE du compte : annulées (sinon elles reviennent à chaque rechargement : pop-up, point rouge, carte « À traiter »). Les prêts déjà confirmés restent : ils engagent l’autre joueur. En cas d’échec (règles Firebase, état changé), le prêt reste, mais ne sera plus annoncé grâce à lnRst. */
   const lw=await Promise.all(lw0.map(async d=>{if(!DB||(d.st!='req'&&d.st!='offer'))return d;const by=d.a===u?'a':'b';try{await lnTx(d.id,['req','offer'],{st:'cancel',by,tc:nowS()});return Object.assign({},d,{st:'cancel',by})}catch(e){return d}}));adminOK=1;
-  adm2(()=>{const bk=S.blk;S=def();if(bk)S.blk=bk;admRs=1;hsRst(u);lnRst(u,lw);if(u===ME){qdLast=null;hsSl.a=0}toast('Compte réinitialisé : tout est effacé, historiques compris')});am=0;closeM()},
+  adm2(()=>{const bk=S.blk;S=def();if(bk)S.blk=bk;admRs=1;hsRst(u);lnRst(u,lw);if(u===ME){qdLast=null;hsSl.a=0}toast('Compte réinitialisé : tout est effacé, historiques compris')},u===ME?null:u);am=0;closeM()},
  dok:()=>{if(ub!=2)return;ub=3;const o=$('#ow');o.classList.add('out');setTimeout(()=>{o.classList.remove('on','out');ub=0;render()},360)}};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.v);if(e.target.id=='ov')closeM();if(e.target.id=='ow')A.dok();const sb=e.target.closest('.sb');if(sb&&e.detail===0)stepIt(sb)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){closeM();A.dok()}if(e.key=='Enter'){if(e.target.id=='pw')login();else if(e.target.dataset&&e.target.dataset.a&&e.target.tagName=='DIV')e.target.click()}});
@@ -1481,7 +1497,7 @@ let DB=null,ME=null,OWN=false,RO=0,PL={},NM={},online=new Set(),dv=null,admT=nul
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]),
  ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`},
  nm=i=>i===ME?'Moi':(NM[i]||'Joueur'),
- norm=s=>{const d=def();Object.assign(d,s);d.rv=s.rv||1;d.st=Object.assign(def().st,s.st||{});d.cg=CAT.map((_,i)=>(s.cg&&s.cg[i])||0);d.gt=CAT.map((_,i)=>(s.gt&&s.gt[i])||0);mdMig(d);return d},
+ norm=s=>{const d=def();Object.assign(d,s);d.rv=s.rv||1;d.st=Object.assign(def().st,s.st||{});cgFix(d);mdMig(d);return d},
  withV=fn=>{const my=S,o=dv&&PL[dv];if(o)S=o.n;try{fn()}finally{S=my}}; // exécute fn avec les données du joueur affiché
 function rDash(){rPl();withV(rDash0)}
 function rPl(){
@@ -1493,11 +1509,11 @@ function rPl(){
 }
 const asm=()=>{const e=$('#asm');if(e){const own=!(admT&&PL[admT]),T=own?S:PL[admT].n;e.textContent=`${own?'Mon compte':nm(admT)} · Solde : ${fm(T.bal)} · Tours de roue : ${T.sp} · Jetons : ${Object.values(T.inv).reduce((a,b)=>a+b,0)}${mdCount(T)?` (+${mdCount(T)} modifié${mdCount(T)>1?'s':''})`:''} · Boosts : ${Object.values(T.bst||{}).reduce((a,b)=>a+b,0)} · Mutations : ${Object.values(T.mu||{}).reduce((a,b)=>a+b,0)} · Gemmes : ${(T.gm||0)+gmSum(T.ga)}`}admInfo()},
  admTargets=()=>!OWN||!Object.keys(PL).length?'':`<h2>Compte à modifier</h2><div class="chips" style="margin:0 0 14px">${[null,...Object.keys(PL)].map(i=>`<button class="chip${(i||null)===admT?' on':''}" data-a="at" data-v="${i?esc(i):''}">${i?esc(nm(i)):'Mon compte'}</button>`).join('')}</div>`;
-function cloudSave(){if(!DB||!ME||RO)return;clearTimeout(cw);cw=setTimeout(pushCloud,700)}
+function cloudSave(){if(!DB||!ME||RO||firstSnap)return;clearTimeout(cw);cw=setTimeout(pushCloud,700)}
 async function pushCloud(){
- if(!DB||!ME||RO)return;if(cb){cw=setTimeout(pushCloud,500);return}
+ if(!DB||!ME||RO||firstSnap)return; /* jamais d’écriture avant d’avoir lu l’état du serveur : sinon une sauvegarde locale périmée ou étrangère écraserait le compte */if(cb){cw=setTimeout(pushCloud,500);return}
  cb=1;try{await DB.doc('players/'+ME).set({s:JSON.parse(JSON.stringify(S)),ts:S.ts||(S.ts=Date.now()),seen:nowS(),lt:Date.now(),dv:DEVID,srv:srvTs(),name:MYNAME})}catch(e){cloudErr(e)}cb=0}
-function markSeen(){if(!DB||!ME||RO||cb)return;DB.doc('players/'+ME).update({seen:nowS(),lt:Date.now(),dv:DEVID,srv:srvTs()}).catch(e=>{if(e&&e.code=='not-found')pushCloud()})}
+function markSeen(){if(!DB||!ME||RO||cb||firstSnap)return;DB.doc('players/'+ME).update({seen:nowS(),lt:Date.now(),dv:DEVID,srv:srvTs()}).catch(e=>{if(e&&e.code=='not-found')pushCloud()})}
 function cloudErr(e){if(RO||!e)return;if(['invalid_argument','revoked','permission-denied'].includes(e.code)){RO=1;toast('⚠ Enregistrement partagé refusé : votre e-mail n’est pas autorisé dans les règles Firebase. Votre partie reste sauvegardée sur cet appareil.')}}
 function adopt(v){S=norm(JSON.parse(JSON.stringify(v.s)));S.ts=v.ts;S.uid=ME;saveLocal();if(S.theme)document.documentElement.dataset.theme=S.theme;render();giftCheck();trAttach();lnSweep();hsSweep()}
 function onPlayers(snap){
@@ -1531,8 +1547,12 @@ async function authGo(create){
   closeM()
  }catch(x){if(er)er.textContent=AERR[x.code]||('Erreur : '+(x.code||x.message))}}
 function authOut(){try{localStorage.removeItem(CFG.key)}catch(e){}AU.signOut().finally(()=>location.reload())}
+/* À la connexion : reprend UNIQUEMENT la sauvegarde locale de ce compte. Une sauvegarde appartenant à un autre compte (ancienne clé commune) n’est jamais recopiée. */
+function claimLocal(){let o=null;try{const r=localStorage.getItem(CFG.key+'@'+ME);o=r&&JSON.parse(r)}catch(e){}
+ if(o&&o.v===1&&o.uid===ME){S=norm(o);S.ts=o.ts||0}else if(S.uid&&S.uid!==ME){S=def();S.ts=0}
+ if(S.uid===ME)saveLocal();try{localStorage.removeItem(CFG.key)}catch(e){}}
 function cloudStart(u){
- ME=u.uid;MYNAME=u.displayName||(u.email||'').split('@')[0];
+ ME=u.uid;claimLocal();MYNAME=u.displayName||(u.email||'').split('@')[0];
  OWN=!!ADMIN_EMAIL&&(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();
  DB=firebase.firestore();firstSnap=1;RO=0;
  DB.collection('players').onSnapshot(onPlayers,cloudErr);pokerInit();trListen();evListen();lnListen();hsListen();
@@ -2022,6 +2042,18 @@ function rRk(){const w=$('#rk-w');if(!w)return;const R=S.rk,qa=rkPos('w'),qb=rkP
 Object.assign(A,{rkclr:()=>{const b=$('#rkclr');if(!b||b.disabled)return;
  if(!b.classList.contains('arm')){const t=b.textContent;b.classList.add('arm');b.textContent='Confirmer la suppression';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent=t}},3500);return}
  S.rk.l=[];save();rRk();toast('🗑 Historique du classement supprimé')}});
+
+/* ── Compteurs de paris : opérations administrateur, limitées au compte ciblé ET à l’arène choisie ──
+   Le palier suit le compteur à la baisse (un palier au-dessus du compteur redevient gagnable) ; la réserve de multiplicateurs possédés n’est jamais retirée. */
+const acq=()=>cl(Math.floor(+($('#acq')||{}).value)||0,0,1e6);
+function acSet(T,a,v){v=cl(Math.floor(v),0,1e9);T.cg[a]=v;T.gt[a]=Math.min(T.gt[a]||0,GXT.filter(x=>v>=x[0]).length);return gxSync(T)}
+const acDone=(a,L)=>toast(`✔ ${CAT[a].n} : ${f(S.cg[a])} paris`+(L.length?` · ${L.length} palier${L.length>1?'s':''} crédité${L.length>1?'s':''}`:''));
+Object.assign(A,{
+ acs:v=>{admAr=cl(+v||0,0,CAT.length-1);document.querySelectorAll('#acc .chip').forEach(b=>b.classList.toggle('on',+b.dataset.v==admAr));admInfo()},
+ acg:()=>{const a=admAr,n=acq();adm2(()=>acDone(a,acSet(S,a,(S.cg[a]||0)+n)))},
+ acr:()=>{const a=admAr,n=acq();adm2(()=>acDone(a,acSet(S,a,Math.max(0,(S.cg[a]||0)-n))))},
+ acd:()=>{const a=admAr,n=acq();adm2(()=>acDone(a,acSet(S,a,n)))},
+ acz:()=>{const a=admAr;adm2(()=>{acSet(S,a,0);S.gt[a]=0;const A=S.gxA||{},m=+A[a]||0;if(m){const k=gxK(a,m);S.gx[k]=(S.gx[k]||0)+1;delete A[a]}toast(`✔ ${CAT[a].n} : compteur et paliers remis à 0`)})}});
 
 /* ═══════════════ CADEAUX : fenêtre centrale (3 s) quand l’administrateur crédite ce compte ═══════════════ */
 let gSh=0,gT=0;
@@ -2568,7 +2600,8 @@ function admInfo(){const T=admT&&PL[admT]?PL[admT].n:S,set=(id,t)=>{const e=$('#
  const bs=T.bst||{},mu=T.mu||{},L=mdList(T),ca=m=>L.reduce((a,t)=>a+(t.b==m?t.n:0),0),cm=k=>L.reduce((a,t)=>a+(mkL(t.k).includes(k)?t.n:0),0);
  set('abi',[2,4,8,16].map(m=>`×${m} : ${bs[m]||0}${ca(m)?` (+${ca(m)} appliqué${ca(m)>1?'s':''})`:''}`).join(' · '));
  set('ami',Object.keys(MUT).map(k=>`${MUT[k].n} : ${mu[k]||0}${cm(k)?` (+${cm(k)} appliquée${cm(k)>1?'s':''})`:''}`).join(' · '));
- set('agi',`En stock : ${T.gm||0} · Placées par le joueur : ${gmSum(T.ga)}`)}
+ set('agi',`En stock : ${T.gm||0} · Placées par le joueur : ${gmSum(T.ga)}`);
+ set('aci',CAT.map((c,i)=>`${c.n} : ${f((T.cg||[])[i]||0)}`).join(' · ')+` — arène sélectionnée : ${CAT[admAr].n} · palier ${(T.gt||[])[admAr]||0}/${GXT.length}`)}
 
 /* ═══════════════ COMPTEUR DE PARIS PAR ARÈNE + MULTIPLICATEURS GARANTIS ═══════════════
    Compteur de l’arène a = S.cg[a] : c’est le même que « Paris par arène » des statistiques (une bulle jouée = un pari) ; les paris des autres arènes n’y entrent jamais.
