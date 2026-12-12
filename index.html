@@ -1970,9 +1970,9 @@ Object.assign(A,IVA);
 /* ═══════════════ CLASSEMENT : fortune totale et gains cumulés, face aux autres joueurs ═══════════════
    S.rk = {t : dernière heure traitée, l : historique des places [{k 'w'|'g', r 1|2, s début, e fin (0 = en cours), b bonus reçus pendant la période}], b : total des bonus, p : dernière place connue}.
    Place = 1 + nombre d’adversaires à égalité ou devant : il faut être STRICTEMENT devant pour être 1er (une égalité laisse les deux à la 2e place, sans bonus).
-   Bonus : à chaque heure pleine, +RKC.r (5 %) de la fortune totale par classement où l’on est 1er (+10 % si les deux). Heures manquées hors connexion : créditées (24 h maximum)
+   Bonus : à chaque heure pleine, +2 % de la fortune totale si l’on est 1er dans un classement, +5 % si l’on est 1er dans les deux (RKC.r[nombre de premières places]). Heures manquées hors connexion : créditées (24 h maximum)
    seulement si l’on était 1er lors de la dernière visite ET qu’on l’est toujours. Remise à zéro avec le compte (def()). */
-const RKC={r:.05,max:24,keep:500,T:{w:'Fortune totale actuelle',g:'Gains cumulés depuis le début'}};
+const RKC={r:[0,.02,.05],max:24,keep:500,T:{w:'Fortune totale actuelle',g:'Gains cumulés depuis le début'}};
 const rkW=n=>n.bal+Math.floor(bqVal(n.bk))+Math.floor(+n.cf||0)+Math.floor(ivVal(n)),
  rkD=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}),
  rkDur=ms=>{const m=Math.max(0,Math.floor(ms/6e4)),h=Math.floor(m/60);return m<1?'< 1 min':h<1?m+' min':h<48?h+' h '+String(m%60).padStart(2,'0'):Math.floor(h/24)+' j '+h%24+' h'};
@@ -1991,7 +1991,7 @@ function rkTrack(){const R=S.rk,now=Date.now();
 function rkBonus(){const R=S.rk,H=ivSlot();if(!R.t){R.t=H;return 0}if(H<=R.t)return 0;
  const a=rkPos('w'),b=rkPos('g');if(!a||!b)return 0;
  const n=Math.min(H-R.t,RKC.max),F=[['w',a],['g',b]].filter(([k,q])=>R.p[k]==1&&q.r==1);R.t=H;if(!F.length)return 0;
- let tot=0;for(let i=0;i<n;i++){const g=Math.floor(wealth()*RKC.r*F.length);S.bal+=g;tot+=g}
+ let tot=0;for(let i=0;i<n;i++){const g=Math.floor(wealth()*RKC.r[F.length]);S.bal+=g;tot+=g}
  if(tot<1)return 0;S.max=Math.max(S.max,S.bal);R.b+=tot;
  F.forEach(([k])=>{const o=R.l.find(x=>x.k==k&&!x.e);if(o)o.b+=tot/F.length});return tot}
 function rkTick(){const R=S.rk;if(!R||!ME)return;
@@ -2007,8 +2007,8 @@ function rkPanel(k){const q=rkPos(k),T=RKC.T[k];
 function rRk(){const w=$('#rk-w');if(!w)return;const R=S.rk,qa=rkPos('w'),qb=rkPos('g'),k=qa&&qb?(qa.r==1?1:0)+(qb.r==1?1:0):0;
  const set=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
  set('#rk-w',rkPanel('w'));set('#rk-g',rkPanel('g'));
- $('#rkbn').textContent=!qa?'—':k?'+'+(RKC.r*100*k)+' %':'Aucun';$('#rkbn').className=k?'pos':'';
- $('#rkbs').textContent=!qa?'En attente d’un autre joueur':k?`≈ +${fm(Math.floor(wealth()*RKC.r*k))} à la prochaine heure`:'Soyez 1er pour gagner +5 % par classement';
+ $('#rkbn').textContent=!qa?'—':k?'+'+Math.round(RKC.r[k]*100)+' %':'Aucun';$('#rkbn').className=k?'pos':'';
+ $('#rkbs').textContent=!qa?'En attente d’un autre joueur':k?`≈ +${fm(Math.floor(wealth()*RKC.r[k]))} à la prochaine heure`:'Soyez 1er pour gagner +2 % (+5 % dans les deux classements)';
  $('#rkbt').textContent=fm(Math.floor(R.b));$('#rkclr').disabled=!R.l.length;
  const now=Date.now();
  set('#rkhl',R.l.length?`<div class="tw"><table><thead><tr><th>Classement</th><th>Place</th><th>Début</th><th>Fin</th><th>Durée</th><th>Bonus</th></tr></thead><tbody>${R.l.map(x=>`<tr><td>${x.k=='w'?'Fortune totale':'Gains cumulés'}</td><td><span class="rkb p${x.r}" style="display:inline-grid;min-width:42px;height:24px;font-size:12px">${x.r==1?'1er':'2e'}</span></td><td>${rkD(x.s)}</td><td>${x.e?rkD(x.e):'<b class="pos">En cours</b>'}</td><td>${rkDur((x.e||now)-x.s)}</td><td class="${x.b>0?'pos':''}">${x.b>0?'+'+f(x.b):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mu" style="margin-top:12px">Aucune période enregistrée : elles apparaissent dès que vous êtes 1er ou 2e.</p>')}
