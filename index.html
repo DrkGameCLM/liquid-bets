@@ -1555,6 +1555,8 @@ function cloudStart(u){
  ME=u.uid;claimLocal();MYNAME=u.displayName||(u.email||'').split('@')[0];
  OWN=!!ADMIN_EMAIL&&(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();
  DB=firebase.firestore();firstSnap=1;RO=0;
+ /* La partie du compte vient de remplacer celle affichée au démarrage : on rafraîchit tout de suite (sinon l’écran garde l’ancien solde jusqu’au prochain pari) */
+ if(S.theme)document.documentElement.dataset.theme=S.theme;render();giftCheck();
  DB.collection('players').onSnapshot(onPlayers,cloudErr);pokerInit();trListen();evListen();lnListen();hsListen();
  presStart();
  toast('☁ Compte synchronisé : '+MYNAME,400)}
