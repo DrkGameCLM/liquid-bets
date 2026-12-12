@@ -786,6 +786,13 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
 .rkb.p3{color:#2a1200;background:linear-gradient(180deg,#f0c9a0,#b8733c);box-shadow:inset 0 1px 1px rgba(255,255,255,.7)}
 .rkn{margin-top:12px}.rkh{margin-top:16px}.rkh .tw{margin-top:12px}
 @media(max-width:760px){.rkg{grid-template-columns:1fr}}
+
+/* ═══ BARRE D’ONGLETS : une seule ligne, centrée tant qu’elle tient, défilement horizontal sinon (12 onglets) ═══ */
+header #nav{justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding-bottom:12px;margin-bottom:-10px}
+header #nav::-webkit-scrollbar{display:none}
+header #nav .tab{flex:0 0 auto}
+header #nav .tab:first-of-type{margin-left:auto}header #nav .tab:last-of-type{margin-right:auto}
+header #nav.sc{padding-inline:18px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
 </style>
 </head>
 <body>
@@ -1463,7 +1470,7 @@ document.addEventListener('pointerdown',e=>{
 ['pointerup','pointercancel','blur'].forEach(n=>addEventListener(n,stopS));
 document.addEventListener('change',e=>{if(e.target.id=='amt')setAmt(e.target.value)});
 
-addEventListener('pagehide',saveLocal);addEventListener('resize',()=>mvTi());
+addEventListener('pagehide',saveLocal);addEventListener('resize',navFit);
 document.addEventListener('visibilitychange',()=>{saveLocal();if(document.hidden)markSeen()});
 
 /* ═══════════════ MULTIJOUEUR : Firebase (comptes, stats croisées, présence) ═══════════════
@@ -2066,7 +2073,10 @@ function mdIcon(t,s){const L=mkL(t.k).filter(x=>MUT[x]),px=parseFloat(s)||64;
 const TRV=4,trVo=d=>(d&&d.v&&d.v[ME==d.a?d.b:d.a])||0,trMdOk=d=>trVo(d)>=3,trGxOk=d=>trVo(d)>=4,trNv=k=>k[0]=='D'||k[0]=='G'||(k[0]=='i'&&+k.slice(1)>7),trKOk=(d,k)=>k[0]=='G'?trGxOk(d):trNv(k)?trMdOk(d):true;
 const TRT=()=>[{k:'bal',n:'Argent',h:'<i class="xic">◆</i>'},{k:'sp',n:'Roues',h:'<i class="xic">🎡</i>'},...R.map((r,i)=>({k:'i'+i,n:r.n,h:tk(i,34)})),...[2,4,8,16].map(m=>({k:'B'+m,n:'Boost ×'+m,h:'<i class="xic">⚡</i>'})),...Object.keys(MUT).map(k=>({k:'M'+k,n:MUT[k].n,h:`<i class="xic">${MUT[k].ic}</i>`}))];
 let trVs=null,trId=null,trD=null,trUn=null,trM='+',trT='bal',trBusy=0,trFirst=0,trAskId=null;
-const xNavScroll=()=>{const t=document.querySelector('#bnav .tab.on');if(t&&innerWidth<761)t.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})};
+const xNavScroll=()=>{const t=document.querySelector('#bnav .tab.on');if(t&&innerWidth<761)t.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+ const n=$('#nav'),h=n&&n.querySelector('.tab.on');if(h&&n.scrollWidth>n.clientWidth+1)n.scrollTo({left:Math.max(0,h.offsetLeft-(n.clientWidth-h.offsetWidth)/2),behavior:'smooth'})};
+/* Barre du haut : active le défilement (et les bords estompés) seulement si les onglets dépassent la largeur, puis recale l’indicateur */
+function navFit(){const n=$('#nav');if(!n)return;n.classList.remove('sc');n.classList.toggle('sc',n.scrollWidth>n.clientWidth+1);mvTi(1);xNavScroll()}
 const xItems=o=>trEmpty(o)?'<p class="mu sm">Rien pour l’instant</p>':[o.bal?`<div class="xi"><i class="xic">◆</i><b>${f(o.bal)}</b></div>`:'',o.sp?`<div class="xi"><i class="xic">🎡</i><b>${f(o.sp)}</b></div>`:'',...Object.keys(o.inv).map(k=>`<div class="xi">${tk(+k,30)}<b>×${f(o.inv[k])}</b><span class="mu sm">${R[k].n}</span></div>`),...Object.keys(o.bo).map(m=>`<div class="xi"><i class="xic">⚡</i><b>×${m}</b><span class="mu sm">Boost · ${f(o.bo[m])}</span></div>`),...Object.keys(o.mu).map(k=>`<div class="xi"><i class="xic">${MUT[k]?MUT[k].ic:'🧬'}</i><b>${MUT[k]?MUT[k].n:esc(k)}</b><span class="mu sm">${f(o.mu[k])}</span></div>`),...Object.keys(o.md).map(k=>{const t=mdRead(k);return `<div class="xi">${mdIcon(t,30)}<b>×${f(o.md[k])}</b><span class="mu sm">${R[t.r].n} · ${mdTag(t)}</span></div>`}),...Object.keys(o.gx||{}).map(k=>{const [a,m]=k.split('-');return `<div class="xi"><i class="xic">🎯</i><b>×${m} garanti</b><span class="mu sm"><i class="xar" style="background:${CAT[a].c}"></i>Arène ${CAT[a].n} · ${f(o.gx[k])}</span></div>`})].join('');
 
 /* ── Invitations ── */
@@ -2790,7 +2800,7 @@ Object.assign(A,{
 
 if(S.theme)document.documentElement.dataset.theme=S.theme;
 const navH='<i class="ti"></i>'+V.map((v,i)=>`<button class="tab${i?'':' on'}" data-a="go" data-v="${v[0]}"><b>${v[2]}</b><span>${v[1]}</span></button>`).join('');
-$('#nav').innerHTML=navH;$('#bnav').innerHTML=navH;mvTi(1);setTimeout(mvTi,200);
+$('#nav').innerHTML=navH;$('#bnav').innerHTML=navH;navFit();setTimeout(navFit,200);
 /* La pastille suit l’onglet actif aussi quand la fenêtre change de taille ou que les polices finissent de charger */
 let rzT=0;const rzTi=()=>{mvTi(1);clearTimeout(rzT);rzT=setTimeout(()=>mvTi(1),320)};
 addEventListener('resize',rzTi);if(window.ResizeObserver)new ResizeObserver(rzTi).observe(document.querySelector('header.glass'));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(rzTi);
