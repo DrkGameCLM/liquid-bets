@@ -2152,15 +2152,15 @@ const HS={max:20,cd:6e5,imm:9e5,min:1e4,tmin:1e3,cap:.5,
  np:['Niv 0','Niv 1','Niv 2','Niv 3','Niv 4','Niv 5','Niv 6','Niv 7','Niv 8','Niv 9','Niv 10','Niv 11','Niv 12','Niv 13','Niv 14','Niv 15','Niv 16','Niv 17','Niv 18','Niv 19','Niv 20']};
 /* ═══════════════ COÛTS PAR NIVEAU : modifiez directement les nombres (1re valeur = niveau 1, … dernière = niveau 20) ═══════════════ */
 const HS_COUT_BRAQUAGE=[
-  5000, 7500, 10000, 15000, 20000,
-  25000, 35000, 50000, 75000, 100000,
-  150000, 250000, 450000, 750000, 1200000,
-  1900000, 3000000, 5000000, 8000000, 15000000],
+  5000, 7500, 10000, 12500, 15000,
+  20000, 30000, 40000, 50000, 65000,
+  80000, 100000, 125000, 150000, 180000,
+  225000, 300000, 400000, 650000, 800000],
  HS_COUT_PROTECTION=[
-  5000, 7500, 10000, 15000, 20000,
-  25000, 35000, 50000, 75000, 100000,
-  150000, 250000, 450000, 750000, 1200000,
-  1900000, 3000000, 5000000, 8000000, 15000000],
+  5000, 7500, 10000, 12500, 15000,
+  20000, 30000, 40000, 50000, 65000,
+  80000, 100000, 125000, 150000, 180000,
+  225000, 300000, 400000, 650000, 800000],
  hsFix=a=>{for(let i=1;i<a.length;i++)a[i]=Math.max(a[i],a[i-1]);return a}; /* garde-fou : un niveau ne peut jamais coûter moins que le précédent */
 hsFix(HS_COUT_BRAQUAGE);hsFix(HS_COUT_PROTECTION);
 let HSD={},hsUn=null,hsBusy=0,hsWarn=0,hsDirty=0,hsSl={a:0,p:0},hsTg='',hsAmt=0,hsAuto=1,hsPI=-1;
