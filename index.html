@@ -1242,7 +1242,7 @@ function admPanel(){adminOK=1;openM(`<div class="mh"><h2>⚙ Administration</h2>
 let admRs=0; /* 1 pendant une réinitialisation : le compte repart de zéro, ce n’est pas un cadeau */
 const adm2=async fn=>{
  if(!adminOK)return;
- if(!admT||!PL[admT]){fn();save();render();asm();return}
+ if(!admT||!PL[admT]){fn();admRs=0;save();render();asm();return}
  /* Compte d’un autre joueur : l’action s’applique à sa copie, écrite côté serveur (refusée si on n’est pas propriétaire) */
  const my=S;
  try{S=JSON.parse(JSON.stringify(PL[admT].n));const b0=JSON.parse(JSON.stringify(S));fn();if(admRs)admRs=0;else admGift(b0);S.ts=Date.now();await DB.doc('players/'+admT).update({s:S,ts:S.ts,seen:PL[admT].seen||0});PL[admT]=Object.assign({},PL[admT],{s:S,n:S,ts:S.ts})}
@@ -1356,10 +1356,12 @@ const A={gxon:v=>gxOn(v),gxoff:()=>gxOff(),trclr:trClrAsk,trclr2:trClr,lnclr:lnC
  inv:()=>{closeM();go('inv')},
  rescue:()=>{if(S.bal>=CAT[0].min||rsWait())return;S.bal+=CFG.rescue;S.rsT=Date.now();save();render();toast(`+${fm(CFG.rescue)} : bonne chance !`)},
  th:()=>{const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=='dark':!matchMedia('(prefers-color-scheme:light)').matches,sw=()=>{S.theme=d.dataset.theme=dk?'light':'dark';save()};document.startViewTransition?document.startViewTransition(sw):sw()},
- rs:()=>adminOK&&openM(`<div class="mh"><h2>Réinitialiser ${admT&&PL[admT]?'le compte de '+esc(nm(admT)):'votre partie'} ?</h2></div><p class="mu" style="margin-bottom:16px">Tout sera définitivement effacé : solde, jetons, boosts, mutations, gemmes, banque et coffre-fort, statistiques, objectifs, courbe de fortune et tous les historiques (paris, Quitte ou double, échanges, prêts terminés, braquages). Les prêts encore en cours avec d’autres joueurs ne sont pas annulés.</p><div class="row" style="justify-content:flex-end"><button class="btn s" data-a="admb">Annuler</button><button class="btn" style="--c:#e11d48" data-a="rs2">Tout effacer</button></div>`),
+ rs:()=>adminOK&&openM(`<div class="mh"><h2>Réinitialiser ${admT&&PL[admT]?'le compte de '+esc(nm(admT)):'votre partie'} ?</h2></div><p class="mu" style="margin-bottom:16px">Tout sera définitivement effacé : solde, jetons, boosts, mutations, gemmes, banque et coffre-fort, statistiques, objectifs, courbe de fortune et tous les historiques (paris, Quitte ou double, échanges, prêts terminés, braquages). Les demandes et offres de prêt en attente sont annulées ; les prêts déjà confirmés avec d’autres joueurs restent à rembourser.</p><div class="row" style="justify-content:flex-end"><button class="btn s" data-a="admb">Annuler</button><button class="btn" style="--c:#e11d48" data-a="rs2">Tout effacer</button></div>`),
  rs2:async()=>{if(!adminOK)return;const u=admT&&PL[admT]?admT:ME;
   /* Les prêts et les braquages restent en ligne (documents partagés) : on les relève AVANT d’effacer, pour ne rien rejouer ni réafficher */
-  const lw=await lnFetch(u);adminOK=1;
+  const lw0=await lnFetch(u);
+  /* Demandes et offres de prêt EN ATTENTE du compte : annulées (sinon elles reviennent à chaque rechargement : pop-up, point rouge, carte « À traiter »). Les prêts déjà confirmés restent : ils engagent l’autre joueur. En cas d’échec (règles Firebase, état changé), le prêt reste, mais ne sera plus annoncé grâce à lnRst. */
+  const lw=await Promise.all(lw0.map(async d=>{if(!DB||(d.st!='req'&&d.st!='offer'))return d;const by=d.a===u?'a':'b';try{await lnTx(d.id,['req','offer'],{st:'cancel',by,tc:nowS()});return Object.assign({},d,{st:'cancel',by})}catch(e){return d}}));adminOK=1;
   adm2(()=>{S=def();admRs=1;hsRst(u);lnRst(u,lw);if(u===ME){qdLast=null;hsSl.a=0}toast('Compte réinitialisé : tout est effacé, historiques compris')});am=0;closeM()},
  dok:()=>{if(ub!=2)return;ub=3;const o=$('#ow');o.classList.add('out');setTimeout(()=>{o.classList.remove('on','out');ub=0;render()},360)}};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.v);if(e.target.id=='ov')closeM();if(e.target.id=='ow')A.dok();const sb=e.target.closest('.sb');if(sb&&e.detail===0)stepIt(sb)});
@@ -2009,7 +2011,7 @@ function lnApply(d){const id=d.id,E=S.lnE||(S.lnE={});let ch=0;
 function lnNotify(d){const id=d.id,me=d.a===ME?'a':d.b===ME?'b':'';if(!me)return 0;
  const raw=(me=='a'?d.nb:d.na)||'Votre frère',k='n:'+id+':'+d.st;
  if((d.st=='req'&&me=='b')||(d.st=='offer'&&me=='a')){ /* à traiter : annoncé une fois par session (la carte et le point rouge restent) */
-  if(lnNote.has(k))return 0;lnNote.add(k);
+  if(lnNote.has(k)||lnDone(k))return 0;lnNote.add(k); /* lnDone : marque posée par une réinitialisation (lnRst) */
   toast(me=='b'?`💸 ${raw} vous demande ${fm(lnN(d.amt))}`:`📩 ${raw} vous propose des conditions de prêt`);
   if(!document.querySelector('#ov.on'))lnModal(d);
   return 0}
@@ -2074,7 +2076,7 @@ function lnHid(d){return lnFin(d)&&(S.lnH||[]).includes(d.id)}
 async function lnFetch(u){const m={};Object.values(LN).forEach(d=>{if(d.a===u||d.b===u)m[d.id]=d});
  if(DB&&u){try{const r=await Promise.race([Promise.all([DB.collection('loans').where('a','==',u).get(),DB.collection('loans').where('b','==',u).get()]),new Promise((_,j)=>setTimeout(j,3500))]);r.forEach(q=>q.docs.forEach(x=>{m[x.id]=Object.assign({},x.data(),{id:x.id})}))}catch(e){}}
  return Object.values(m)}
-/* Après S=def() : les marques d’argent (:in / :out) sont effacées avec le compte, donc chaque prêt déjà versé serait rejoué (argent recrédité). On les repose, et les prêts terminés sont masqués. Les prêts en cours (demande, offre, remboursement à venir) restent intacts : ils engagent un autre joueur. */
+/* Après S=def() : les marques d’argent (:in / :out) sont effacées avec le compte, donc chaque prêt déjà versé serait rejoué (argent recrédité). On les repose, et les prêts terminés sont masqués. Les prêts confirmés (remboursement à venir) restent intacts : ils engagent un autre joueur. Les demandes/offres en attente sont annulées par rs2 ; sinon leur marque « n: » empêche toute nouvelle annonce. */
 function lnRst(u,docs){S.lnH=[];docs.forEach(d=>{const id=d.id;
  if(d.a===u&&(d.st=='active'||d.st=='repaid'))lnMark(id+':in');
  if(d.b===u&&d.st=='repaid')lnMark(id+':out');
