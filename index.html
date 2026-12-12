@@ -1082,10 +1082,13 @@ const cgFix=d=>{const N=CAT.length,iv=(x,mx)=>Math.min(mx,Math.max(0,Math.floor(
  Object.keys(sg0).forEach(k=>{const q=k.split('-'),a=+q[0],m=+q[1],n=iv(sg0[k],1e6);if(q.length==2&&Number.isInteger(a)&&a>=0&&a<N&&GXT.some(x=>x[1]==m)&&n)G[k]=n});
  Object.keys(sa0).forEach(k=>{const a=+k,m=+sa0[k];if(Number.isInteger(a)&&a>=0&&a<N&&GXT.some(x=>x[1]==m))A[a]=m});d.gx=G;d.gxA=A;return d};
 const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),gt:CAT.map(()=>0),gx:{},gxA:{},inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},cf:0,iv:{l:[],g:0,n:0},rk:{t:0,l:[],b:0,p:{w:0,g:0}},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
-function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(CFG.key));if(o&&o.v===1){Object.assign(d,o);d.rv=o.rv||1;d.st=Object.assign(def().st,o.st);cgFix(d);rvMig(d)}}catch(e){}return d}
+/* Dernier compte connecté sur cet appareil : sa sauvegarde est relue dès le démarrage (le vrai solde s’affiche tout de suite, sans attendre la connexion).
+   À défaut, on prend l’unique sauvegarde de compte présente ; s’il y en a plusieurs, on ne devine pas. */
+const LASTU=(()=>{try{const u=localStorage.getItem(CFG.key+':u');if(u)return u;const k=Object.keys(localStorage).filter(x=>x.startsWith(CFG.key+'@'));return k.length==1?k[0].slice(CFG.key.length+1):''}catch(e){return ''}})();
+function load(){const d=def();try{const o=JSON.parse(localStorage.getItem(LASTU?CFG.key+'@'+LASTU:CFG.key));if(o&&o.v===1){Object.assign(d,o);d.rv=o.rv||1;d.st=Object.assign(def().st,o.st);cgFix(d);rvMig(d)}}catch(e){}return d}
 let S=load(),busy=0,wb=0,am=0,sel=0,admSel=0,admBo=2,admMu='noel',adminOK=0,admAr=0;
 /* Sauvegarde locale PROPRE À CHAQUE COMPTE (clé « …@uid ») : deux comptes sur un même navigateur ou deux onglets ne s’écrasent plus */
-const saveLocal=()=>{try{localStorage.setItem(ME?CFG.key+'@'+ME:CFG.key,JSON.stringify(S))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(ME?CFG.key+'@'+ME:LASTU?CFG.key+'@'+LASTU:CFG.key,JSON.stringify(S))}catch(e){}};
 /* save() = vraie modification : horodate, sauvegarde locale puis envoi (retardé) vers le compte partagé */
 const save=()=>{S.ts=Math.max(Date.now(),(S.ts||0)+1);if(ME&&!firstSnap)S.uid=ME;saveLocal();cloudSave()}; /* version strictement croissante, même si l’horloge recule ; l’identité n’est apposée qu’une fois le serveur consulté */
 
@@ -1546,11 +1549,11 @@ async function authGo(create){
   else await AU.signInWithEmailAndPassword(e.trim(),p);
   closeM()
  }catch(x){if(er)er.textContent=AERR[x.code]||('Erreur : '+(x.code||x.message))}}
-function authOut(){try{localStorage.removeItem(CFG.key)}catch(e){}AU.signOut().finally(()=>location.reload())}
+function authOut(){try{localStorage.removeItem(CFG.key);localStorage.removeItem(CFG.key+':u')}catch(e){}AU.signOut().finally(()=>location.reload())}
 /* À la connexion : reprend UNIQUEMENT la sauvegarde locale de ce compte. Une sauvegarde appartenant à un autre compte (ancienne clé commune) n’est jamais recopiée. */
 function claimLocal(){let o=null;try{const r=localStorage.getItem(CFG.key+'@'+ME);o=r&&JSON.parse(r)}catch(e){}
  if(o&&o.v===1&&o.uid===ME){S=norm(o);S.ts=o.ts||0}else if(S.uid&&S.uid!==ME){S=def();S.ts=0}
- if(S.uid===ME)saveLocal();try{localStorage.removeItem(CFG.key)}catch(e){}}
+ if(S.uid===ME)saveLocal();try{localStorage.removeItem(CFG.key);localStorage.setItem(CFG.key+':u',ME)}catch(e){}}
 function cloudStart(u){
  ME=u.uid;claimLocal();MYNAME=u.displayName||(u.email||'').split('@')[0];
  OWN=!!ADMIN_EMAIL&&(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();
