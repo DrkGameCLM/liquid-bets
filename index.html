@@ -785,7 +785,7 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
   <div class="chips" id="pl"></div><p class="mu sm" id="dst2" style="margin:-4px 4px 14px"></p>
   <div class="tiles" id="tiles"></div>
   <div class="two">
-   <div class="glass p"><h2>Évolution du solde</h2><div id="chart"></div><div class="chips" id="cgs"></div></div>
+   <div class="glass p"><h2>Évolution de la fortune totale</h2><div id="chart"></div><div class="chips" id="cgs"></div></div>
    <div class="glass p"><h2>Derniers paris</h2><div id="rec"></div><button class="btn s" data-a="hist" style="margin-top:14px">Voir l’historique complet</button></div>
   </div>
  </section>
@@ -1251,7 +1251,10 @@ function hist(fl='all'){
 /* Solde en en-tête : le compteur grossit et passe au vert (gain) ou au rouge (perte) pendant sa progression.
    balQuiet : transferts (banque, mise de départ au poker) sans effet. cvSync : courbe du solde, mise à jour à chaque variation. */
 let bShown=null,bTw=0,balQuiet=0;
-function cvSync(){const c=S.cv||(S.cv=S.h.slice(0,80).map(h=>({t:h.t,b:h.b})));if(!c.length||c[0].b!==S.bal){c.unshift({t:Date.now(),b:S.bal});if(c.length>120)c.length=120}}
+/* Fortune totale = solde + banque (intérêts dus inclus) + coffre-fort : même calcul que la tuile « Fortune totale ».
+   La courbe enregistre cette valeur (w) : un dépôt ou un retrait en banque / au coffre ne la fait plus bouger. Les anciens points (solde seul, sans w) sont écartés : ils ne peuvent pas être convertis. */
+const wealth=()=>S.bal+Math.floor(bqVal(S.bk))+Math.floor(+S.cf||0);
+function cvSync(){const c=S.cv||(S.cv=[]),W=wealth();for(let i=c.length;i--;)if(typeof c[i].w!=='number')c.splice(i,1);if(!c.length||c[0].w!==W){c.unshift({t:Date.now(),b:S.bal,w:W});if(c.length>120)c.length=120}}
 function rTop(){
  const e=$('#hBal'),to=S.bal,q=balQuiet;balQuiet=0;cvSync();
  if(bShown===null||bShown===to||RM||q){bShown=to;cancelAnimationFrame(bTw);e.textContent=fm(to)}
@@ -1279,8 +1282,8 @@ function rPlay(){
  rRes();rApc();
 }
 function chart(){
- const p=(S.cv&&S.cv.length>1?S.cv:S.h).slice(0,60).map(h=>h.b).reverse();
- if(p.length<2)return '<p class="mu">Jouez quelques paris pour voir apparaître la courbe de votre solde.</p>';
+ const p=(S.cv||[]).filter(e=>typeof e.w==='number').slice(0,60).map(e=>e.w).reverse();
+ if(p.length<2)return '<p class="mu">Jouez quelques paris pour voir apparaître la courbe de votre fortune totale.</p>';
  const lo=Math.min(...p),hi=Math.max(...p),W=600,H=140,l=p.map((v,i)=>[(i/(p.length-1)*W).toFixed(1),(H-8-(v-lo)/((hi-lo)||1)*(H-16)).toFixed(1)].join(',')).join(' ');
  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="ch"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6aa8ff" stop-opacity=".5"/><stop offset="1" stop-color="#6aa8ff" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${l} ${W},${H}" fill="url(#gr)"/><polyline points="${l}" fill="none" stroke="#8ec5ff" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
 }
@@ -1750,7 +1753,7 @@ function bqGo(){bqAccrue();const mx=bqMax(),n=Math.floor(+$('#bqx').value||0);
  else{S.bal+=n;S.max=Math.max(S.max,S.bal);b.a=b.a-n<1?0:b.a-n;toast(`🏦 ${fm(n)} retirés de la banque`)}
  $('#bqx').value='';balQuiet=1;save();render()}
 function bqTick(){const b=S.bk;if(!b)return;
- if(b.a>0&&(!DB||evGot)&&Date.now()>=bqNext(b.t)){const g=bqAccrue();save();if(g>0)toast(`🏦 Intérêts reçus : +${fm(g)}`);rBank();return}
+ if(b.a>0&&(!DB||evGot)&&Date.now()>=bqNext(b.t)){const g=bqAccrue();cvSync();save();if(g>0)toast(`🏦 Intérêts reçus : +${fm(g)}`);rBank();if($('#v-dash').classList.contains('on'))rDash();return}
  bqRing()}
 
 /* ═══════════════ COFFRE-FORT : S.cf, sans limite, sans intérêt, hors de portée des braquages (seule la banque à intérêts S.bk peut être braquée) ═══════════════ */
