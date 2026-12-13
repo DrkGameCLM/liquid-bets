@@ -784,7 +784,7 @@ body.arena .bg:has(s:nth-child(8).on) i{opacity:calc(var(--ao,.7)*.5)}
 .rkb{display:grid;place-items:center;min-width:48px;height:34px;padding:0 10px;border-radius:99px;font-weight:800;font-size:13px;color:#2a1c00;background:linear-gradient(180deg,#fff6c8,#f0b429);box-shadow:inset 0 1px 1px rgba(255,255,255,.85),0 6px 16px -6px #f0b429}
 .rkb.p2{color:#1c2430;background:linear-gradient(180deg,#f7f9fc,#aeb9c9);box-shadow:inset 0 1px 1px #fff,0 6px 14px -8px #aeb9c9}
 .rkb.p3{color:#2a1200;background:linear-gradient(180deg,#f0c9a0,#b8733c);box-shadow:inset 0 1px 1px rgba(255,255,255,.7)}
-.rkn{margin-top:12px}.rkh{margin-top:16px}.rkh .tw{margin-top:10px}.rkhb{margin-top:16px}.rkhb+.rkhb{margin-top:24px;padding-top:18px;border-top:1px solid var(--bd)}
+.rkn{margin-top:12px}.rkh{margin-top:16px}.rkh #rkhl{margin-top:12px}
 @media(max-width:760px){.rkg{grid-template-columns:1fr}}
 
 /* ═══ BARRE D’ONGLETS : une seule ligne, centrée tant qu’elle tient, défilement horizontal sinon (12 onglets) ═══ */
@@ -904,7 +904,7 @@ header #nav.sc{padding-inline:18px;-webkit-mask-image:linear-gradient(90deg,tran
   <div class="rkg"><div class="glass p" id="rk-w"></div><div class="glass p" id="rk-g"></div></div>
   <div class="glass p rkh">
    <div class="row" style="flex-wrap:wrap"><h2 style="margin:0">Historique des places</h2><button class="btn s" id="rkclr" data-a="rkclr">Supprimer l’historique</button></div>
-   <div class="rkhg"><div id="rkh-w"></div><div id="rkh-g"></div></div>
+   <div id="rkhl"></div>
   </div>
  </section>
 
@@ -2052,12 +2052,12 @@ function rRk(){const w=$('#rk-w');if(!w)return;const R=S.rk,qa=rkPos('w'),qb=rkP
  $('#rkbn').textContent=!qa?'—':k?'+'+Math.round(RKC.r[k]*100)+' %':'Aucun';$('#rkbn').className=k?'pos':'';
  $('#rkbs').textContent=!qa?'En attente d’un autre joueur':k?`≈ +${fm(Math.floor(wealth()*RKC.r[k]))} à la prochaine heure`:'Soyez 1er pour gagner +2 % (+5 % dans les deux classements)';
  $('#rkbt').textContent=fm(Math.floor(R.b));$('#rkclr').disabled=!['w','g'].some(k=>R.h[k].p[1].n||R.h[k].p[2].n);
- set('#rkh-w',rkHist('w'));set('#rkh-g',rkHist('g'))}
-/* Fiche d’un classement : place actuelle + 1er / 2e (passages, temps cumulé, première fois, dernière période, bonus) */
-function rkHist(k){const H=S.rk.h[k],now=Date.now(),bd=(r,sm)=>`<span class="rkb p${r}"${sm?' style="display:inline-grid;min-width:42px;height:24px;font-size:12px"':''}>${r==1?'1er':'2e'}</span>`;
- const row=r=>{const P=H.p[r];if(!P.n)return`<tr><td>${bd(r,1)}</td><td colspan="5" class="mu">Jamais atteinte</td></tr>`;
-  return`<tr><td>${bd(r,1)}</td><td>${P.n}</td><td>${rkDur(P.ms+(H.c==r?now-H.cs:0))}</td><td>${rkD(P.f)}</td><td>${H.c==r?`<b class="pos">En cours depuis le ${rkD(H.cs)}</b>`:`${rkD(P.ls)} → ${rkD(P.le)}`}</td><td class="${P.b>0?'pos':''}">${r==1&&P.b>0?'+'+f(P.b):'—'}</td></tr>`};
- return`<div class="rkhb"><div class="row" style="flex-wrap:wrap"><b>${RKC.T[k]}</b><span class="mu sm">${H.c?`${bd(H.c,1)} depuis ${rkDur(now-H.cs)}`:'Hors du podium'}</span></div><div class="tw"><table><thead><tr><th>Place</th><th>Passages</th><th>Temps cumulé</th><th>Première fois</th><th>Dernière période</th><th>Bonus</th></tr></thead><tbody>${row(1)}${row(2)}</tbody></table></div></div>`}
+ set('#rkhl',rkHist())}
+/* Fenêtre unique : une ligne par classement, uniquement MA place (1er ou 2e) et depuis quand ; chaque ligne se met à jour seule, sur place */
+function rkHist(){const now=Date.now();
+ return['w','g'].map(k=>{const H=S.rk.h[k];
+  return H.c?`<div class="rkr me"><span class="rkb p${H.c}">${H.c==1?'1er':'2e'}</span><span><b>${RKC.T[k]}</b><br><small class="mu">Depuis le ${rkD(H.cs)}</small></span><b class="rkv">${rkDur(now-H.cs)}</b></div>`
+   :`<div class="rkr"><span class="rkb p3" style="opacity:.45">—</span><span><b>${RKC.T[k]}</b><br><small class="mu">Ni 1er ni 2e pour l’instant</small></span><b class="rkv mu">—</b></div>`}).join('')}
 Object.assign(A,{rkclr:()=>{const b=$('#rkclr');if(!b||b.disabled)return;
  if(!b.classList.contains('arm')){const t=b.textContent;b.classList.add('arm');b.textContent='Confirmer la suppression';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent=t}},3500);return}
  S.rk.h={w:rkBlank(),g:rkBlank()};save();rRk();toast('🗑 Historique du classement supprimé')}});
