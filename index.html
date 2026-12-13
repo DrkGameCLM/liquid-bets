@@ -928,7 +928,7 @@ header #nav.sc{padding-inline:18px;-webkit-mask-image:linear-gradient(90deg,tran
    </div>
   </div>
   <h2 style="margin:22px 4px 0">Taux d’intérêt par heure</h2>
-  <p class="mu sm" style="margin:4px 4px 12px">Chaque tranche de la somme placée est rémunérée à son propre taux. À 50 M ◆, la banque est pleine et les intérêts s’arrêtent.</p>
+  <p class="mu sm" style="margin:4px 4px 12px">Chaque tranche de la somme placée est rémunérée à son propre taux. À <span id="bqcp">100 M</span> ◆, la banque est pleine et les intérêts s’arrêtent.</p>
   <div class="tiles" id="bqz"></div>
   <h2 style="margin:22px 4px 0">Projection</h2>
   <div class="tiles" id="bqp"></div>
@@ -1864,10 +1864,10 @@ function rQd(){const e=$('#qd');if(!e||qdBusy)return;
  const hx=$('#qdhx'),hs=(S.qd||[]).length+':'+((S.qd||[])[0]||{}).id;if(hx._s!==hs){hx._s=hs;hx.innerHTML=qdHs()}
  qdSync()}
 setInterval(()=>{if($('#qdb'))qdSync()},300);
-/* ═══════════════ BANQUE : intérêts composés par heure, taux dégressif par tranches (3 % → 0,025 %), limite 50 M, calculés d’après l’horloge (actifs même site fermé) ═══════════════
+/* ═══════════════ BANQUE : intérêts composés par heure, taux dégressif par tranches (3 % → 0,015 %), limite 100 M, calculés d’après l’horloge (actifs même site fermé) ═══════════════
    S.bk = {a : montant placé, t : date du dernier intérêt versé, e : total des intérêts}. Au retour, toutes les heures écoulées sont versées d’un coup. */
-const BQ={h:36e5,cap:5e7,T:[[1e5,.03],[25e4,.016],[5e5,.01],[1e6,.006],[2e6,.0035],[5e6,.0015],[1e7,.0009],[2e7,.0005],[5e7,.00025]]};let bqM='d';
-/* BQ.T = tranches [borne haute, taux par heure] ; chaque partie de la somme placée est rémunérée au taux de sa tranche. BQ.cap = limite de la banque : à 50 M, les intérêts s’arrêtent. */
+const BQ={h:36e5,cap:1e8,T:[[1e5,.03],[25e4,.016],[5e5,.01],[1e6,.006],[2e6,.0035],[5e6,.0015],[1e7,.0009],[2e7,.0005],[5e7,.00025],[1e8,.00015]]};let bqM='d';
+/* BQ.T = tranches [borne haute, taux par heure] ; chaque partie de la somme placée est rémunérée au taux de sa tranche. BQ.cap = limite de la banque (= borne haute de la dernière tranche) : à 100 M, les intérêts s’arrêtent. */
 const bqInt=a=>{if(!(a>0)||a>=BQ.cap)return 0;let i=0,lo=0;for(const[hi,r]of BQ.T){if(a<=lo)break;i+=(Math.min(a,hi)-lo)*r;lo=hi}return i};
 /* Somme après n heures d’intérêts composés (jamais au-delà de la limite ; une somme déjà au-dessus reste intacte, sans intérêt) */
 const bqGrow=(a,n)=>{for(let i=0;i<n&&a<BQ.cap;i++)a=Math.min(a+bqInt(a),BQ.cap);return a};
@@ -1881,7 +1881,7 @@ function bqRing(){const c=$('#bqc'),t=$('#bqt');if(!c)return;const b=S.bk;if(b.a
 function bqTiers(a){const e=$('#bqz');if(!e)return;let lo=0;const cur=a>0?BQ.T.findIndex(t=>a<=t[0]):-1,
  h=BQ.T.map(([hi,r],i)=>{const o=`<div class="glass tile${i==cur?' cur':''}"><small class="mu">${kM(lo)} – ${kM(hi)} ◆</small><b>${pcs(r)}</b>${i==cur?'<small class="mu">Tranche actuelle</small>':''}</div>`;lo=hi;return o}).join('');
  if(e._h!==h){e._h=h;e.innerHTML=h}}
-function rBank(){if(!$('#bqv'))return;const b=S.bk,a=Math.floor(b.a),mx=bqMax(),x=$('#bqx');
+function rBank(){if(!$('#bqv'))return;const b=S.bk,a=Math.floor(b.a),mx=bqMax(),x=$('#bqx'),cp=$('#bqcp');if(cp)cp.textContent=kM(BQ.cap);
  kTw($('#bqv'),a);$('#bqn').textContent=a>0?(b.a>=BQ.cap?'Banque pleine : les intérêts sont arrêtés':`+${fm(Math.floor(bqGrow(b.a,1)-b.a))} au prochain intérêt`):'Aucun jeton placé pour le moment';
  $('#bqe').textContent=fm(Math.floor(b.e));$('#bqd').textContent=fm(S.bal);
  $('#bqmd').classList.toggle('on',bqM=='d');$('#bqmw').classList.toggle('on',bqM=='w');
@@ -1894,7 +1894,7 @@ function bqGo(){bqAccrue();const mx=bqMax(),n=Math.floor(+$('#bqx').value||0);
  if(mx<1){toast(bqM=='d'?(S.bal>=1&&S.bk.a>=BQ.cap-1?`Banque pleine : la limite de ${fm(BQ.cap)} est atteinte.`:'Solde insuffisant.'):'Rien à retirer.');return}
  if(n<1||n>mx){toast(bqM=='d'&&n>mx&&n<=S.bal?`La banque est limitée à ${fm(BQ.cap)} : vous pouvez encore déposer ${fm(mx)}.`:`Choisissez un montant entre 1 et ${fm(mx)}.`);return}
  const b=S.bk;
- if(bqM=='d'){if(!(b.a>0))b.t=Date.now();S.bal-=n;b.a+=n;toast(`🏦 ${fm(n)} placés en banque`)}
+ if(bqM=='d'){if(!(b.a>0))b.t=Date.now();S.bal-=n;b.a=Math.min(b.a+n,BQ.cap);toast(`🏦 ${fm(n)} placés en banque`)}
  else{S.bal+=n;S.max=Math.max(S.max,S.bal);b.a=b.a-n<1?0:b.a-n;toast(`🏦 ${fm(n)} retirés de la banque`)}
  $('#bqx').value='';balQuiet=1;save();render()}
 function bqTick(){const b=S.bk;if(!b)return;
