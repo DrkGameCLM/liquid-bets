@@ -1078,7 +1078,7 @@ function tick(){const e=$('#qcd');if(e)e.textContent='Nouvelles quêtes dans '+m
 /* ═══════════════ ÉTAT + PERSISTANCE (localStorage, sauvegarde à chaque action) ═══════════════ */
 /* Compteurs par arène : S.cg[a] = paris, S.gt[a] = paliers crédités, S.gx = réserve {« a-×m » : n}, S.gxA = armé {a : ×m}. Normalisés à chaque chargement (local, cloud, copie d’un autre joueur) : tableaux de la bonne taille, entiers ≥ 0, clés valides uniquement. */
 const cgFix=d=>{const N=CAT.length,iv=(x,mx)=>Math.min(mx,Math.max(0,Math.floor(+x)||0)),G={},A={},sg0=d.gx&&typeof d.gx=='object'?d.gx:{},sa0=d.gxA&&typeof d.gxA=='object'?d.gxA:{};
- d.cg=CAT.map((_,i)=>iv(Array.isArray(d.cg)?d.cg[i]:0,1e9));d.gt=CAT.map((_,i)=>iv(Array.isArray(d.gt)?d.gt[i]:0,GXT.length));
+ d.cg=CAT.map((_,i)=>iv(Array.isArray(d.cg)?d.cg[i]:0,1e9));d.gt=CAT.map((_,i)=>iv(Array.isArray(d.gt)?d.gt[i]:0,GXT.length));d.cp=CAT.map((_,i)=>iv(Array.isArray(d.cp)?d.cp[i]:0,1e9));
  Object.keys(sg0).forEach(k=>{const q=k.split('-'),a=+q[0],m=+q[1],n=iv(sg0[k],1e6);if(q.length==2&&Number.isInteger(a)&&a>=0&&a<N&&GXT.some(x=>x[1]==m)&&n)G[k]=n});
  Object.keys(sa0).forEach(k=>{const a=+k,m=+sa0[k];if(Number.isInteger(a)&&a>=0&&a<N&&GXT.some(x=>x[1]==m))A[a]=m});d.gx=G;d.gxA=A;return d};
 /* Classement : S.rk.h[k] (k = 'w' fortune, 'g' gains) = UNE fiche par classement, mise à jour sur place : c place actuelle (0 = hors podium), cs depuis quand,
@@ -1091,7 +1091,7 @@ const rkFix=d=>{const R=d.rk=d.rk&&typeof d.rk=='object'?d.rk:{},H=R.h=R.h&&type
  if(Array.isArray(R.l)){R.l.forEach(x=>{const B=H[x&&x.k],P=B&&B.p[x.r];if(!P)return;P.n++;P.b+=nn(x.b);if(!P.f||x.s<P.f)P.f=nn(x.s);
    if(x.e){P.ms+=Math.max(0,x.e-x.s);if(x.s>=P.ls){P.ls=nn(x.s);P.le=nn(x.e)}}else{B.c=+x.r;B.cs=nn(x.s);if(x.s>=P.ls){P.ls=nn(x.s);P.le=0}}});delete R.l}
  return d};
-const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),gt:CAT.map(()=>0),gx:{},gxA:{},inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},cf:0,iv:{l:[],g:0,n:0},rk:{t:0,b:0,p:{w:0,g:0},h:{w:rkBlank(),g:rkBlank()}},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
+const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),cp:CAT.map(()=>0),gt:CAT.map(()=>0),gx:{},gxA:{},inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},cf:0,iv:{l:[],g:0,n:0},rk:{t:0,b:0,p:{w:0,g:0},h:{w:rkBlank(),g:rkBlank()}},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
 /* Dernier compte connecté sur cet appareil : sa sauvegarde est relue dès le démarrage (le vrai solde s’affiche tout de suite, sans attendre la connexion).
    À défaut, on prend l’unique sauvegarde de compte présente ; s’il y en a plusieurs, on ne devine pas. */
 const LASTU=(()=>{try{const u=localStorage.getItem(CFG.key+':u');if(u)return u;const k=Object.keys(localStorage).filter(x=>x.startsWith(CFG.key+'@'));return k.length==1?k[0].slice(CFG.key.length+1):''}catch(e){return ''}})();
@@ -1419,7 +1419,7 @@ function rDash0(){
  const s=S.st,bq=bqVal(S.bk),be=Math.floor((S.bk?S.bk.e:0)+(S.bk&&S.bk.a>0?bq-S.bk.a:0)),T=[['Solde actuel',fm(S.bal)],['En banque',fm(Math.floor(bq)),'+'+fm(be)+' d’intérêts'],['Au coffre-fort',fm(Math.floor(+S.cf||0))],['Investissements',fm(Math.floor(ivVal(S))),sg(ivPL(S))+' ◆ de résultat latent'],['Fortune totale',fm(S.bal+Math.floor(bq)+Math.floor(+S.cf||0)+Math.floor(ivVal(S)))],['Gains cumulés',fm(s.gain)],['Pertes cumulées',fm(s.loss)],['Bilan net',sg(s.gain-s.loss)+' ◆','',s.gain-s.loss>0?'pos':s.gain-s.loss<0?'neg':''],['Parties jouées',f(s.g)],['Taux de réussite',s.g?(s.w/s.g*100).toFixed(1).replace('.',',')+' %':'—'],['Meilleur gain',fm(s.best)],['Meilleur multiplicateur',s.bm?mx(s.bm):'—'],['Plus grosse perte',fm(s.worst)],['Meilleure série',s.ms+' victoire'+(s.ms>1?'s':'')],['Pic de solde',fm(S.max)],['Jetons utilisés',f(S.tu),'+'+fm(S.tg)+' gagnés']];
  $('#tiles').innerHTML=T.map(t=>`<div class="glass tile"><small class="mu">${t[0]}</small><b class="${t[3]||''}">${t[1]}</b>${t[2]?`<small class="mu">${t[2]}</small>`:''}</div>`).join('');
  $('#chart').innerHTML=chart();
- $('#cgs').innerHTML=CAT.map((c,i)=>`<span class="chip sm"><i class="dot" style="background:${c.c}"></i>${c.n} : ${S.cg[i]}</span>`).join('');
+ $('#cgs').innerHTML=CAT.map((c,i)=>`<span class="chip sm"><i class="dot" style="background:${c.c}"></i>${c.n} : ${S.cp[i]+S.cg[i]}</span>`).join('');
  $('#rec').innerHTML=S.h.slice(0,6).map(h=>`<div class="row tr"><span><i class="dot" style="background:${CAT[h.c].c}"></i>${CAT[h.c].n} · ${fm(h.a)}</span><span>${mx(h.m)} <b class="${h.n>0?'pos':h.n<0?'neg':''}">${sg(h.n)}</b></span></div>`).join('')||'<p class="mu">Aucun pari pour le moment. Lancez-vous !</p>';
 }
 function rRew(){
@@ -1449,7 +1449,7 @@ function mvTi(first){document.querySelectorAll('nav').forEach(n=>{const t=n.quer
 function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));document.body.classList.toggle('arena',v=='play');document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.v==v));mvTi();xNavScroll();entry(v);lnBadge();scrollTo({top:0,behavior:'smooth'})}
 
 /* ═══════════════ ACTIONS (délégation d’événements : data-a="nom") ═══════════════ */
-const A={gxon:v=>gxOn(v),gxoff:()=>gxOff(),trclr:trClrAsk,trclr2:trClr,lnclr:lnClrAsk,lnclr2:lnClr,qdclr:qdClrAsk,qdclr2:qdClr,hsclr:hsClrAsk,hsclr2:hsClr,hsprot:()=>hsProt(),hsask:()=>hsAsk(),hsgo:()=>hsGo(),hsto:()=>{closeM();go('hst')},hsstep:v=>{const q=String(v).split(':');hsSet(q[0],hsSl[q[0]]+(+q[1]))},hstg:v=>hsPick(v),lnsend:lnSend,lnto:v=>{lnTo=v;rLoan()},lnq:v=>{const i=$('#lna');if(i)i.value=v},lnrq:v=>{const [id,p,r]=v.split('|'),i=$('#lnr-'+p+'-'+id);if(i){i.value=r;lnPrev(i)}},lnok:lnAccept,lnno:lnDecline,lnyes:lnConfirm,lnx:lnCancelAsk,lnx2:lnCancel,lnrp:lnRepayAsk,lnrp2:lnRepay,qds:()=>qdStart(),qdq:v=>qdQuick(v),qdp:()=>qdPlay(),qdc:()=>qdCash(),qdn:()=>qdNew(),qdh:()=>qdHist('all'),qdf:v=>qdHist(v),pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,gmu:gmUse,gmr:gmRet,mua:v=>modApply('k',v),mdb:v=>{const [m,...k]=v.split('|');modApply('b',m,k.join('|'))},mdm:v=>{const [m,...k]=v.split('|');modApply('k',m,k.join('|'))},xm:v=>{trM=v;rTrad()},xt:v=>{trT=v;rTrad()},xq:v=>{const i=$('#xq');if(i)i.value=Math.max(1,Math.floor(+i.max*v))},xop:v=>trOp(v=='+'?1:-1),xcf:v=>trConfirm(v!='0'),xcan:trCancelAsk,xcan2:trCancel,xinv:trInvite,xok:trAccept,xno:trDecline,xdone:xDoneClose,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,cfm:v=>{cfM=v;$('#cfx').value='';rSafe()},cfq:v=>{const m=cfMax();$('#cfx').value=Math.floor(m*v)||(m>0?1:0)},cfg:cfGo,gok:giftClose,go,bet,spin,use:v=>use(v),close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
+const A={gxon:v=>gxOn(v),gxoff:()=>gxOff(),gxzero:()=>evArm(gxZero),trclr:trClrAsk,trclr2:trClr,lnclr:lnClrAsk,lnclr2:lnClr,qdclr:qdClrAsk,qdclr2:qdClr,hsclr:hsClrAsk,hsclr2:hsClr,hsprot:()=>hsProt(),hsask:()=>hsAsk(),hsgo:()=>hsGo(),hsto:()=>{closeM();go('hst')},hsstep:v=>{const q=String(v).split(':');hsSet(q[0],hsSl[q[0]]+(+q[1]))},hstg:v=>hsPick(v),lnsend:lnSend,lnto:v=>{lnTo=v;rLoan()},lnq:v=>{const i=$('#lna');if(i)i.value=v},lnrq:v=>{const [id,p,r]=v.split('|'),i=$('#lnr-'+p+'-'+id);if(i){i.value=r;lnPrev(i)}},lnok:lnAccept,lnno:lnDecline,lnyes:lnConfirm,lnx:lnCancelAsk,lnx2:lnCancel,lnrp:lnRepayAsk,lnrp2:lnRepay,qds:()=>qdStart(),qdq:v=>qdQuick(v),qdp:()=>qdPlay(),qdc:()=>qdCash(),qdn:()=>qdNew(),qdh:()=>qdHist('all'),qdf:v=>qdHist(v),pkinv:v=>pkInvite(v),pkcx:()=>{if(pkInv){DB.collection('invites').doc(pkInv).update({st:'cancel'}).catch(cloudErr);pkInv=null;pkR()}},pkok:v=>pkOk(v),pkno:v=>pkNo(v),pka:v=>pkAct(v),pkall:()=>kPre('all'),pkq:pkQuit,pkq2:pkLeave,pkp:kPre,kbet:kBetBtn,gmu:gmUse,gmr:gmRet,mua:v=>modApply('k',v),mdb:v=>{const [m,...k]=v.split('|');modApply('b',m,k.join('|'))},mdm:v=>{const [m,...k]=v.split('|');modApply('k',m,k.join('|'))},xm:v=>{trM=v;rTrad()},xt:v=>{trT=v;rTrad()},xq:v=>{const i=$('#xq');if(i)i.value=Math.max(1,Math.floor(+i.max*v))},xop:v=>trOp(v=='+'?1:-1),xcf:v=>trConfirm(v!='0'),xcan:trCancelAsk,xcan2:trCancel,xinv:trInvite,xok:trAccept,xno:trDecline,xdone:xDoneClose,bqm:v=>{bqM=v;$('#bqx').value='';rBank()},bqq:v=>{const m=bqMax();$('#bqx').value=Math.floor(m*v)||(m>0?1:0)},bqg:bqGo,cfm:v=>{cfM=v;$('#cfx').value='';rSafe()},cfq:v=>{const m=cfMax();$('#cfx').value=Math.floor(m*v)||(m>0?1:0)},cfg:cfGo,gok:giftClose,go,bet,spin,use:v=>use(v),close:closeM,login,adm:admOpen,acct:()=>acctOpen(),lgin:()=>authGo(0),lsign:()=>authGo(1),lout:()=>authOut(),
  cat:v=>{S.cat=+v;save();rPlay();rInv();pop($('#odds'));pop($('#cn'))},
  q:v=>{const [a,b]=lim();setAmt(a+(b-a)*v)},
  sel:v=>{sel=+v;rInv()},
@@ -2072,7 +2072,7 @@ Object.assign(A,{
  acg:()=>{const a=admAr,n=acq();adm2(()=>acDone(a,acSet(S,a,(S.cg[a]||0)+n)))},
  acr:()=>{const a=admAr,n=acq();adm2(()=>acDone(a,acSet(S,a,Math.max(0,(S.cg[a]||0)-n))))},
  acd:()=>{const a=admAr,n=acq();adm2(()=>acDone(a,acSet(S,a,n)))},
- acz:()=>{const a=admAr;adm2(()=>{acSet(S,a,0);S.gt[a]=0;const A=S.gxA||{},m=+A[a]||0;if(m){const k=gxK(a,m);S.gx[k]=(S.gx[k]||0)+1;delete A[a]}toast(`✔ ${CAT[a].n} : compteur et paliers remis à 0`)})}});
+ acz:()=>{const a=admAr;adm2(()=>{acSet(S,a,0);S.cp[a]=0;S.gt[a]=0;const A=S.gxA||{},m=+A[a]||0;if(m){const k=gxK(a,m);S.gx[k]=(S.gx[k]||0)+1;delete A[a]}toast(`✔ ${CAT[a].n} : compteur et paliers remis à 0`)})}});
 
 /* ═══════════════ CADEAUX : fenêtre centrale (3 s) quand l’administrateur crédite ce compte ═══════════════ */
 let gSh=0,gT=0;
@@ -2654,15 +2654,18 @@ function gxOn(v){const m=+v,a=S.cat;
  save();render();toast(`🎯 ×${m} garanti activé pour votre prochaine mise dans ${CAT[a].n}`)}
 function gxOff(){const a=S.cat,A=S.gxA||{},m=+A[a]||0;if(!m)return;
  const k=gxK(a,m),G=S.gx||(S.gx={});G[k]=(G[k]||0)+1;delete A[a];save();render();toast(`×${m} remis en réserve`)}
+/* Repart de 0 vers les paliers dans l’arène courante ; le nombre de paris affiché (S.cp + S.cg) ne change pas et continue */
+function gxZero(){const a=S.cat;if(!gxN(a))return;S.cp[a]+=gxN(a);S.cg[a]=0;S.gt[a]=0;save();rApc()}
 function rApc(){const e=$('#apc');if(!e)return;
  const a=S.cat,c=CAT[a],n=gxN(a),ni=GXT.findIndex(x=>n<x[0]),nx=ni<0?null:GXT[ni],arm=gxArm(),ok=arm?gxForcedIdx()>=0:true,
   owned=GXT.filter(x=>gxOwn(a,x[1])>0),pct=nx?Math.min(100,n/nx[0]*100):100;
- const h=`<div class="apt"><b>🎯 Compteur de paris · ${c.n}</b><span class="apn">${f(n)} pari${n>1?'s':''}</span></div>`
+ const h=`<div class="apt"><b>🎯 Compteur de paris · ${c.n}</b><span class="apn">${f(S.cp[a]+n)} pari${S.cp[a]+n>1?'s':''}</span></div>`
   +`<div class="apb" role="progressbar" aria-valuemin="0" aria-valuemax="${nx?nx[0]:GXT[GXT.length-1][0]}" aria-valuenow="${n}"><i style="width:${pct.toFixed(1)}%"></i></div>`
   +`<p class="apm">${nx?`Prochain palier : <b>${f(nx[0])} paris → ×${nx[1]}</b> · encore <b>${f(nx[0]-n)}</b> pari${nx[0]-n>1?'s':''}`:'🏆 Tous les paliers de cette arène sont débloqués'}</p>`
   +`<div class="apg">${GXT.map(([th,m],i)=>{const done=n>=th,q=gxOwn(a,m);return `<div class="apk${done?' ok':''}${i==ni?' nx':''}"><b>×${m}</b><small>${f(th)} paris</small><span>${done?'✓ débloqué':'🔒 verrouillé'}${q?`<br>${q} en réserve`:''}</span></div>`}).join('')}</div>`
   +(arm?`<div class="apa"><span>✨ <b>×${arm} garanti</b> activé : votre prochaine mise dans ${c.n} tombera sur ×${arm}.${ok?'':' <b>Indisponible tant que l’événement en cours dure</b> (il reste armé).'}</span><button class="btn s" data-a="gxoff">Désactiver</button></div>`:'')
-  +(owned.length?`<div class="apu"><small class="mu">${arm?'Remplacer par :':'Activer :'}</small>${owned.map(([th,m])=>`<button class="btn s" data-a="gxon" data-v="${m}"${m==arm?' disabled':''}>×${m} · ${gxOwn(a,m)} dispo</button>`).join('')}</div>`:'');
+  +(owned.length?`<div class="apu"><small class="mu">${arm?'Remplacer par :':'Activer :'}</small>${owned.map(([th,m])=>`<button class="btn s" data-a="gxon" data-v="${m}"${m==arm?' disabled':''}>×${m} · ${gxOwn(a,m)} dispo</button>`).join('')}</div>`:'')
+  +`<button class="btn s" data-a="gxzero" style="justify-self:end"${n?'':' disabled'}>↺ Repartir de 0</button>`;
  if(e._h!==h){e._h=h;e.style.setProperty('--c',c.c);e.innerHTML=h}}
 
 /* ═══════════════ GEMMES : points de probabilité par gemme (dégressifs selon l’arène), réellement utilisés par le tirage ═══════════════
