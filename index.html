@@ -881,6 +881,17 @@ html.lg-rf :is(header.glass,#bnav,.glass.mod,.glass.dr,.toast,#bet){backdrop-fil
 .ow{background:rgba(4,7,18,.82)}}
 @media(forced-colors:active){.bg,#lgb{display:none}.glass,#bnav,.toast,.btn,.chip,.sb{-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid CanvasText}.glass::before,.glass::after,.btn::before,.btn::after,.chip::before,.chip::after,.sb::before,.sb::after,#bnav::before,#bnav::after{display:none}}
 
+/* Liquid Glass : avec la vraie réfraction, on allège la teinte de lisibilité pour laisser voir l’arrière-plan (désactivé si transparence réduite ou contraste renforcé) */
+@media(prefers-reduced-transparency:no-preference)and (prefers-contrast:no-preference){html.lg-rf{--lgt:color-mix(in srgb,var(--bg) 30%,transparent)}}
+/* Liquid Glass sans filtre SVG (Firefox, Safari) : plus de transparence, bord de verre épais avec dispersion colorée, reflet courbe */
+@supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+@media(prefers-contrast:no-preference){:root{--lgt:color-mix(in srgb,var(--bg) 26%,transparent)}}
+@media(prefers-reduced-transparency:reduce){:root{--lgt:color-mix(in srgb,var(--bg) 93%,var(--tx) 7%)}}
+.glass,#bnav{-webkit-backdrop-filter:blur(8px) saturate(1.7) brightness(1.03);backdrop-filter:blur(8px) saturate(1.7) brightness(1.03)}
+}
+:root{--lgx:inset 3px 0 5px -3px rgba(255,90,150,.3),inset -3px 0 5px -3px rgba(70,200,255,.32),inset 0 0 0 1px rgba(255,255,255,.12),inset 0 -12px 20px -14px rgba(0,0,0,.18)}
+.glass,#bnav{box-shadow:var(--lgs),var(--lgx)}
+.glass::before,#bnav::before{background:radial-gradient(90% 55% at 14% 0,rgba(255,255,255,calc(var(--ra,.8)*.22)),transparent 62%),radial-gradient(120% 70% at 100% 100%,rgba(255,255,255,.08),transparent 60%),linear-gradient(115deg,rgba(255,255,255,.14),transparent 30%)}
 </style>
 </head>
 <body>
@@ -3279,6 +3290,30 @@ g.classList.remove('ent');g.classList.add('lg-ghost');g.setAttribute('aria-hidde
 Object.assign(g.style,{top:q.top+scrollY+'px',left:q.left+scrollX+'px',width:q.width+'px'});b.appendChild(g);
 g.addEventListener('animationend',()=>g.remove());setTimeout(()=>g.remove(),900)},true);
 })();
+</script>
+<script>
+/* Liquid Glass — vraie réfraction (Chromium) : une carte de déplacement par taille d’élément, bord bombé qui plie l’arrière-plan, centre net, dispersion chromatique */
+(()=>{const R=document.documentElement;if(!R.classList.contains('lg-rf'))return;
+const touch=matchMedia('(pointer:coarse)').matches,SEL=touch?'header.glass,#bnav,.glass.mod,.glass.dr,.toast,#bet':'.glass,#bnav,.toast,#bet,.chip',
+defs=document.querySelector('body>svg defs'),cache=new Map(),seen=new WeakSet();let n=0;
+const map=(w,h,r)=>{const k=.5,cw=Math.max(2,w*k|0),ch=Math.max(2,h*k|0),c=document.createElement('canvas');c.width=cw;c.height=ch;
+const x=c.getContext('2d'),im=x.createImageData(cw,ch),d=im.data,hw=w/2,hh=h/2,rr=Math.min(r,hw,hh),B=Math.min(30,Math.min(w,h)*.42);
+for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const px=(i+.5)/k-hw,py=(j+.5)/k-hh,qx=Math.abs(px)-(hw-rr),qy=Math.abs(py)-(hh-rr),ox=Math.max(qx,0),oy=Math.max(qy,0),ol=Math.hypot(ox,oy),dist=-(ol+Math.min(Math.max(qx,qy),0)-rr);let vx=0,vy=0;
+if(dist<B){const t=Math.max(dist,0)/B,m=(1-t)*(1-t);let nx=0,ny=0;if(ol>0){nx=ox/ol*Math.sign(px);ny=oy/ol*Math.sign(py)}else if(qx>qy)nx=Math.sign(px);else ny=Math.sign(py);vx=-nx*m;vy=-ny*m}
+const o=(j*cw+i)*4;d[o]=128+127*vx;d[o+1]=128+127*vy;d[o+2]=128;d[o+3]=255}
+x.putImageData(im,0,0);return c.toDataURL()};
+const filt=(w,h,r)=>{const k=w+'x'+h+'x'+r;let id=cache.get(k);if(id)return id;
+if(cache.size>90){const[k0,i0]=cache.entries().next().value;document.getElementById(i0)?.remove();cache.delete(k0)}
+id='lgf'+(++n);cache.set(k,id);const S=44;
+defs.insertAdjacentHTML('beforeend',`<filter id="${id}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="${map(w,h,r)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>`+
+[['1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0',1,'r'],['0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0',.92,'g'],['0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0',.84,'b']].map(([v,q,o])=>`<feDisplacementMap in="SourceGraphic" in2="m" scale="${S*q}" xChannelSelector="R" yChannelSelector="G"/><feColorMatrix values="${v}" result="${o}"/>`).join('')+
+'<feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/></filter>');return id};
+const apply=e=>{const w=e.offsetWidth,h=e.offsetHeight;if(w<24||h<24||w*h>1.6e6)return;
+const s=getComputedStyle(e).borderTopLeftRadius,r=s.includes('%')?Math.min(w,h)*parseFloat(s)/100:parseFloat(s)||0;
+e.style.backdropFilter=`url(#${filt(w,h,Math.round(r))}) blur(4px) saturate(1.8) brightness(1.04)`};
+const ro=new ResizeObserver(es=>es.forEach(q=>apply(q.target)));
+const scan=()=>document.querySelectorAll(SEL).forEach(e=>{if(!seen.has(e)){seen.add(e);ro.observe(e)}});
+let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(scan,250)}).observe(document.body,{childList:true,subtree:true});scan()})();
 </script>
 </body>
 </html>
