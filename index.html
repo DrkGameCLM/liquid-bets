@@ -1022,11 +1022,6 @@ html.lg-rf :is(header.glass,#bnav,.glass.mod,.glass.dr,.toast,#bet){backdrop-fil
  <!-- ═ CLASSEMENT ═ -->
  <section class="v" id="v-rk">
   <h1>Classement</h1>
-  <div class="tiles">
-   <div class="glass tile"><small class="mu">Bonus horaire actuel</small><b id="rkbn">—</b><small class="mu" id="rkbs"></small></div>
-   <div class="glass tile"><small class="mu">Prochain versement</small><b id="rkcd">—</b></div>
-   <div class="glass tile"><small class="mu">Bonus reçus au total</small><b id="rkbt">0</b></div>
-  </div>
   <div class="rkg"><div class="glass p" id="rk-w"></div><div class="glass p" id="rk-g"></div></div>
   <div class="glass p rkh">
    <div class="row" style="flex-wrap:wrap"><h2 style="margin:0">Historique des places</h2><button class="btn s" id="rkclr" data-a="rkclr">Supprimer l’historique</button></div>
@@ -1185,16 +1180,16 @@ const cgFix=d=>{const N=CAT.length,iv=(x,mx)=>Math.min(mx,Math.max(0,Math.floor(
  Object.keys(sg0).forEach(k=>{const q=k.split('-'),a=+q[0],m=+q[1],n=iv(sg0[k],1e6);if(q.length==2&&Number.isInteger(a)&&a>=0&&a<N&&GXT.some(x=>x[1]==m)&&n)G[k]=n});
  Object.keys(sa0).forEach(k=>{const a=+k,m=+sa0[k];if(Number.isInteger(a)&&a>=0&&a<N&&GXT.some(x=>x[1]==m))A[a]=m});d.gx=G;d.gxA=A;return d};
 /* Classement : S.rk.h[k] (k = 'w' fortune, 'g' gains) = UNE fiche par classement, mise à jour sur place : c place actuelle (0 = hors podium), cs depuis quand,
-   p[1|2] = {ms temps cumulé (périodes closes), n passages, f première fois, ls/le début/fin de la dernière période (le = 0 : en cours), b bonus reçus}. */
-const rkBlank=()=>({c:0,cs:0,p:{1:{ms:0,n:0,f:0,ls:0,le:0,b:0},2:{ms:0,n:0,f:0,ls:0,le:0,b:0}}});
+   p[1|2] = {ms temps cumulé (périodes closes), n passages, f première fois, ls/le début/fin de la dernière période (le = 0 : en cours)}. */
+const rkBlank=()=>({c:0,cs:0,p:{1:{ms:0,n:0,f:0,ls:0,le:0},2:{ms:0,n:0,f:0,ls:0,le:0}}});
 const rkFix=d=>{const R=d.rk=d.rk&&typeof d.rk=='object'?d.rk:{},H=R.h=R.h&&typeof R.h=='object'?R.h:{},nn=x=>Math.max(0,+x||0);
- R.t=nn(R.t);R.b=nn(R.b);R.p=Object.assign({w:0,g:0},R.p||{});
+ delete R.t;delete R.b;R.p=Object.assign({w:0,g:0},R.p||{});
  ['w','g'].forEach(k=>{const B=H[k]=Object.assign(rkBlank(),H[k]||{});B.c=[1,2].includes(+B.c)?+B.c:0;B.cs=nn(B.cs);B.p=B.p||{};
-  [1,2].forEach(r=>{const P=B.p[r]=Object.assign(rkBlank().p[r],B.p[r]||{});['ms','n','f','ls','le','b'].forEach(x=>P[x]=nn(P[x]))})});
- if(Array.isArray(R.l)){R.l.forEach(x=>{const B=H[x&&x.k],P=B&&B.p[x.r];if(!P)return;P.n++;P.b+=nn(x.b);if(!P.f||x.s<P.f)P.f=nn(x.s);
+  [1,2].forEach(r=>{const P=B.p[r]=Object.assign(rkBlank().p[r],B.p[r]||{});delete P.b;['ms','n','f','ls','le'].forEach(x=>P[x]=nn(P[x]))})});
+ if(Array.isArray(R.l)){R.l.forEach(x=>{const B=H[x&&x.k],P=B&&B.p[x.r];if(!P)return;P.n++;if(!P.f||x.s<P.f)P.f=nn(x.s);
    if(x.e){P.ms+=Math.max(0,x.e-x.s);if(x.s>=P.ls){P.ls=nn(x.s);P.le=nn(x.e)}}else{B.c=+x.r;B.cs=nn(x.s);if(x.s>=P.ls){P.ls=nn(x.s);P.le=0}}});delete R.l}
  return d};
-const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),cp:CAT.map(()=>0),gt:CAT.map(()=>0),gx:{},gxA:{},inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},cf:0,iv:{l:[],g:0,n:0},rk:{t:0,b:0,p:{w:0,g:0},h:{w:rkBlank(),g:rkBlank()}},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
+const def=()=>({v:1,rv:2,bal:CFG.start,max:CFG.start,sp:1,cat:0,h:[],cg:CAT.map(()=>0),cp:CAT.map(()=>0),gt:CAT.map(()=>0),gx:{},gxA:{},inv:{},done:{},cv:null,tr:null,trD:[],lnE:{},lnD:[],bst:{},tb:{},md:{},gm:0,ga:{},gl:[],mu:{},ma:{},q:null,rsT:0,gift:null,qd:[],qg:null,bk:{a:0,t:0,e:0},hs:{a:0,p:0,cd:0,ids:[],s:{}},cf:0,iv:{l:[],g:0,n:0},rk:{p:{w:0,g:0},h:{w:rkBlank(),g:rkBlank()}},rot:0,tu:0,tg:0,theme:'',adm:{f:0,u:0},st:{g:0,w:0,gain:0,loss:0,best:0,bm:0,worst:0,ms:0,cs:0}});
 /* Dernier compte connecté sur cet appareil : sa sauvegarde est relue dès le démarrage (le vrai solde s’affiche tout de suite, sans attendre la connexion).
    À défaut, on prend l’unique sauvegarde de compte présente ; s’il y en a plusieurs, on ne devine pas. */
 const LASTU=(()=>{try{const u=localStorage.getItem(CFG.key+':u');if(u)return u;const k=Object.keys(localStorage).filter(x=>x.startsWith(CFG.key+'@'));return k.length==1?k[0].slice(CFG.key.length+1):''}catch(e){return ''}})();
@@ -2119,11 +2114,10 @@ const IVA={ivnew:ivNew,ivo:v=>ivDet(v),ivmk:ivMake,ivgo2:ivOp,
 Object.assign(A,IVA);
 
 /* ═══════════════ CLASSEMENT : fortune totale et gains cumulés, face aux autres joueurs ═══════════════
-   S.rk = {t : dernière heure traitée, l : historique des places [{k 'w'|'g', r 1|2, s début, e fin (0 = en cours), b bonus reçus pendant la période}], b : total des bonus, p : dernière place connue}.
-   Place = 1 + nombre d’adversaires à égalité ou devant : il faut être STRICTEMENT devant pour être 1er (une égalité laisse les deux à la 2e place, sans bonus).
-   Bonus : à chaque heure pleine, +2 % de la fortune totale si l’on est 1er dans un classement, +5 % si l’on est 1er dans les deux (RKC.r[nombre de premières places]). Heures manquées hors connexion : créditées (24 h maximum)
-   seulement si l’on était 1er lors de la dernière visite ET qu’on l’est toujours. Remise à zéro avec le compte (def()). */
-const RKC={r:[0,.02,.05],max:24,keep:500,T:{w:'Fortune totale actuelle',g:'Gains cumulés depuis le début'}};
+   S.rk = {p : dernière place connue par classement, h : fiches des places}.
+   Place = 1 + nombre d’adversaires à égalité ou devant : il faut être STRICTEMENT devant pour être 1er (une égalité laisse les deux à la 2e place).
+   Aucun bonus ni gain n’est lié au classement. Remise à zéro avec le compte (def()). */
+const RKC={keep:500,T:{w:'Fortune totale actuelle',g:'Gains cumulés depuis le début'}};
 const rkW=n=>n.bal+Math.floor(bqVal(n.bk))+Math.floor(+n.cf||0)+Math.floor(ivVal(n)),
  rkD=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}),
  rkDur=ms=>{const m=Math.max(0,Math.floor(ms/6e4)),h=Math.floor(m/60);return m<1?'< 1 min':h<1?m+' min':h<48?h+' h '+String(m%60).padStart(2,'0'):Math.floor(h/24)+' j '+h%24+' h'};
@@ -2139,28 +2133,18 @@ function rkTrack(){const R=S.rk,now=Date.now();
   if(H.c!==r){if(H.c){const P=H.p[H.c];P.ms+=Math.max(0,now-H.cs);P.le=now}
    if(r){const P=H.p[r];P.n++;P.ls=now;P.le=0;if(!P.f)P.f=now}H.c=r;H.cs=now}
   R.p[k]=q.r}}
-function rkBonus(){const R=S.rk,H=ivSlot();if(!R.t){R.t=H;return 0}if(H<=R.t)return 0;
- const a=rkPos('w'),b=rkPos('g');if(!a||!b)return 0;
- const n=Math.min(H-R.t,RKC.max),F=[['w',a],['g',b]].filter(([k,q])=>R.p[k]==1&&q.r==1);R.t=H;if(!F.length)return 0;
- let tot=0;for(let i=0;i<n;i++){const g=Math.floor(wealth()*RKC.r[F.length]);S.bal+=g;tot+=g}
- if(tot<1)return 0;S.max=Math.max(S.max,S.bal);R.b+=tot;
- F.forEach(([k])=>{R.h[k].p[1].b+=tot/F.length});return tot}
 function rkTick(){const R=S.rk;if(!R||!ME)return;
- const g=rkBonus();rkTrack();
- if(g>0){save();toast(`♛ Bonus de classement : +${fm(g)}`);render()}
- else if($('#v-rk').classList.contains('on'))rRk();
- const c=$('#rkcd');if(c)c.textContent=mmss(ivLeft())}
+ rkTrack();
+ if($('#v-rk').classList.contains('on'))rRk()}
 function rkPanel(k){const q=rkPos(k),T=RKC.T[k];
  if(!q)return`<h2>${T}</h2><p class="mu">Aucun autre joueur pour l’instant : votre frère doit se connecter avec son compte (icône 👤).</p>`;
  const top=Math.max(...q.rows.filter(x=>!x.me).map(x=>x.v)),d=q.m.v-top,
   note=q.r==1?`Vous devancez le 2e de ${fm(d)}.`:`Il vous manque ${fm(top-q.m.v+1)} pour passer 1er.`;
  return`<h2>${T}</h2>${q.rows.map(x=>`<div class="rkr${x.me?' me':''}"><span class="rkb p${Math.min(x.r,3)}">${x.r==1?'1er':x.r+'e'}</span><b>${esc(x.nm)}${x.me?' <small class="mu">· vous</small>':''}</b><b class="rkv">${fm(x.v)}</b></div>`).join('')}<p class="mu sm rkn">${note}</p>`}
-function rRk(){const w=$('#rk-w');if(!w)return;const R=S.rk,qa=rkPos('w'),qb=rkPos('g'),k=qa&&qb?(qa.r==1?1:0)+(qb.r==1?1:0):0;
+function rRk(){const w=$('#rk-w');if(!w)return;const R=S.rk;
  const set=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
  set('#rk-w',rkPanel('w'));set('#rk-g',rkPanel('g'));
- $('#rkbn').textContent=!qa?'—':k?'+'+Math.round(RKC.r[k]*100)+' %':'Aucun';$('#rkbn').className=k?'pos':'';
- $('#rkbs').textContent=!qa?'En attente d’un autre joueur':k?`≈ +${fm(Math.floor(wealth()*RKC.r[k]))} à la prochaine heure`:'Soyez 1er pour gagner +2 % (+5 % dans les deux classements)';
- $('#rkbt').textContent=fm(Math.floor(R.b));$('#rkclr').disabled=!['w','g'].some(k=>R.h[k].p[1].n||R.h[k].p[2].n);
+ $('#rkclr').disabled=!['w','g'].some(k=>R.h[k].p[1].n||R.h[k].p[2].n);
  set('#rkhl',rkHist())}
 /* Fenêtre unique : une ligne par classement, uniquement MA place (1er ou 2e) et depuis quand ; chaque ligne se met à jour seule, sur place */
 function rkHist(){const now=Date.now();
