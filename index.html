@@ -3330,5 +3330,6 @@ const ro=new ResizeObserver(es=>es.forEach(q=>apply(q.target)));
 const scan=()=>document.querySelectorAll(SEL).forEach(e=>{if(!seen.has(e)){seen.add(e);ro.observe(e)}});
 let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(scan,250)}).observe(document.body,{childList:true,subtree:true});scan()})();
 </script>
+<script src="empires.js"></script>
 </body>
 </html>
