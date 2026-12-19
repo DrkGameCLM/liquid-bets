@@ -40,7 +40,7 @@
      chacune peut le rompre à tout moment. Tant qu’il dure, ces deux bases ne peuvent plus s’attaquer ; leurs relations avec toutes les
      autres bases ne changent pas. Un trait continu relie les deux bases sur la carte.
    · Base principale : chaque joueur peut en désigner UNE (purement visuel : emblème agrandi, couronne et anneau doré visibles de tous).
-   · Lien : deux de mes bases peuvent être reliées (coût LKC × la somme de leurs mises, une seule liaison par base, rompue sans remboursement).
+   · Lien : deux de mes bases peuvent être reliées (coût selon l’argent investi et le nombre de pixels de chacune des deux bases, une seule liaison par base, rompue sans remboursement).
      Si l’une tombe (centre pris), l’autre reçoit en pixels libres autour de son territoire le quart du territoire que la base tombée tenait encore.
    · Une base peut être supprimée (sans remboursement) : ses pixels disparaissent progressivement, de l’extérieur vers le centre.
    · Réinitialisation de la partie : réservée au propriétaire du site (OWN). Elle efface toutes les bases et tous les ordres des deux joueurs ;
@@ -394,8 +394,13 @@ function peaceSet(d,o,a,b,op){
   d.att=d.att.filter(q=>{if(!isA(q)||!((q.s===a&&q.t===b)||(q.s===b&&q.t===a)))return true;d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f);return false});return''}
  return'Action inconnue.'}
 /* ───── BASE PRINCIPALE et LIENS entre deux de mes bases ───── */
-const LKC=.1;   // un lien coûte 10 % de la somme des mises des deux bases (au moins la mise minimale)
-function linkCost(A,V){return Math.max(MIN,Math.ceil(LKC*(A.i+V.i)))}
+const LKC=.05,  // un lien coûte 5 % de l’argent investi dans chacune des deux bases (valeur : mise + améliorations + pixels payés)…
+LKP=.1;         // …plus 10 % de la valeur de leur territoire (nombre de pixels × prix du pixel de la base) ; au moins la mise minimale
+function pxOf(g,id){let n=0;for(const ch of g)if(ch===id)n++;return n}
+/* les deux parts du prix : [argent investi, territoire] — elles grandissent avec la richesse ET l’étendue des deux bases */
+function linkParts(d,a,b){const A=d.b[a],V=d.b[b];
+ return[LKC*((A.s||A.i)+(V.s||V.i)),LKP*(pxOf(d.g,a)*ec(A)+pxOf(d.g,b)*ec(V))]}
+function linkCost(d,a,b){const p=linkParts(d,a,b);return Math.max(MIN,Math.ceil(p[0]+p[1]))}
 function linkOf(d,id){for(const k in d.lk||{}){const[x,y]=k.split('-');if(x===id)return y;if(y===id)return x}return null}
 /* base principale : une seule par joueur ; la redésigner la retire */
 function setMain(d,o,id){const b=d.b[id];if(!b||b.o!==o)return'Base introuvable.';if(b.dm)return'Cette base est en cours de démantèlement.';
@@ -410,7 +415,7 @@ function linkSet(d,o,a,b,op,n){
  if(op==='n'){if(!d.lk[k])return'Ces deux bases ne sont pas reliées.';delete d.lk[k];return''}
  if(d.lk[k])return'Ces deux bases sont déjà reliées.';
  if(linkOf(d,a)||linkOf(d,b))return'Une base ne peut avoir qu’un seul lien : rompez d’abord l’ancien.';
- if(!(n>=linkCost(A,V)))return'Coût du lien : '+f(linkCost(A,V))+'.';
+ if(!(n>=linkCost(d,a,b)))return'Coût du lien : '+f(linkCost(d,a,b))+'.';
  d.lk[k]=1;return''}
 /* ═════════ FIN DES RÈGLES ═════════ */
 
@@ -769,15 +774,15 @@ function hud(){
     <small>Seul l’adversaire règle sa moitié.</small></div>`;
   hint='';
  }else if(k==='link'){
-  const a=tgt.a?B[tgt.a]:null,v=tgt.b?B[tgt.b]:null,ok2=!!(a&&v&&tgt.a!==tgt.b),lk=ok2&&!!(G.lk||{})[pk(tgt.a,tgt.b)],cost=ok2?linkCost(a,v):0,
+  const a=tgt.a?B[tgt.a]:null,v=tgt.b?B[tgt.b]:null,ok2=!!(a&&v&&tgt.a!==tgt.b),lk=ok2&&!!(G.lk||{})[pk(tgt.a,tgt.b)],lpart=ok2?linkParts(G,tgt.a,tgt.b):[0,0],cost=ok2?linkCost(G,tgt.a,tgt.b):0,
    bz=ok2&&!lk&&(linkOf(G,tgt.a)||linkOf(G,tgt.b)),
    err=!ok2?'':bz?'Une base ne peut avoir qu’un seul lien : rompez d’abord l’ancien.':cost>S.bal?'Solde insuffisant.':'',
    inf=id=>{const p=linkOf(G,id);return p&&B[p]?'🔗 liée à '+nom(B[p],p):lvl(B[id])};
   head=`<div class="ch"><h3>Relier deux de vos bases<small>Un lien protège vos bases l’une par l’autre</small></h3>${xb}</div>`;
-  body=`<p class="lead">Reliez <b>deux de vos bases</b> : un trait violet les unit sur la carte. Si l’une <b>tombe</b> (son centre est pris), l’autre reçoit <b>le quart</b> des pixels que la base tombée tenait encore. Une base n’a qu’un seul lien.</p>
+  body=`<p class="lead">Reliez <b>deux de vos bases</b> : un trait violet les unit sur la carte. Si l’une <b>tombe</b> (son centre est pris), l’autre reçoit <b>le quart</b> des pixels que la base tombée tenait encore. Une base n’a qu’un seul lien. Le prix dépend de <b>l’argent investi</b> et du <b>nombre de pixels</b> de chacune des deux bases.</p>
    <div class="sec"><span class="lab">Première base</span><div class="picks">${ownIds.length?ownIds.map(id=>pickb(id,tgt.a===id,'lsrc',inf(id),id===tgt.b)).join(''):'<div class="note">Vous n’avez aucune base.</div>'}</div></div>
    <div class="sec"><span class="lab">Deuxième base</span><div class="picks">${ownIds.map(id=>pickb(id,tgt.b===id,'ldst',inf(id),id===tgt.a)).join('')}</div></div>
-   ${ok2?`<div class="kv"><div><small>Coût du lien</small><b>${f(cost)}</b></div><div><small>Si l’une tombe</small><b>¼ du territoire</b></div></div>`:''}`;
+   ${ok2?`<div class="kv"><div><small>Argent investi</small><b>${f(lpart[0])}</b></div><div><small>Territoire</small><b>${f(lpart[1])}</b></div><div><small>Coût du lien</small><b>${f(cost)}</b></div></div>`:''}`;
   cta=ok2?(lk?`<div class="note">🔗 Ces deux bases sont reliées.</div><button class="dng" data-a="lz0">Rompre le lien (sans remboursement)</button>`
    :`${err?`<div class="warn">${err}</div>`:''}<button class="go" data-a="lz1"${err?' disabled':''}>Relier pour ${f(cost)}</button>`):'';
   hint=!a?'Touchez une de vos bases':!v?'Touchez la seconde base':'';
@@ -957,7 +962,7 @@ const onAct=ev=>{
   const x=tgt.a,y=tgt.b;
   if(a==='lz0'){if(!ready())return msg('Connectez-vous pour jouer.','err');
    return tx(d=>{const er=linkSet(d,me,x,y,'n',0);if(er){msg(er,'err');return false}}).then(r=>{if(r)msg('Lien rompu.','ok')}).catch(fail)}
-  if(a==='lz1'){const A_=G.b[x],V_=G.b[y];if(!A_||!V_)return;const cost=linkCost(A_,V_);
+  if(a==='lz1'){const A_=G.b[x],V_=G.b[y];if(!A_||!V_)return;const cost=linkCost(G,x,y);
    return act(cost,d=>{const er=linkSet(d,me,x,y,'p',cost);if(er){msg(er,'err');return false}},()=>msg('Bases reliées : si l’une tombe, l’autre reçoit le quart de son territoire.','ok'))}}
  if(tgt.k==='peace'){
   if(a==='psrc'){tgt.a=id;return hud()}
@@ -1151,7 +1156,7 @@ const helpHTML=()=>{
 <p>Vous pouvez désigner <b>une</b> de vos bases comme <b>base principale</b> (menu de la base, « Désigner comme base principale »). C’est purement visuel : son emblème est agrandi et porte une <b>couronne</b> et un <b>anneau doré</b>, pour que chacun la repère d’un coup d’œil. Redésignez-la pour retirer le rang ; une seule base principale par joueur.</p>
 
 <h3>14. Lier deux de vos bases</h3>
-<p>Un <b>lien</b> (« Relier deux bases » du menu, ou « Lien » dans le menu d’une base) unit deux de vos bases par un trait violet en pointillés. Il coûte <b>${Math.round(LKC*100)} %</b> de la somme de leurs mises. Chaque base n’a qu’un seul lien.</p>
+<p>Un <b>lien</b> (« Relier deux bases » du menu, ou « Lien » dans le menu d’une base) unit deux de vos bases par un trait violet en pointillés. Son prix dépend de <b>chacune des deux bases</b> : ${Math.round(LKC*100)} % de l’argent investi (mise, améliorations, pixels payés) <b>plus</b> ${Math.round(LKP*100)} % de la valeur du territoire (nombre de pixels × prix du pixel de la base), additionnés pour les deux. Plus les bases sont riches et étendues, plus le lien coûte cher (au moins ${f(MIN)}). Chaque base n’a qu’un seul lien.</p>
 <ul>
 <li>Si l’une des deux <b>tombe</b> (son centre est pris), l’autre reçoit <b>le quart</b> des pixels que la base tombée tenait encore à ce moment-là, en terrain libre autour de son territoire (moins s’il n’y a pas assez de place).</li>
 <li>Rompre le lien ou supprimer une base ne donne rien. Rompre un lien n’est pas remboursé.</li>
