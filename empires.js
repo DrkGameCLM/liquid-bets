@@ -1,8 +1,20 @@
-/* Empires v4 : module isolé (Shadow DOM). Utilise S, save, render, DB, ME, OWN, RO, firstSnap, DEVID du site.
+/* Empires v5 : module isolé (Shadow DOM). Utilise S, save, render, DB, ME, OWN, RO, firstSnap, DEVID du site.
+
+   ÉQUILIBRAGE : TOUT DÉRIVE DE L’ARGENT INVESTI DANS CHAQUE BASE
+   Soit x = mise ÷ 1 000 (la mise minimale). Pour une base de mise i :
+   · cœur / disque de départ : rayon 1,5 → 3,5 cases (9 → 37 pixels) selon log10(x) ;
+   · puissance   = x^0,30  (chaque ×10 de mise double la puissance) ;
+   · vitesse     = x^0,10  (chaque ×10 de mise : +26 % de pixels par cycle, en expansion comme en assaut) ;
+   · pixel libre = i ÷ 250 (le prix d’un pixel est proportionnel à la mise) ;
+   · attaque et défense : multiplicateur ×1 → ×4 sur 10 niveaux ; le niveau n → n+1 coûte i × 8 % × 1,6^(n−1)
+     (la défense coûte 15 % de moins) : coûts proportionnels à la mise, premiers niveaux bon marché, derniers niveaux chers ;
+   · valeur d’une base = mise + améliorations + pixels payés : elle fixe le prix du cœur et la récompense de sa chute.
+   Résultat : détruire une base à chances égales coûte ≈ 0,6 × sa valeur pour 0,5 × de gain ; l’assaut n’est rentable
+   qu’avec un net avantage (niveaux, puissance). Les mêmes proportions valent de 1 000 à plusieurs milliards.
 
    RÈGLES
-   · Une base posée est toujours un petit disque de pixels (≈ 37), quelle que soit la mise. La mise fixe sa vitesse
-     d’expansion, sa puissance et le prix de ses pixels. Il n’y a PLUS de limite de portée.
+   · Une base posée est un petit disque de pixels dont la taille dépend de la mise. La mise fixe sa vitesse, sa puissance,
+     le prix de ses pixels et le coût de ses niveaux. Il n’y a PAS de limite de portée.
    · Tout passe par le menu : on sélectionne une de ses bases, on appuie sur « Étendre » (ou « Attaquer »), on touche
      la carte, on paie. Toucher le terrain libre ne propose plus de poser une base : « Construire une base » est
      une action du menu, comme « Étendre ».
@@ -14,40 +26,66 @@
      un assaut (l’argent devient de la « force »). Les pixels sont pris un par un, vers le point touché uniquement.
    · Chaque tentative d’un pixel consomme de la force. Elle réussit avec la probabilité r/(1+r), où
      r = (attaque × puissance de la base attaquante) / (défense × puissance de la base visée).
-   · Attaque et défense : niveau 1 → 10, multiplicateur ×1 → ×5. À niveaux égaux, ils s’annulent :
-     c’est l’argent investi et le niveau relatif qui font la différence.
-   · Une base tombe quand l’ennemi tient plus de la moitié de son cœur (7×7) : il gagne la moitié de sa valeur.
+   · Une base tombe quand l’ennemi tient plus de la moitié des pixels de son cœur : il gagne la moitié de sa valeur.
    · Une base peut être supprimée (sans remboursement) : ses pixels disparaissent progressivement, de l’extérieur vers le centre. */
 (()=>{'use strict';
 
 /* ═════════ RÈGLES (sans interface) ═════════ */
-const W=96,H=56,N=W*H,MIN=1000,MAX=10,MAXQ=3,LVL=10,TAU=Math.PI*2,KC=.32,
-EK=.35,      // prix d’un pixel de terrain libre = EK × prix d’un pixel de la base (remplir toute la zone ≈ 35 % de la mise)
-R0=3.5,      // rayon du disque de départ d’une base
+const W=192,H=112,N=W*H,MIN=1000,MAX=10,MAXQ=3,LVL=10,TAU=Math.PI*2,
+VER=5,       // version des règles : une partie enregistrée avec d’anciennes règles est remise à zéro (tout est remboursé)
+DMIN=12,     // distance minimale entre deux bases (cases)
+FOE=6,       // distance minimale entre une nouvelle base et un territoire ennemi (cases)
+QPX=250,     // prix d’un pixel de terrain libre = mise de la base ÷ QPX (250 pixels de terrain = la mise de la base)
+KP=1.2,      // une tentative sur un pixel ordinaire coûte KP × le prix du pixel de la base visée
+TCOR=.3,     // prendre la moitié du cœur coûte TCOR × la valeur de la base, divisé par la chance de succès par pixel
+FMIN=12,     // force minimale d’un assaut = FMIN tentatives sur la cible
+CSLOW=6,     // un pixel du cœur demande CSLOW fois plus d’effort à prendre qu’un pixel ordinaire (le défenseur a le temps de réagir)
+MM=4,        // multiplicateur maximal d’attaque / de défense (niveau 10)
+UP0=.08,     // passer du niveau 1 au niveau 2 coûte 8 % de la mise de la base…
+UPG=1.6,     // …puis chaque niveau coûte 1,6 fois le précédent
+UDEF=.85,    // la défense coûte 15 % de moins que l’attaque
 LIFE=240,    // durée maximale d’un ordre, en cycles de calcul
 TICK=1500,   // durée d’un cycle de calcul (ms) : c’est le réglage global de la vitesse des pixels
 DMT=4,       // un démantèlement dure DMT cycles
 IDS='abcdefghijklmnopqrst',
 NOMS=['Avant-poste','Bastion','Citadelle','Forteresse','Palais impérial'];
 const f=n=>Math.floor(n).toLocaleString('fr-FR'),
+xm=n=>Math.max(1,n/MIN),                  // mise exprimée en multiples de la mise minimale
 lv=n=>Math.min(7,Math.max(1,Math.log10(n)-2)),
 tier=n=>Math.min(4,Math.floor((lv(n)-1)/1.25)),
-rad=b=>6+4*lv(b.i),                       // rayon de référence : sert uniquement au PRIX des pixels (plus aucune limite de portée)
-gw=b=>1+.55*(lv(b.i)-1),                  // vitesse d’expansion : ×1 (1 000) → ×4,3 (1 milliard)
-pw=b=>1+.3*lv(b.i),                       // puissance liée à l’investissement
+rb=n=>1.5+2*Math.min(6,Math.log10(xm(n)))/6,   // rayon du disque de départ : 1,5 case (1 000) → 3,5 cases (1 milliard)
+gw=b=>xm(b.i)**.1,                        // vitesse (pixels par cycle) : ×10 de mise = ×1,26
+pw=b=>xm(b.i)**.3,                        // puissance : ×10 de mise = ×2
+ec=b=>Math.max(2,Math.round(b.i/QPX)),    // prix d’un pixel de terrain libre : proportionnel à la mise
 aL=b=>(b.a|0)+1,dL=b=>(b.d|0)+1,          // niveaux 1..10 (stockés 0..9)
-mul=l=>1+4*(l-1)/(LVL-1),ATK=b=>mul(aL(b)),DEF=b=>mul(dL(b)),
-up=(b,k)=>Math.ceil(b.i*(k==='a'?.3:.25)*((b[k]|0)+1)),   // coût du niveau suivant
+mul=l=>1+(MM-1)*(l-1)/(LVL-1),ATK=b=>mul(aL(b)),DEF=b=>mul(dL(b)),
+up=(b,k)=>Math.ceil(b.i*UP0*UPG**(b[k]|0)*(k==='a'?1:UDEF)),   // coût du niveau suivant : proportionnel à la mise
 odds=(a,v)=>{const r=ATK(a)*pw(a)/(DEF(v)*pw(v));return r/(1+r)},
-/* coût d’une tentative contre le pixel j de la base v : le cœur résiste jusqu’à 3× plus que la périphérie */
-tc=(v,j)=>Math.max(1,v.i*KC/rad(v)**2*(1+2*Math.max(0,1-Math.hypot(j%W-v.x,(j/W|0)-v.y)/rad(v)))),
-minF=(v,j)=>Math.max(MIN,Math.ceil(25*tc(v,j))),
-/* prix d’un pixel de terrain libre pour la base b ; mise minimale d’une expansion = chemin jusqu’au point visé + une petite zone */
-ec=b=>Math.max(1,b.i*KC/rad(b)**2*EK),
-needG=(b,pl)=>Math.ceil((pl+8)*ec(b)),
+/* pixels du cœur d’une base : le disque de départ (le cœur ne grandit jamais avec le territoire) */
+dcells=b=>{const r=rb(b.i),R=Math.ceil(r),L=[];
+ for(let y=Math.max(0,b.y-R);y<=Math.min(H-1,b.y+R);y++)for(let x=Math.max(0,b.x-R);x<=Math.min(W-1,b.x+R);x++)
+  if(Math.hypot(x-b.x,y-b.y)<=r+1e-9)L.push(y*W+x);
+ return L},
+nh=v=>Math.floor(dcells(v).length/2)+1,   // pixels du cœur à tenir pour faire tomber la base
+pcost=v=>KP*ec(v),                        // tentative sur un pixel ordinaire de la base v
+/* coût d’une tentative contre le pixel j de la base v : un pixel du cœur coûte TCOR × valeur ÷ (pixels à tenir) */
+inCore=(v,j)=>Math.hypot(j%W-v.x,(j/W|0)-v.y)<=rb(v.i)+1e-9,
+tc=(v,j)=>{const p=pcost(v);return inCore(v,j)?Math.max(p,TCOR*v.s/nh(v)):p},
+/* la base v est-elle tombée ? (l’ennemi tient plus de la moitié des pixels de son cœur) */
+fallen=(B,g,v)=>{let foe=0,all=0;for(const j of dcells(v)){all++;const w=B[g[j]];if(w&&w.o!==v.o)foe++}return foe>all/2},
+minF=(v,j)=>Math.max(MIN,Math.ceil(FMIN*tc(v,j))),
+/* mise minimale d’une expansion = chemin jusqu’au point visé + une petite zone */
+needG=(b,pl)=>Math.ceil((pl+6)*ec(b)),
 nb=j=>{const x=j%W,r=[];if(x<W-1)r.push(j+1);if(x)r.push(j-1);if(j<N-W)r.push(j+W);if(j>=W)r.push(j-W);return r},
-fresh=()=>({g:'.'.repeat(N),b:{},w:{},e:{},att:[],n:0,h:''}),
-norm=d=>{d.b=d.b||{};d.w=d.w||{};d.e=d.e||{};d.att=d.att||[];return d};
+fresh=()=>({g:'.'.repeat(N),b:{},w:{},e:{},att:[],n:0,h:'',v:VER}),
+/* une sauvegarde d’une autre version des règles (autre carte, autres prix) est remplacée par une carte vierge :
+   la valeur de chaque base et la force des ordres en cours sont remboursées à leur propriétaire */
+norm=d=>{d.b=d.b||{};d.w=d.w||{};d.e=d.e||{};d.att=d.att||[];
+ if(d.v!==VER||(d.g||'').length!==N){
+  for(const id in d.b){const b=d.b[id];d.e[b.o]=(d.e[b.o]||0)+Math.floor(b.s||b.i||0)}
+  for(const q of d.att)d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f||0);
+  d.g='.'.repeat(N);d.b={};d.att=[];d.n=0;d.h='';d.v=VER}
+ return d};
 
 /* bases de o (hors démantèlement) qui touchent le territoire de la base t */
 function contacts(d,o,t){const B=d.b,s=new Set();
@@ -95,18 +133,18 @@ function buildErr(d,o,x,y,n){
  if(!(n>=MIN))return'Minimum '+f(MIN)+'.';
  if(L.filter(b=>b.o===o).length>=MAX)return MAX+' bases maximum.';
  if(cell&&cell.o!==o)return'Zone ennemie : attaquez-la plutôt.';
- if(L.some(b=>Math.hypot(b.x-x,b.y-y)<9))return'Trop près d’une autre base (9 cases minimum).';
- for(let yy=Math.max(0,y-5);yy<=Math.min(H-1,y+5);yy++)for(let xx=Math.max(0,x-5);xx<=Math.min(W-1,x+5);xx++){
-  const v=B[d.g[yy*W+xx]];if(v&&v.o!==o&&Math.hypot(xx-x,yy-y)<=4.5)return'Territoire ennemi trop proche.'}
+ if(L.some(b=>Math.hypot(b.x-x,b.y-y)<DMIN))return'Trop près d’une autre base ('+DMIN+' cases minimum).';
+ for(let yy=Math.max(0,y-FOE);yy<=Math.min(H-1,y+FOE);yy++)for(let xx=Math.max(0,x-FOE);xx<=Math.min(W-1,x+FOE);xx++){
+  const v=B[d.g[yy*W+xx]];if(v&&v.o!==o&&Math.hypot(xx-x,yy-y)<=FOE)return'Territoire ennemi trop proche.'}
  if(!IDS.split('').some(k=>!B[k]))return'Plus d’emplacement libre.';
  return''}
 
-/* une base démarre toujours avec le même petit disque, quelle que soit la mise */
+/* une base démarre avec un petit disque dont la taille dépend de la mise ; ce disque est son cœur */
 function build(d,o,c,x,y,n){
  const e=buildErr(d,o,x,y,n);if(e)return e;
  const id=IDS.split('').find(k=>!d.b[k]),g=d.g.split('');
  d.b[id]={o,c,x,y,i:n,s:n,a:0,d:0};
- for(let j=0;j<N;j++)if(Math.hypot(j%W-x,(j/W|0)-y)<=R0&&(g[j]==='.'||(d.b[g[j]]||{}).o===o))g[j]=id;
+ for(const j of dcells(d.b[id]))if(g[j]==='.'||(d.b[g[j]]||{}).o===o)g[j]=id;
  d.g=g.join('');return''}
 
 function upgrade(d,o,id,k,lvl){
@@ -163,18 +201,21 @@ function raid(d,g,q){
  const ok=j=>g[j]===q.t,fr=front(g,q,ok),c0=tc(v,q.y*W+q.x),pr=odds(a,v);
  if(!fr.F.length)return++q.z<3;
  q.z=0;
- let n=15+Math.min(70,Math.floor(q.f/c0/40));
- while(n-->0&&fr.F.length){
+ /* effort par cycle, proportionnel à la vitesse de la base attaquante ; un pixel du cœur en demande CSLOW fois plus */
+ let u=Math.round((8+Math.min(32,Math.floor(q.f/c0/60)))*gw(a));
+ while(u>0&&fr.F.length){
   const i=fr.best(),j=fr.F[i];
-  if(!ok(j)||!nb(j).some(m=>g[m]===q.s)){fr.take(i);continue}
-  const c=tc(v,j);
+  if(!ok(j)||!nb(j).some(m=>g[m]===q.s)){fr.take(i);u--;continue}
+  const c=tc(v,j),core=inCore(v,j);
   if(q.f<c)return false;
-  q.f-=c;
-  if(Math.random()<pr){g[j]=q.s;fr.take(i);for(const m of nb(j))fr.add(m)}}
+  u-=core?CSLOW:1;q.f-=c;
+  if(Math.random()<pr){g[j]=q.s;fr.take(i);for(const m of nb(j))fr.add(m);
+   if(core&&fallen(B,g,v))return false}}      // base tombée : l’assaut s’arrête et la force restante est rendue
  return++q.n<LIFE&&q.f>=1}
 
 /* Une expansion, pixel par pixel : à chaque cycle, la base choisie prend, UNE case à la fois, la case libre du
-   front la plus proche du point touché. Sans résistance : chaque pixel coûte « ec ». Seule la vitesse dépend de la base. */
+   front la plus proche du point touché. Sans résistance : chaque pixel coûte « ec » et s’ajoute à la valeur de la base.
+   La vitesse dépend de la mise de la base. */
 function spread(d,g,q){
  const b=d.b[q.s];if(!b||b.dm)return false;
  const e=ec(b),ok=j=>g[j]==='.',fr=front(g,q,ok);
@@ -185,7 +226,7 @@ function spread(d,g,q){
   if(q.f<e)return false;
   const j=fr.take(fr.best());
   if(!ok(j))continue;
-  q.f-=e;g[j]=q.s;
+  q.f-=e;b.s+=e;g[j]=q.s;
   for(const m of nb(j))fr.add(m)}
  return++q.n<LIFE&&q.f>=e}
 
@@ -202,9 +243,9 @@ function sim(d){
   const k=Math.ceil(T.length/(DMT+1-b.dm));   // quatre cycles, un quart des pixels à chaque fois
   for(let i=0;i<k&&i<T.length;i++)g[T[i][1]]='.';
   if(k>=T.length)delete B[id];else b.dm++}
- /* base détruite si l’ennemi tient plus de la moitié de son cœur */
+ /* base détruite si l’ennemi tient plus de la moitié des pixels de son cœur (son disque de départ) */
  for(const id in B){const b=B[id];if(b.dm)continue;let foe=0,all=0,who;
-  for(let y=b.y-3;y<=b.y+3;y++)for(let x=b.x-3;x<=b.x+3;x++){if(x<0||y<0||x>=W||y>=H)continue;all++;const v=B[g[y*W+x]];if(v&&v.o!==b.o){foe++;who=v.o}}
+  for(const j of dcells(b)){all++;const v=B[g[j]];if(v&&v.o!==b.o){foe++;who=v.o}}
   if(foe>all/2){d.w[who]=(d.w[who]||0)+Math.floor(b.s/2);delete B[id];
    for(let j=0;j<N;j++)if(g[j]===id)g[j]='.';
    d.att=d.att.filter(q=>{if(q.t!==id&&q.s!==id)return true;d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f);return false})}
@@ -413,7 +454,7 @@ function listen(){
 const pips=(n,col)=>`<div class="pips" style="--c:${col}">${Array.from({length:LVL},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`,
 steps=(L,cur)=>`<ol class="steps">${L.map((t,i)=>`<li class="${i<cur?'done':i===cur?'now':''}"><i>${i<cur?'✓':i+1}</i>${t}</li>`).join('')}</ol>`,
 chipsHTML=l=>l.map(([t,v])=>`<button data-a="setv" data-v="${v}">${t}</button>`).join(''),
-moneyChips=()=>chipsHTML([[K(1e3),1e3],[K(1e4),1e4],[K(1e5),1e5],[K(1e6),1e6],['Max','max']]);
+moneyChips=()=>chipsHTML([[K(1e3),1e3],[K(1e4),1e4],[K(1e5),1e5],[K(1e6),1e6],[K(1e7),1e7],['Max','max']]);
 
 function hud(){
  dirty=1;
@@ -454,7 +495,7 @@ function hud(){
   body=`<div class="tiles">
     <button class="tile exp" data-a="go" data-v="grow"${dying?' disabled':''}><span class="tic">${I.exp}</span><b>Étendre</b><small>Choisir une zone sur la carte, sans limite de portée</small></button>
     <button class="tile atk" data-a="go" data-v="atk"${dying||!foes.length?' disabled':''}><span class="tic">${I.atk}</span><b>Attaquer</b><small>${foes.length?foes.length+' base'+(foes.length>1?'s':'')+' ennemie'+(foes.length>1?'s':'')+' au contact':'Aucun contact ennemi'}</small></button></div>
-   <div class="st"><span>Expansion <b>×${x1(gw(b))}</b></span><span>Puissance <b>×${x1(pw(b))}</b></span><span>Pixel <b>${f(ec(b))}</b></span></div>
+   <div class="st"><span>Expansion <b>×${x1(gw(b))}</b></span><span>Puissance <b>×${x1(pw(b))}</b></span><span>Pixel <b>${f(ec(b))}</b></span><span>Cœur <b>${dcells(b).length} px</b></span></div>
    <div class="sec"><span class="lab">Améliorations</span>${line('a',I.sw,'Attaque',ATKC,aL(b),ATK(b))}${line('d',I.sh,'Défense',DEFC,dL(b),DEF(b))}</div>
    ${del}`;
  }else if(k==='pick'){
@@ -486,7 +527,7 @@ function hud(){
    ${ownIds.length>1?`<div class="sec"><span class="lab">Base qui s’étend</span><div class="picks">${ownIds.map(id=>{const p=pathLen(G,id,tgt.x,tgt.y);
      return pickb(id,tgt.src===id,'src',p<Infinity?'chemin '+p+' px':'bloqué',p===Infinity)}).join('')}</div></div>`:''}
    <small>Le territoire avance <b>un pixel à la fois</b> depuis la base jusqu’au point choisi, puis remplit la zone autour de lui (rayon ≈ ${x1(Math.sqrt(zone/Math.PI))} cases). Chaque pixel coûte <b>${f(e_)}</b> ; ce qui n’est pas utilisé vous est rendu.</small>`;
-  am={lab:'Montant à investir',chips:pl<Infinity?chipsHTML([...[20,60,150,400].map(z=>['≈ '+z+' px',Math.ceil((pl+z)*e_)]),['Max','max']]):chipsHTML([['Max','max']])};
+  am={lab:'Montant à investir',chips:pl<Infinity?chipsHTML([...[10,25,60,150].map(z=>['≈ '+z+' px',Math.ceil((pl+z)*e_)]),['Max','max']]):chipsHTML([['Max','max']])};
   cta=`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go" data-a="exp"${err?' disabled':''}>Étendre pour ${f(n)}</button>`;
   hint='Zone choisie · touchez ailleurs pour la déplacer';
  }else if(k==='foe'){
@@ -502,18 +543,18 @@ function hud(){
    ${ids.length?`<div class="sec"><span class="lab">Base qui attaque</span><div class="picks">${ids.map(id=>pickb(id,tgt.src===id,'src','Att. ×'+x1(ATK(B[id]))+' · '+Math.round(odds(B[id],v)*100)+' %')).join('')}</div></div>`:''}
    ${a?`<div class="vs"><div><small>Force de votre base</small><b style="color:${ATKC}">×${x1(ATK(a)*pw(a))}</b></div><div><small>Force de la cible</small><b style="color:${DEFC}">×${x1(DEF(v)*pw(v))}</b></div></div>
    <div><div class="mh"><small>Chance de capture par pixel</small><b>${Math.round(pr*100)} %</b></div><div class="meter"><i style="width:${pr*100}%"></i></div></div>
-   <small>Avec ${f(n)} : environ <b>${f(n*pr/cst)} pixels</b> conquis, un par un, en partant de votre front vers le point touché. Le cœur de la base résiste jusqu’à 3 fois plus que ses bords.</small>`:''}`;
+   <small>Avec ${f(n)} : environ <b>${f(n*pr/cst)} pixels</b> conquis, un par un, en partant de votre front vers le point touché. Un pixel du cœur coûte ${x1(tc(v,v.y*W+v.x)/pcost(v))} fois plus qu’un pixel de bord et se prend ${CSLOW} fois plus lentement.</small>`:''}`;
   am=ids.length?{lab:'Force de l’assaut',chips:moneyChips()}:null;
   cta=`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go atk" data-a="atk"${a&&!err?'':' disabled'}>${a?'Lancer l’assaut pour '+f(n):'Choisissez la base qui attaque'}</button>`;
   hint='Cible choisie · touchez ailleurs pour la déplacer';
  }else if(k==='bpick'||k==='new'){
-  const placed=k==='new',fb={i:Math.max(n,MIN)},err=placed?(buildErr(G,me,tgt.x,tgt.y,n)||(n>S.bal?'Solde insuffisant.':'')):'';
+  const placed=k==='new',fb={i:Math.max(n,MIN)},dn=dcells({x:60,y:60,i:fb.i}).length,err=placed?(buildErr(G,me,tgt.x,tgt.y,n)||(n>S.bal?'Solde insuffisant.':'')):'';
   if(placed)tgt.err=err;
   head=`<div class="ch"><i class="dot" style="background:${PAL[m].m}"></i><h3>Construire une base<small>${NOMS[tier(fb.i)]}</small></h3>${xb}</div>`;
   body=`${steps(['Lieu','Montant'],placed?1:0)}
    ${placed?'':'<p class="lead">Touchez la carte à l’endroit où vous voulez <b>poser votre base</b>.</p>'}
    <div class="kv"><div><small>Expansion</small><b>×${x1(gw(fb))}</b></div><div><small>Puissance</small><b>×${x1(pw(fb))}</b></div><div><small>Pixel</small><b>${f(ec(fb))}</b></div></div>
-   <small>La base apparaît toujours comme un petit disque d’environ 37 pixels, quelle que soit la mise. L’investissement fixe sa <b>vitesse d’expansion</b>, sa <b>puissance</b> au combat et le <b>prix de ses pixels</b>. ${nm}/${MAX} bases · 9 cases minimum entre deux bases.</small>`;
+   <small>La base apparaît comme un petit disque de <b>${dn} pixels</b> (${dcells({x:60,y:60,i:MIN}).length} pour ${f(MIN)}, ${dcells({x:60,y:60,i:1e9}).length} pour 1 milliard) : c’est aussi son <b>cœur</b>. L’investissement fixe sa <b>vitesse</b>, sa <b>puissance</b>, le <b>prix de ses pixels</b> et le coût de ses améliorations. ${nm}/${MAX} bases · ${DMIN} cases minimum entre deux bases.</small>`;
   am={lab:'Investissement de la base',chips:moneyChips()};
   cta=`${err?`<div class="warn">${err}</div>`:''}<button class="go" data-a="build"${placed&&!err?'':' disabled'}>${placed?'Construire pour '+f(n):'Choisissez un emplacement'}</button>`;
   hint=placed?'Touchez ailleurs pour déplacer la base':'Touchez la carte pour placer votre base';
@@ -543,16 +584,16 @@ async function act(n,fn,ok){
  busy=0;hud();
 }
 
-/* montant proposé quand on choisit une zone : le chemin + une zone de 40 pixels (modeste, ajustable) */
+/* montant proposé quand on choisit une zone : le chemin + une zone de 16 pixels (modeste, ajustable) */
 const defGrow=(s,x,y)=>{const b=G.b[s],pl=pathLen(G,s,x,y);if(!b||pl===Infinity)return;
- let v=Math.ceil((pl+40)*ec(b));if(v>S.bal&&S.bal>=needG(b,pl))v=Math.floor(S.bal);$('#am').value=v};
+ let v=Math.ceil((pl+16)*ec(b));if(v>S.bal&&S.bal>=needG(b,pl))v=Math.floor(S.bal);$('#am').value=v};
 
 /* ───── Toucher la carte ─────
    Le terrain libre ne propose plus de poser une base : tout passe par le menu (Étendre, Attaquer, Construire). */
 cv.onclick=ev=>{
  const r=cv.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top,{s,ox,oy,u}=geo,me=ME_(),B=G.b;
  const x=Math.floor((px-ox)/s),y=Math.floor((py-oy)/s),k=tgt?tgt.k:'',inMap=x>=0&&y>=0&&x<W&&y<H;
- let hit=null,hd=Math.max(20,22*u);
+ let hit=null,hd=Math.max(12,16*u);
  for(const id in B){const b=B[id],d=Math.hypot(ox+(b.x+.5)*s-px,oy+(b.y+.5)*s-py);if(d<=hd){hd=d;hit=id}}
  if(!hit&&!inMap)return;
  const cid=hit||G.g[y*W+x],base=B[cid]||null,X=hit?base.x:x,Y=hit?base.y:y,kind=!base?'free':base.o===me?'own':'foe';
@@ -630,17 +671,29 @@ $('#am').oninput=()=>hud();
 /* ═════════ PAGE D’AIDE ═════════ */
 const helpHTML=()=>{
  const rows=[1e3,1e4,1e5,1e6,1e7,1e8,1e9].map(v=>{const b={i:v};
-  return`<tr><td>${f(v)}</td><td>${NOMS[tier(v)]}</td><td>×${x1(gw(b))}</td><td>×${x1(pw(b))}</td><td>${f(ec(b))}</td></tr>`}).join('');
- const lv_=Array.from({length:LVL},(_,i)=>`${i+1} : ×${x1(mul(i+1))}`).join(' · ');
+  return`<tr><td>${f(v)}</td><td>${NOMS[tier(v)]}</td><td>${dcells({x:60,y:60,i:v}).length}</td><td>×${x1(gw(b))}</td><td>×${x1(pw(b))}</td><td>${f(ec(b))}</td></tr>`}).join('');
+ const lrows=Array.from({length:LVL-1},(_,i)=>{const c=UP0*UPG**i;
+  return`<tr><td>${i+1} → ${i+2}</td><td>×${x1(mul(i+2))}</td><td>${x1(c*100)} %</td><td>${x1(c*UDEF*100)} %</td></tr>`}).join('');
+ const tot=Array.from({length:LVL-1},(_,i)=>UP0*UPG**i).reduce((a,b)=>a+b,0);
  return`
 <h3>Le principe</h3>
 <p>Deux joueurs (bleu et rouge) se disputent une carte de ${W} × ${H} pixels. Vous dépensez votre <b>solde</b> pour poser des bases, agrandir votre territoire, améliorer vos bases et conquérir celles de l’adversaire. La barre du haut donne la part de la carte tenue par chacun ; votre couleur est celle du pourcentage de gauche. Tout est en temps réel et chaque action est visible par les deux joueurs.</p>
 <p>Tout est payé <b>d’avance</b>. L’argent d’une attaque ou d’une expansion devient de la « force » : ce qui n’est pas utilisé vous est <b>restitué</b> automatiquement (message « Force restituée »).</p>
 
+<h3>Tout dépend de l’argent investi dans chaque base</h3>
+<p>Chaque base a sa propre <b>mise</b>. Tout ce qu’elle peut faire en découle par des formules fixes : chaque investissement a donc un effet prévisible. Quand on <b>multiplie la mise par 10</b> :</p>
+<ul>
+<li>la <b>puissance</b> est multipliée par ${x1(10**.3)} ;</li>
+<li>la <b>vitesse</b> (pixels par cycle) augmente de ${Math.round((10**.1-1)*100)} % ;</li>
+<li>le <b>prix d’un pixel</b> est multiplié par 10 (un pixel coûte 1/${QPX} de la mise) ;</li>
+<li>le <b>coût de chaque niveau d’amélioration</b> est multiplié par 10 (il est proportionnel à la mise).</li>
+</ul>
+<p>Les petites bases étendent le territoire à bas prix, mais leurs pixels sont fragiles. Les grosses bases sont puissantes et rapides, mais chaque pixel coûte cher.</p>
+
 <h3>Lire la carte</h3>
 <ul>
 <li><b>Gris</b> : terrain libre. <b>Bleu / rouge</b> : territoires des joueurs.</li>
-<li><b>Trait fin clair</b> : bord d’un territoire. <b>Trait blanc épais</b> : front entre les deux camps. <b>Trait jaune</b> : limite entre deux de vos bases.</li>
+<li><b>Trait clair de 2 px</b> : bord d’un territoire. <b>Trait blanc épais</b> : front entre les deux camps. <b>Trait jaune</b> : limite entre deux de vos bases.</li>
 <li><b>Emblème d’une base</b> : sa forme indique son palier (${NOMS.join(', ')}). Les <b>pointes orange</b> sont les niveaux d’attaque, les <b>arcs clairs</b> les niveaux de défense. Les deux pastilles du bas affichent ces niveaux en chiffres.</li>
 <li><b>Viseur avec anneau</b> : un ordre en cours (assaut ou expansion). L’anneau se vide à mesure que la force est consommée.</li>
 </ul>
@@ -657,21 +710,22 @@ const helpHTML=()=>{
 </ul>
 
 <h3>1. Poser une base</h3>
-<p>Payez au moins <b>${f(MIN)}</b>. Quelle que soit la somme, la base apparaît comme un <b>petit disque d’environ 37 pixels</b> : elle ne grandit pas toute seule. La somme investie détermine ses qualités permanentes :</p>
-<table><tr><th>Mise</th><th>Palier</th><th>Vitesse</th><th>Puissance</th><th>Coût/pixel</th></tr>${rows}</table>
+<p>Payez au moins <b>${f(MIN)}</b>. La base apparaît comme un <b>petit disque de pixels dont la taille dépend de la mise</b> (colonne « Cœur » du tableau) ; elle ne grandit pas toute seule. Ce disque est aussi son <b>cœur</b> : c’est lui qu’il faut conquérir pour la faire tomber. La mise fixe ses qualités permanentes :</p>
+<table><tr><th>Mise</th><th>Palier</th><th>Cœur (px)</th><th>Vitesse</th><th>Puissance</th><th>Coût/pixel</th></tr>${rows}</table>
 <ul>
-<li><b>Vitesse</b> : rapidité des expansions.</li>
+<li><b>Vitesse</b> : rapidité des expansions et des assauts.</li>
 <li><b>Puissance</b> : multiplie la force d’attaque et de défense de la base.</li>
-<li><b>Coût/pixel</b> : prix d’un pixel de terrain libre quand cette base s’étend.</li>
+<li><b>Coût/pixel</b> : prix d’un pixel de terrain libre quand cette base s’étend ; c’est aussi la référence du prix pour lui prendre ses pixels.</li>
 </ul>
-<p>Conditions : ${MAX} bases maximum par joueur (${IDS.length} sur la carte), au moins <b>9 cases</b> entre deux bases, et pas à moins de 4,5 cases d’un territoire ennemi.</p>
+<p>Conditions : ${MAX} bases maximum par joueur (${IDS.length} sur la carte), au moins <b>${DMIN} cases</b> entre deux bases, et pas à moins de ${FOE} cases d’un territoire ennemi.</p>
 
 <h3>2. Étendre son territoire</h3>
 <p>Il n’y a <b>aucune limite de portée</b> : vous pouvez vous étendre n’importe où sur le terrain libre, aussi loin que vous voulez de la base choisie, tant qu’aucun territoire ne bloque le chemin.</p>
 <ul>
 <li>L’expansion avance <b>un pixel à la fois</b>. Elle ne s’occupe <b>que de la zone que vous avez choisie</b> : d’abord un chemin d’un pixel de large qui part de la base et file jusqu’au point touché, puis la zone se remplit en cercle autour de ce point. Rien ne pousse ailleurs.</li>
-<li>Chaque pixel coûte le « coût/pixel » du tableau, <b>chemin compris</b>. Plus le point est loin, plus le chemin coûte. Le menu affiche la distance, la longueur du chemin et la taille de la zone obtenue pour la somme saisie.</li>
-<li>La mise minimale est celle qui permet d’atteindre le point plus une petite zone. Les puces proposent des zones de 20, 60, 150 ou 400 pixels. Plus vous investissez, plus la zone autour du point est grande.</li>
+<li>Chaque pixel coûte le « coût/pixel » du tableau, <b>chemin compris</b> : 100 pixels représentent ${Math.round(100/QPX*100)} % de la mise de la base. Plus le point est loin, plus le chemin coûte. Le menu affiche la distance, la longueur du chemin et la taille de la zone obtenue pour la somme saisie.</li>
+<li>Les pixels payés s’ajoutent à la <b>valeur</b> de la base : un grand territoire rend sa base plus chère à détruire (et plus rentable pour celui qui y parvient).</li>
+<li>La mise minimale est celle qui permet d’atteindre le point plus une petite zone. Les puces proposent des zones de 10, 25, 60 ou 150 pixels. Plus vous investissez, plus la zone autour du point est grande.</li>
 <li>Plusieurs bases peuvent atteindre le même point : le menu indique la longueur du chemin de chacune, choisissez la plus proche. Une base dont le chemin est bloqué est grisée.</li>
 <li>Le chemin contourne les territoires ennemis et les autres obstacles, mais ne les traverse jamais.</li>
 <li>${MAXQ} expansions maximum en même temps. Un ordre s’arrête quand la force est épuisée, quand il n’y a plus de place, ou au bout de ${Math.round(LIFE*TICK/60000)} minutes environ ; le reste est rendu. Une base plus rapide avance plus vite.</li>
@@ -681,30 +735,32 @@ const helpHTML=()=>{
 <p>Deux territoires qui se touchent <b>ne se combattent jamais seuls</b> : la frontière est un cessez-le-feu permanent. Seul un assaut payant fait avancer le front.</p>
 
 <h3>4. Attaquer</h3>
-<p>Choisissez la <b>base qui attaque</b> (son territoire doit toucher la base visée : ses niveaux et sa puissance décident du combat), puis touchez la zone ennemie à conquérir. Fixez la force engagée (minimum affiché) et lancez l’assaut.</p>
+<p>Choisissez la <b>base qui attaque</b> (son territoire doit toucher la base visée : sa mise, sa puissance et ses niveaux décident du combat), puis touchez la zone ennemie à conquérir. Fixez la force engagée (minimum affiché : ${FMIN} tentatives sur la cible, au moins ${f(MIN)}) et lancez l’assaut.</p>
 <ul>
 <li>L’assaut avance <b>un pixel à la fois</b> et <b>uniquement vers le point touché</b> : un chemin à travers le territoire ennemi, puis la zone autour du point. Visez donc l’endroit à conquérir.</li>
-<li>Chaque tentative consomme de la force, que l’on réussisse ou non (en cas d’échec la même case est retentée). Le <b>cœur</b> d’une base coûte jusqu’à 3 fois plus que sa périphérie.</li>
+<li>Chaque tentative consomme de la force, que l’on réussisse ou non (en cas d’échec la même case est retentée). Un pixel ordinaire coûte ${KP} fois le coût/pixel de la base visée. Un pixel du <b>cœur</b> coûte davantage (le menu l’indique) : ${Math.round(TCOR*100)} % de la valeur de la base, répartis sur les pixels à tenir, et il se prend ${CSLOW} fois plus lentement.</li>
 <li>Une tentative réussit avec la probabilité <b>r / (1 + r)</b>, où <b>r = (attaque × puissance de la base attaquante) ÷ (défense × puissance de la base visée)</b>. À forces égales, c’est une chance sur deux.</li>
-<li>Les pixels capturés deviennent des pixels de la base attaquante.</li>
+<li>Faire tomber une base à chances égales coûte environ ${x1(2*TCOR)} fois sa valeur et ne rapporte que la moitié : un assaut n’est rentable qu’au-delà de ${Math.round(2*TCOR*100)} % de chances par pixel, grâce à vos niveaux ou à votre puissance. Les mêmes proportions valent de 1 000 à plusieurs milliards.</li>
+<li>Les pixels capturés deviennent des pixels de la base attaquante. L’assaut s’arrête dès que la base tombe.</li>
 <li>${MAXQ} assauts maximum en même temps. Le reste de la force est rendu à la fin ou au rappel de l’assaut.</li>
 </ul>
 
 <h3>5. Attaque, défense et puissance</h3>
-<p>Dans le menu d’une de vos bases, vous pouvez améliorer l’<b>attaque</b> et la <b>défense</b> du niveau 1 au niveau ${LVL}. Multiplicateurs : ${lv_}.</p>
+<p>Dans le menu d’une de vos bases, vous pouvez améliorer l’<b>attaque</b> et la <b>défense</b> du niveau 1 au niveau ${LVL}. Le multiplicateur monte de ×1 à ×${MM}. Chaque niveau coûte un pourcentage de la <b>mise de la base</b> (donc proportionnel à son investissement), ${x1(UPG)} fois plus que le précédent :</p>
+<table><tr><th>Niveau</th><th>Multiplicateur</th><th>Coût attaque</th><th>Coût défense</th></tr>${lrows}</table>
 <ul>
-<li>Le niveau suivant coûte <b>30 %</b> (attaque) ou <b>25 %</b> (défense) de la mise initiale de la base, multiplié par le niveau actuel : les derniers niveaux sont chers.</li>
-<li>Attaque et défense de niveaux égaux s’annulent : ce sont l’argent investi et les niveaux relatifs qui font la différence.</li>
-<li>Chaque amélioration augmente la <b>valeur</b> de la base (mise + améliorations), donc ce que l’ennemi gagne s’il la détruit.</li>
+<li>Monter une piste au niveau ${LVL} coûte <b>${x1(tot*100)} %</b> de la mise (attaque) ou ${x1(tot*UDEF*100)} % (défense). Les premiers niveaux sont très rentables ; au-delà du niveau 7, la même somme investie dans une base plus grosse rapporterait davantage : les derniers niveaux sont réservés aux bases de première ligne.</li>
+<li>Attaque et défense de niveaux égaux s’annulent : ce sont la mise et les niveaux relatifs qui font la différence. À niveaux égaux, une base dix fois plus investie gagne ${Math.round(100*10**.3/(1+10**.3))} % des tentatives.</li>
+<li>Chaque amélioration augmente la <b>valeur</b> de la base (mise + améliorations + pixels payés), donc ce que l’ennemi gagne s’il la détruit.</li>
 </ul>
 
 <h3>6. La chute d’une base</h3>
-<p>Une base tombe quand l’ennemi tient <b>plus de la moitié de son cœur</b> (le carré de 7 × 7 pixels autour de son centre). Elle disparaît avec son territoire et l’attaquant gagne <b>la moitié de sa valeur</b>. Les ordres qui la concernaient sont annulés et leur force est rendue.</p>
+<p>Une base tombe quand l’ennemi tient <b>plus de la moitié des pixels de son cœur</b> (son disque de départ, qui ne grandit jamais). Elle disparaît avec tout son territoire et l’attaquant gagne <b>la moitié de sa valeur</b> : mise, améliorations et pixels payés. Les ordres qui la concernaient sont annulés et leur force est rendue.</p>
 
 <h3>7. Supprimer une base</h3>
 <p>Dans le menu d’une de vos bases, « Supprimer cette base » (avec confirmation) lance un <b>démantèlement</b> : les pixels disparaissent progressivement, de l’extérieur vers le centre, puis la base s’efface. Le terrain redevient libre.</p>
 <ul>
-<li><b>Aucun remboursement</b> de la mise ni des améliorations.</li>
+<li><b>Aucun remboursement</b> de la mise, des améliorations ni des pixels.</li>
 <li>Les assauts et expansions lancés depuis cette base sont annulés et leur force vous est rendue.</li>
 <li>Impossible tant que la base est attaquée. Une base en démantèlement ne peut plus ni agir ni être attaquée.</li>
 <li>Cela libère un emplacement (limite de ${MAX} bases) et de la place pour reconstruire ailleurs.</li>
@@ -715,13 +771,13 @@ const helpHTML=()=>{
 
 <h3>Récapitulatif des limites</h3>
 <ul>
-<li>${MAX} bases par joueur, 9 cases minimum entre deux bases, mise minimale ${f(MIN)}.</li>
+<li>${MAX} bases par joueur, ${DMIN} cases minimum entre deux bases, mise minimale ${f(MIN)}.</li>
 <li>${MAXQ} assauts et ${MAXQ} expansions simultanés.</li>
 <li>Aucune limite de distance pour s’étendre, mais le chemin doit être libre.</li>
 <li>Une base en démantèlement ne peut plus être améliorée.</li>
 </ul>
 
-<div class="tip"><b>Conseils.</b> Une grosse mise donne une base rapide et puissante : c’est l’investissement le plus rentable pour une base clé. Pour atteindre un point lointain, partez de la base la plus proche : le chemin est la partie la plus chère. Améliorez l’attaque des bases en première ligne et choisissez-les pour vos assauts. Visez le cœur d’une base ennemie : c’est lui qui décide de sa chute. Rappelez un assaut qui s’enlise pour récupérer la force restante. Gardez toujours un peu de solde pour réagir à une attaque.</div>`};
+<div class="tip"><b>Conseils.</b> Les petites bases étendent à bas prix, mais leurs pixels sont faciles à prendre ; une grosse mise donne une base puissante, rapide et chère à détruire. Montez l’attaque des bases de première ligne et choisissez-les pour vos assauts : sans net avantage, attaquer coûte plus que cela ne rapporte. Visez le cœur d’une base ennemie : c’est lui qui décide de sa chute. Pour atteindre un point lointain, partez de la base la plus proche : le chemin est la partie la plus chère. Rappelez un assaut qui s’enlise pour récupérer la force restante, et gardez toujours un peu de solde pour réagir à une attaque.</div>`};
 $('#hb').innerHTML=helpHTML();
 const showHelp=on=>{$('#help').hidden=!on;if(on)$('#hb').scrollTop=0};
 $('#hq').onclick=()=>showHelp(1);$('#hx').onclick=()=>showHelp(0);
@@ -766,7 +822,7 @@ function draw(){
  const dp=window.devicePixelRatio||1;
  if(cv.width!==Math.round(w*dp)||cv.height!==Math.round(h*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp)}
  c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,w,h);
- const s=Math.min(w/W,h/H),ox=(w-W*s)/2,oy=(h-H*s)/2,u=Math.max(.75,Math.min(1.5,s/6));
+ const s=Math.min(w/W,h/H),ox=(w-W*s)/2,oy=(h-H*s)/2,u=Math.max(.6,Math.min(1.5,s/6));
  geo={s,ox,oy,u};
  const B=G.b,me=ME_(),m=mine(),X=x=>ox+x*s,Y=y=>oy+y*s,now=performance.now();
 
@@ -786,9 +842,9 @@ function draw(){
  /* terrain et territoires : couleurs fixes */
  c.save();rr(ox,oy,W*s,H*s,Math.min(16,s*2.5));c.clip();
  const bg=c.createLinearGradient(0,oy,0,oy+H*s);bg.addColorStop(0,'#252f4d');bg.addColorStop(1,'#161d33');c.fillStyle=bg;c.fillRect(ox,oy,W*s,H*s);
- c.strokeStyle='rgba(255,255,255,.04)';c.lineWidth=1;c.beginPath();
- for(let x=1;x<W;x++){c.moveTo(X(x),oy);c.lineTo(X(x),oy+H*s)}for(let y=1;y<H;y++){c.moveTo(ox,Y(y));c.lineTo(ox+W*s,Y(y))}c.stroke();
- const gp=s>5?1:.5;let last=-1;
+ if(s>=4){c.strokeStyle='rgba(255,255,255,.04)';c.lineWidth=1;c.beginPath();
+  for(let x=1;x<W;x++){c.moveTo(X(x),oy);c.lineTo(X(x),oy+H*s)}for(let y=1;y<H;y++){c.moveTo(ox,Y(y));c.lineTo(ox+W*s,Y(y))}c.stroke()}
+ const gp=s>7?1:s>3.5?.5:0;let last=-1;
  for(let i=0;i<N;i++){const b=B[g[i]];if(!b)continue;const x=X(i%W),y=Y(i/W|0);
   if(ani&&pt[i]&&now>=pt[i]&&now<pt[i]+PD){
    /* pixel qui apparaît : il s’allume, grossit, puis se stabilise */
@@ -812,9 +868,9 @@ function draw(){
    const v=B[g[j]];if(!a&&!v)continue;
    const P=a&&v?(a.o===v.o?pY:pF):pR;
    if(t===0){P.moveTo(X(x+1),Y(y));P.lineTo(X(x+1),Y(y+1))}else{P.moveTo(X(x),Y(y+1));P.lineTo(X(x+1),Y(y+1))}}}
- c.lineWidth=1;c.strokeStyle='rgba(255,255,255,.22)';c.stroke(pR);
- c.lineWidth=Math.max(1.4,s*.22);c.strokeStyle='rgba(255,255,255,.75)';c.stroke(pF);
- c.lineWidth=Math.max(1.8,s*.3);c.strokeStyle=GOLD;c.lineCap='square';c.stroke(pY);c.lineCap='butt';
+ c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.22)';c.stroke(pR);                       /* bord du territoire (se dessine pendant une expansion) : 2 px */
+ c.lineWidth=Math.max(2.6,s*.3);c.strokeStyle='rgba(255,255,255,.75)';c.stroke(pF);
+ c.lineWidth=Math.max(3,s*.34);c.strokeStyle=GOLD;c.lineCap='square';c.stroke(pY);c.lineCap='butt';
 
  /* aperçu de la zone d’expansion : cercle autour du point choisi (taille = ce que le montant permet) */
  if(tgt&&tgt.k==='grow'&&isFinite(tgt.pl)&&tgt.zone>0){
@@ -833,7 +889,7 @@ function draw(){
 
  /* aperçu de construction : le petit disque de départ, tel qu’il apparaîtra */
  if(tgt&&tgt.k==='new'){const n=Math.max(amt(),MIN),ok=!tgt.err,x=X(tgt.x+.5),y=Y(tgt.y+.5);
-  c.beginPath();c.arc(x,y,R0*s,0,TAU);c.fillStyle=ok?PAL[m].g:'rgba(255,107,107,.14)';c.fill();
+  c.beginPath();c.arc(x,y,rb(n)*s,0,TAU);c.fillStyle=ok?PAL[m].g:'rgba(255,107,107,.14)';c.fill();
   c.setLineDash([6,5]);c.lineWidth=1.5;c.strokeStyle=ok?PAL[m].l:'#ff6b6b';c.stroke();c.setLineDash([]);
   emblem({o:me,c:m,x:tgt.x,y:tgt.y,i:n,a:0,d:0},{ghost:1})}
 
@@ -847,7 +903,7 @@ function draw(){
  /* survol (souris) : où vous allez toucher */
  if(hv&&tgt&&((tgt.k==='aim'&&tgt.act==='grow')||tgt.k==='grow'||tgt.k==='bpick'||tgt.k==='new')){
   const x=X(hv.x+.5),y=Y(hv.y+.5);
-  if(tgt.k==='bpick'||tgt.k==='new'){c.beginPath();c.arc(x,y,R0*s,0,TAU);c.fillStyle='rgba(255,255,255,.07)';c.fill();c.setLineDash([4,4]);c.lineWidth=1.2;c.strokeStyle='rgba(255,255,255,.5)';c.stroke();c.setLineDash([])}
+  if(tgt.k==='bpick'||tgt.k==='new'){c.beginPath();c.arc(x,y,rb(Math.max(amt(),MIN))*s,0,TAU);c.fillStyle='rgba(255,255,255,.07)';c.fill();c.setLineDash([4,4]);c.lineWidth=1.2;c.strokeStyle='rgba(255,255,255,.5)';c.stroke();c.setLineDash([])}
   else{c.beginPath();c.arc(x,y,5*u,0,TAU);c.lineWidth=1.5;c.strokeStyle='rgba(255,255,255,.6)';c.stroke()}}
 
  for(const id in B)emblem(B[id],{sel:sel.has(id),cand:cand.has(id),dying:!!B[id].dm});
