@@ -21,6 +21,10 @@
    · Le territoire ne grandit jamais seul. Une expansion peut viser n’importe quel point libre, aussi loin que l’on veut :
      les pixels apparaissent UN PAR UN, d’abord en chemin depuis la base jusqu’au point touché, puis en zone autour de
      ce point, et nulle part ailleurs. Le chemin est payé comme le reste (un pixel = « coût/pixel » de la base).
+   · « Agrandir » : au lieu de viser un point, on fait grandir TOUT LE TERRITOIRE d’une base tout autour d’elle, couche après
+     couche (une couche = une case d’épaisseur, terrain libre uniquement, les voisins sont contournés). Le prix est celui
+     des pixels réellement ajoutés : (pixels du pourtour) × (mise ÷ 250). Il croît donc avec la taille du territoire
+     (pourtour plus long) et avec l’argent investi dans la base (pixel plus cher). Ce qui n’est pas utilisé est rendu.
    · Deux territoires qui se touchent ne se combattent jamais seuls : la frontière est un cessez-le-feu.
      Pour conquérir, on choisit la base qui attaque (elle doit toucher la cible), on touche une zone ennemie et on paie
      un assaut (l’argent devient de la « force »). Les pixels sont pris un par un, vers le point touché uniquement.
@@ -47,6 +51,8 @@ UDEF=.85,    // la défense coûte 15 % de moins que l’attaque
 LIFE=240,    // durée maximale d’un ordre, en cycles de calcul
 TICK=1500,   // durée d’un cycle de calcul (ms) : c’est le réglage global de la vitesse des pixels
 DMT=4,       // un démantèlement dure DMT cycles
+RMAXL=60,    // épaisseur maximale (en couches) prise en compte par un agrandissement
+RGS=3,       // un agrandissement avance sur tout le pourtour : RGS fois plus de pixels par cycle qu’une expansion ciblée
 IDS='abcdefghijklmnopqrst',
 NOMS=['Avant-poste','Bastion','Citadelle','Forteresse','Palais impérial'];
 const f=n=>Math.floor(n).toLocaleString('fr-FR'),
@@ -76,6 +82,12 @@ fallen=(B,g,v)=>{let foe=0,all=0;for(const j of dcells(v)){all++;const w=B[g[j]]
 minF=(v,j)=>Math.max(MIN,Math.ceil(FMIN*tc(v,j))),
 /* mise minimale d’une expansion = chemin jusqu’au point visé + une petite zone */
 needG=(b,pl)=>Math.ceil((pl+6)*ec(b)),
+/* ordres de croissance (expansion ciblée « g » ou agrandissement tout autour « r ») et ordres d’assaut */
+isE=q=>q.k==='g'||q.k==='r',isA=q=>!isE(q),
+/* agrandissement : mise minimale = une couche complète ; nombre de couches (fractionnaire) que px pixels permettent */
+needR=(b,P)=>Math.ceil(P.cum[1]*ec(b)),
+layersFor=(P,px)=>{let k=0;while(k+1<P.cum.length&&P.cum[k+1]<=px)k++;
+ return k+1<P.cum.length?k+(px-P.cum[k])/(P.cum[k+1]-P.cum[k]):k},
 nb=j=>{const x=j%W,r=[];if(x<W-1)r.push(j+1);if(x)r.push(j-1);if(j<N-W)r.push(j+W);if(j>=W)r.push(j-W);return r},
 fresh=()=>({g:'.'.repeat(N),b:{},w:{},e:{},att:[],n:0,h:'',v:VER}),
 /* une sauvegarde d’une autre version des règles (autre carte, autres prix) est remplacée par une carte vierge :
@@ -128,6 +140,35 @@ function pathLen(d,s,x,y){
   for(const m of nb(j))if(D[m]<0&&g[m]==='.'){D[m]=D[j]+1;Q.push(m)}}
  return Infinity}
 
+/* ───── AGRANDISSEMENT : le territoire d’une base grandit tout autour, couche après couche ─────
+   On calcule la distance (en cases, une diagonale compte 1,41) de chaque case libre au territoire de la base s, en ne
+   passant QUE par du terrain libre : un territoire voisin ou un bord bloque la croissance, on le contourne.
+   Une case libre à la distance d appartient à la couche max(1, ⌈d − ½⌉) : couche 1 = les 8 cases qui touchent le territoire.
+   Retourne : cells = les cases libres atteignables, de la plus proche à la plus lointaine (un peu de hasard pour des
+   bords naturels, jamais assez pour qu’une case passe avant celle dont elle dépend) ;
+   cum[k] = nombre de cases libres comprises dans les k premières couches (cum[0]=0). */
+function ringPlan(g,s){
+ const D=new Float64Array(N).fill(Infinity),h=[],
+ push=(d,j)=>{let i=h.length;h.push(0);while(i){const p=(i-1)>>1;if(h[p][0]<=d)break;h[i]=h[p];i=p}h[i]=[d,j]},
+ pop=()=>{const t=h[0],l=h.pop();
+  if(h.length){let i=0;for(;;){let c=2*i+1;if(c>=h.length)break;if(c+1<h.length&&h[c+1][0]<h[c][0])c++;if(h[c][0]>=l[0])break;h[i]=h[c];i=c}h[i]=l}
+  return t},
+ out=[];
+ for(let j=0;j<N;j++)if(g[j]===s){D[j]=0;push(0,j)}
+ while(h.length){const[d,j]=pop();if(d>D[j])continue;if(d>RMAXL+.5)break;
+  if(g[j]==='.')out.push(j);
+  const x=j%W,y=j/W|0;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;
+   const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;
+   const m=Y*W+X;if(g[m]!=='.')continue;
+   if(dx&&dy){const a=g[y*W+X],b=g[Y*W+x];if(a!=='.'&&a!==s)continue;if(b!=='.'&&b!==s)continue}   /* pas de passage en biais entre deux obstacles */
+   const nd=d+(dx&&dy?1.4142:1);if(nd<D[m]){D[m]=nd;push(nd,m)}}}
+ const cnt=[0];
+ for(const j of out){const l=Math.max(1,Math.ceil(D[j]-.5));while(cnt.length<=l)cnt.push(0);cnt[l]++}
+ const cum=[0];for(let k=1;k<cnt.length;k++)cum.push(cum[k-1]+cnt[k]);
+ const cells=out.map(j=>[D[j]+Math.random()*.3,j]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+ return{cells,cum}}
+
 function buildErr(d,o,x,y,n){
  const B=d.b,L=Object.values(B),cell=B[d.g[y*W+x]];
  if(!(n>=MIN))return'Minimum '+f(MIN)+'.';
@@ -158,7 +199,7 @@ function upgrade(d,o,id,k,lvl){
 function scrap(d,o,id){
  const b=d.b[id];if(!b||b.o!==o)return'Base introuvable.';
  if(b.dm)return'Démantèlement déjà en cours.';
- if(d.att.some(q=>q.k!=='g'&&q.t===id))return'Impossible : cette base est attaquée.';
+ if(d.att.some(q=>isA(q)&&q.t===id))return'Impossible : cette base est attaquée.';
  d.att=d.att.filter(q=>{if(q.s!==id)return true;d.e[o]=(d.e[o]||0)+Math.floor(q.f);return false});
  b.dm=1;return''}
 
@@ -169,7 +210,7 @@ function expandErr(d,o,s,x,y,n){
  if(!b||b.o!==o)return'Choisissez la base qui s’étend.';
  if(b.dm)return'Cette base est en cours de démantèlement.';
  if(d.g[y*W+x]!=='.')return'Touchez une zone grise libre.';
- if(d.att.filter(q=>q.o===o&&q.k==='g').length>=MAXQ)return MAXQ+' expansions maximum en même temps.';
+ if(d.att.filter(q=>q.o===o&&isE(q)).length>=MAXQ)return MAXQ+' expansions maximum en même temps.';
  const pl=pathLen(d,s,x,y);
  if(pl===Infinity)return'Point inaccessible depuis cette base : un territoire bloque le chemin.';
  if(!(n>=needG(b,pl)))return'Mise minimale pour ce point : '+f(needG(b,pl))+' (chemin de '+pl+' pixels).';
@@ -178,6 +219,22 @@ function expand(d,o,c,s,x,y,n){
  const e=expandErr(d,o,s,x,y,n);if(e)return e;
  d.att.push({u:Math.random().toString(36).slice(2,8),o,c,k:'g',t:'',s,x,y,f:n,m:n,z:0,n:0});return''}
 
+/* agrandissement : la base s grandit tout autour d’elle. Le prix est celui des pixels réellement ajoutés :
+   (pixels du pourtour) × (coût/pixel de la base) → il croît avec la taille du territoire ET avec la mise de la base. */
+function ringErr(d,o,s,n,P){
+ const b=d.b[s];
+ if(!b||b.o!==o)return'Choisissez la base qui s’agrandit.';
+ if(b.dm)return'Cette base est en cours de démantèlement.';
+ if(d.att.filter(q=>q.o===o&&isE(q)).length>=MAXQ)return MAXQ+' expansions maximum en même temps.';
+ P=P||ringPlan(d.g,s);
+ if(!P.cells.length)return'Plus de terrain libre autour de cette base.';
+ if(!(n>=needR(b,P)))return'Mise minimale pour une couche : '+f(needR(b,P))+'.';
+ return''}
+function enlarge(d,o,c,s,n){
+ const e=ringErr(d,o,s,n);if(e)return e;
+ const b=d.b[s];   /* x,y : la base elle-même (l’ordre n’a pas de point visé) */
+ d.att.push({u:Math.random().toString(36).slice(2,8),o,c,k:'r',t:'',s,x:b.x,y:b.y,f:n,m:n,z:0,n:0});return''}
+
 /* assaut : la base s (obligatoirement choisie) attaque la base du pixel (x,y) */
 function assaultErr(d,o,s,x,y,n){
  const j=y*W+x,t=d.g[j],v=d.b[t],a=d.b[s];
@@ -185,7 +242,7 @@ function assaultErr(d,o,s,x,y,n){
  if(v.dm)return'Cette base est en cours de démantèlement.';
  if(!a||a.o!==o)return'Choisissez la base qui attaque.';
  if(a.dm)return'La base attaquante est en cours de démantèlement.';
- if(d.att.filter(q=>q.o===o&&q.k!=='g').length>=MAXQ)return MAXQ+' assauts maximum en même temps.';
+ if(d.att.filter(q=>q.o===o&&isA(q)).length>=MAXQ)return MAXQ+' assauts maximum en même temps.';
  if(!contacts(d,o,t).includes(s))return'Cette base ne touche pas la cible : choisissez-en une autre.';
  if(n<minF(v,j))return'Force minimale contre cette cible : '+f(minF(v,j))+'.';
  return''}
@@ -230,11 +287,25 @@ function spread(d,g,q){
   for(const m of nb(j))fr.add(m)}
  return++q.n<LIFE&&q.f>=e}
 
+/* Un agrandissement, pixel par pixel : à chaque cycle, la base prend les cases libres les plus proches de son territoire,
+   donc couche après couche et tout autour. Mêmes prix que l’expansion ciblée (chaque pixel s’ajoute à la valeur de la base),
+   mais le front est plus large : RGS fois plus de pixels par cycle. L’ordre s’arrête quand la force est épuisée ou
+   qu’il n’y a plus de terrain libre accessible ; le reste est rendu. */
+function swell(d,g,q){
+ const b=d.b[q.s];if(!b||b.dm)return false;
+ const e=ec(b),P=ringPlan(g,q.s);
+ if(!P.cells.length)return false;
+ let n=Math.round((10+Math.min(30,Math.floor(q.f/e/50)))*gw(b)*RGS);
+ for(const j of P.cells){
+  if(n--<=0||q.f<e)break;
+  q.f-=e;b.s+=e;g[j]=q.s}
+ return++q.n<LIFE&&q.f>=e}
+
 function sim(d){
  const g=d.g.split(''),B=d.b;
  /* ordres en cours (assauts et expansions), dans un ordre aléatoire pour ne favoriser personne ; la force restante est restituée */
  const run=[];
- for(const q of d.att.sort(()=>Math.random()-.5)){if(q.k==='g'?spread(d,g,q):raid(d,g,q))run.push(q);else d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f)}
+ for(const q of d.att.sort(()=>Math.random()-.5)){if(q.k==='g'?spread(d,g,q):q.k==='r'?swell(d,g,q):raid(d,g,q))run.push(q);else d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f)}
  d.att=run;
  /* démantèlement : les pixels les plus éloignés du centre disparaissent d’abord */
  for(const id in B){const b=B[id];if(!b.dm)continue;
@@ -272,6 +343,7 @@ I={x:ic('<path d="M18 6 6 18M6 6l12 12"/>'),
  sw:ic('<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/>',16),
  sh:ic('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',16),
  bin:ic('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',16),
+ rng:ic('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="2.5 2.5"/><path d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2"/>',22),
  tgt:ic('<circle cx="12" cy="12" r="9"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',16)};
 
 const host=document.createElement('div'),R=host.attachShadow({mode:'open'});
@@ -336,6 +408,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulatio
 .tile.atk{--t:#ff8a63;--tb:rgba(255,106,61,.2);--bd:rgba(255,106,61,.35);--bg:rgba(255,106,61,.14)}
 .tile.bld{--t:#f3c969;--tb:rgba(243,201,105,.2);--bd:rgba(243,201,105,.38);--bg:rgba(243,201,105,.13);grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}
 .tile.bld .tic{margin:0;flex:none}
+.tile.rng{--t:#5fe0a0;--tb:rgba(95,224,160,.2);--bd:rgba(95,224,160,.35);--bg:rgba(95,224,160,.12)}
+.tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}.tile.wide .tic{margin:0;flex:none}
 .tile:hover:not(:disabled){border-color:var(--t)}
 .st{display:flex;flex-wrap:wrap;gap:6px}.st span{background:rgba(255,255,255,.06);border-radius:9px;padding:5px 10px;font-size:12.5px;color:var(--mute)}.st b{color:var(--ink)}
 .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kv div{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}.kv small{display:block}.kv b{font-size:16px}
@@ -399,7 +473,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulatio
 </div>`;
 document.body.append(host);
 const $=s=>R.querySelector(s),box=$('.o'),cv=$('canvas'),c=cv.getContext('2d'),card=$('#card'),ops=$('#ops'),ctaEl=$('#cta');
-let G=fresh(),tgt=null,seen=Date.now(),busy=0,sub=null,claim=0,dirty=1,mt=0,geo={s:1,ox:0,oy:0,u:1},gh=[],hv=null;
+let G=fresh(),tgt=null,seen=Date.now(),busy=0,sub=null,claim=0,dirty=1,mt=0,geo={s:1,ox:0,oy:0,u:1},gh=[],hv=null,rc={g:null,m:{}};
+/* plan d’agrandissement d’une base : recalculé seulement quand la carte change (le hasard des bords reste stable à l’écran) */
+const ringView=s=>{if(rc.g!==G.g)rc={g:G.g,m:{}};return rc.m[s]||(rc.m[s]=ringPlan(G.g,s))};
 /* apparition des pixels un par un (côté écran) : date d’apparition de chaque case, et ce qu’on y voyait avant */
 const PD=380;let pt=new Float64Array(N),po=new Array(N).fill('.'),ani=0,aniEnd=0;
 
@@ -468,22 +544,23 @@ function hud(){
  $('.o').style.setProperty('--me',PAL[m].m);
 
  /* ordres en cours : assauts et expansions */
- const olab=q=>q.k==='g'?'🌱 Expansion '+(B[q.s]?nom(B[q.s],q.s):''):'⚔ '+(B[q.t]?nom(B[q.t],q.t):'Cible');
+ const olab=q=>q.k==='g'?'🌱 Expansion '+(B[q.s]?nom(B[q.s],q.s):''):q.k==='r'?'◎ Agrandissement '+(B[q.s]?nom(B[q.s],q.s):''):'⚔ '+(B[q.t]?nom(B[q.t],q.t):'Cible');
  put(ops,G.att.filter(q=>q.o===me).map(q=>`<span class="pill">${olab(q)} ${Math.round(100*q.f/q.m)} %<button data-a="rc" data-u="${q.u}" aria-label="Rappeler l’ordre">✕</button></span>`).join('')
-  +G.att.filter(q=>q.k!=='g'&&q.o!==me&&B[q.t]&&B[q.t].o===me).map(q=>`<span class="pill bad">⚠ ${nom(B[q.t],q.t)} est attaquée</span>`).join(''));
+  +G.att.filter(q=>isA(q)&&q.o!==me&&B[q.t]&&B[q.t].o===me).map(q=>`<span class="pill bad">⚠ ${nom(B[q.t],q.t)} est attaquée</span>`).join(''));
 
  /* la sélection doit rester valide */
  const alive=id=>!!(B[id]&&B[id].o===me&&!B[id].dm);
  if(tgt){const k=tgt.k;
-  if((k==='own'&&!(B[tgt.id]&&B[tgt.id].o===me))||(k==='aim'&&!alive(tgt.id))||(k==='grow'&&!alive(tgt.src))||(k==='foe'&&!(B[tgt.id]&&B[tgt.id].o!==me)))tgt=null}
+  if((k==='own'&&!(B[tgt.id]&&B[tgt.id].o===me))||(k==='aim'&&!alive(tgt.id))||(k==='grow'&&!alive(tgt.src))||(k==='ring'&&!alive(tgt.src))||(k==='foe'&&!(B[tgt.id]&&B[tgt.id].o!==me)))tgt=null}
  const ownIds=Object.keys(B).filter(alive).sort(),n=amt(),k=tgt?tgt.k:'',
  xb=`<button class="ico sm" data-a="x" aria-label="Annuler">${I.x}</button>`,
  lvl=b=>'Att. '+aL(b)+' · Déf. '+dL(b),
- pickb=(id,sel,a,info,dis)=>{const b=B[id];return`<button class="pick${sel?' on':''}" data-a="${a}" data-id="${id}"${dis?' disabled':''}><i class="dot" style="background:${PAL[b.c].m}"></i><b>${nom(b,id)}</b><small>${info}</small></button>`};
+ pickb=(id,sel,a,info,dis)=>{const b=B[id];return`<button class="pick${sel?' on':''}" data-a="${a}" data-id="${id}"${dis?' disabled':''}><i class="dot" style="background:${PAL[b.c].m}"></i><b>${nom(b,id)}</b><small>${info}</small></button>`},
+ ringInfo=id=>{const P=ringView(id);return P.cells.length?'1 couche : '+f(needR(B[id],P)):'bloquée'};
  let head='',body='',cta='',am=null,hint='';
 
  if(k==='own'){
-  const b=B[tgt.id],dying=!!b.dm,hit=G.att.some(q=>q.k!=='g'&&q.t===tgt.id),foes=touching(G,me,tgt.id);
+  const b=B[tgt.id],dying=!!b.dm,hit=G.att.some(q=>isA(q)&&q.t===tgt.id),foes=touching(G,me,tgt.id);
   const line=(key,ico,name,col,lv_,cur)=>{const mx=lv_>=LVL,p=up(b,key);
    return`<div class="row"><div class="rh"><span style="color:${col}">${ico} ${name}</span><b>Niv. ${lv_}<small>/${LVL}</small></b><em>×${x1(cur)}${mx?'':' puis ×'+x1(mul(lv_+1))}</em></div>${pips(lv_,col)}
    <button class="up" data-a="${key}"${mx||dying||S.bal<p?' disabled':''}>${mx?'Niveau max':'Améliorer<br>'+f(p)}</button></div>`};
@@ -494,18 +571,19 @@ function hud(){
   head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>${nom(b,tgt.id)}<small>${f(b.s)} investis · ${f(pxc[tgt.id]|0)} px de territoire</small></h3>${xb}</div>`;
   body=`<div class="tiles">
     <button class="tile exp" data-a="go" data-v="grow"${dying?' disabled':''}><span class="tic">${I.exp}</span><b>Étendre</b><small>Choisir une zone sur la carte, sans limite de portée</small></button>
-    <button class="tile atk" data-a="go" data-v="atk"${dying||!foes.length?' disabled':''}><span class="tic">${I.atk}</span><b>Attaquer</b><small>${foes.length?foes.length+' base'+(foes.length>1?'s':'')+' ennemie'+(foes.length>1?'s':'')+' au contact':'Aucun contact ennemi'}</small></button></div>
+    <button class="tile rng" data-a="go" data-v="ring"${dying?' disabled':''}><span class="tic">${I.rng}</span><b>Agrandir</b><small>Tout autour de la base, couche par couche</small></button>
+    <button class="tile atk wide" data-a="go" data-v="atk"${dying||!foes.length?' disabled':''}><span class="tic">${I.atk}</span><span><b>Attaquer</b><br><small>${foes.length?foes.length+' base'+(foes.length>1?'s':'')+' ennemie'+(foes.length>1?'s':'')+' au contact':'Aucun contact ennemi'}</small></span></button></div>
    <div class="st"><span>Expansion <b>×${x1(gw(b))}</b></span><span>Puissance <b>×${x1(pw(b))}</b></span><span>Pixel <b>${f(ec(b))}</b></span><span>Cœur <b>${dcells(b).length} px</b></span></div>
    <div class="sec"><span class="lab">Améliorations</span>${line('a',I.sw,'Attaque',ATKC,aL(b),ATK(b))}${line('d',I.sh,'Défense',DEFC,dL(b),DEF(b))}</div>
    ${del}`;
  }else if(k==='pick'){
-  const atk=tgt.act==='atk';
-  head=`<div class="ch"><h3>${atk?'Quelle base attaque ?':'Quelle base s’étend ?'}<small>Sélectionnez une de vos bases</small></h3>${xb}</div>`;
-  body=`${steps(atk?['Base','Cible','Force']:['Base','Zone','Montant'],0)}
+  const atk=tgt.act==='atk',rg=tgt.act==='ring';
+  head=`<div class="ch"><h3>${atk?'Quelle base attaque ?':rg?'Quelle base s’agrandit ?':'Quelle base s’étend ?'}<small>Sélectionnez une de vos bases</small></h3>${xb}</div>`;
+  body=`${steps(atk?['Base','Cible','Force']:rg?['Base','Montant']:['Base','Zone','Montant'],0)}
    <p class="lead">Touchez <b>une de vos bases</b> sur la carte, ou choisissez-la ici.</p>
    <div class="picks">${ownIds.length?ownIds.map(id=>{const t=atk?touching(G,me,id).length:0;
-    return pickb(id,0,'pickb',atk?(t?t+' ennemi'+(t>1?'s':'')+' au contact':'aucun contact'):lvl(B[id]),atk&&!t)}).join(''):'<div class="note">Vous n’avez aucune base.</div>'}</div>`;
-  hint=atk?'Touchez la base qui attaque':'Touchez la base qui doit s’étendre';
+    return pickb(id,0,'pickb',atk?(t?t+' ennemi'+(t>1?'s':'')+' au contact':'aucun contact'):rg?ringInfo(id):lvl(B[id]),atk?!t:rg&&!ringView(id).cells.length)}).join(''):'<div class="note">Vous n’avez aucune base.</div>'}</div>`;
+  hint=atk?'Touchez la base qui attaque':rg?'Touchez la base qui doit s’agrandir':'Touchez la base qui doit s’étendre';
  }else if(k==='aim'){
   const b=B[tgt.id],atk=tgt.act==='atk',foes=tgt.foes=atk?touching(G,me,tgt.id):[];
   head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>${atk?'Attaquer':'Étendre'} depuis ${nom(b,tgt.id)}<small>${f(pxc[tgt.id]|0)} px de territoire</small></h3>${xb}</div>`;
@@ -530,6 +608,20 @@ function hud(){
   am={lab:'Montant à investir',chips:pl<Infinity?chipsHTML([...[10,25,60,150].map(z=>['≈ '+z+' px',Math.ceil((pl+z)*e_)]),['Max','max']]):chipsHTML([['Max','max']])};
   cta=`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go" data-a="exp"${err?' disabled':''}>Étendre pour ${f(n)}</button>`;
   hint='Zone choisie · touchez ailleurs pour la déplacer';
+ }else if(k==='ring'){
+  const b=B[tgt.src],e_=ec(b),P=ringView(tgt.src),has=P.cells.length>0,mn=has?needR(b,P):0,
+   err=ringErr(G,me,tgt.src,n,P)||(n>S.bal?'Solde insuffisant.':''),
+   px=Math.min(P.cells.length,Math.floor(n/e_)),lay=layersFor(P,px);
+  tgt.prev=px>0?P.cells.slice(0,px):[];                         /* aperçu sur la carte : les pixels que ce montant permet */
+  const fix=err.startsWith('Mise minimale')?`<button class="lnk" data-a="setv" data-v="${mn}">Utiliser ${f(mn)}</button>`:'';
+  head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>Agrandir le territoire<small>${nom(b,tgt.src)} · ${f(pxc[tgt.src]|0)} px aujourd’hui</small></h3>${xb}</div>`;
+  body=`${steps(['Base','Montant'],1)}
+   <div class="kv"><div><small>Couches</small><b>≈ ${x1(lay)}</b></div><div><small>Pixels gagnés</small><b>≈ ${f(px)}</b></div><div><small>1ʳᵉ couche</small><b>${has?f(mn):'—'}</b></div></div>
+   ${ownIds.length>1?`<div class="sec"><span class="lab">Base qui s’agrandit</span><div class="picks">${ownIds.map(id=>pickb(id,tgt.src===id,'src',ringInfo(id),!ringView(id).cells.length)).join('')}</div></div>`:''}
+   <small>Le territoire grandit <b>tout autour</b> de la base, une <b>couche</b> (1 case d’épaisseur) après l’autre, pixel par pixel. Chaque pixel coûte <b>${f(e_)}</b>, comme une expansion. Une couche touche tout le pourtour : elle coûte donc ${has?'<b>'+f(P.cum[1])+' px</b> aujourd’hui':'autant de pixels que le pourtour'} et <b>plus le territoire est grand, plus chaque couche coûte cher</b> (la suivante : ${P.cum[2]?f(P.cum[2]-P.cum[1])+' px':'—'}). Les territoires voisins sont contournés ; ce qui n’est pas utilisé vous est rendu.</small>`;
+  am={lab:'Montant à investir',chips:has?chipsHTML([...[1,2,3,5,10].filter(z=>z<P.cum.length).map(z=>['+'+z+' couche'+(z>1?'s':''),Math.ceil(P.cum[z]*e_)]),['Max','max']]):chipsHTML([['Max','max']])};
+  cta=`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go" data-a="rng"${err?' disabled':''}>Agrandir pour ${f(n)}</button>`;
+  hint='Agrandissement autour de la base · réglez le montant';
  }else if(k==='foe'){
   const v=B[tgt.id],ids=tgt.cand=contacts(G,me,tgt.id).filter(alive),j=tgt.y*W+tgt.x,cst=tc(v,j),mn=minF(v,j);
   if(!ids.includes(tgt.src))tgt.src=ids.length===1?ids[0]:null;
@@ -562,8 +654,9 @@ function hud(){
   const has=ownIds.length>0;
   head=`<div class="ch"><h3>Que voulez-vous faire ?<small>Choisissez une action, puis touchez la carte</small></h3></div>`;
   body=`<div class="tiles">
-    <button class="tile exp" data-a="start" data-v="grow"${has?'':' disabled'}><span class="tic">${I.exp}</span><b>Étendre</b><small>Agrandir votre territoire, où vous voulez</small></button>
-    <button class="tile atk" data-a="start" data-v="atk"${has?'':' disabled'}><span class="tic">${I.atk}</span><b>Attaquer</b><small>Prendre des pixels à l’adversaire</small></button>
+    <button class="tile exp" data-a="start" data-v="grow"${has?'':' disabled'}><span class="tic">${I.exp}</span><b>Étendre</b><small>Vers un point précis, où vous voulez</small></button>
+    <button class="tile rng" data-a="start" data-v="ring"${has?'':' disabled'}><span class="tic">${I.rng}</span><b>Agrandir</b><small>Tout autour d’une base</small></button>
+    <button class="tile atk wide" data-a="start" data-v="atk"${has?'':' disabled'}><span class="tic">${I.atk}</span><span><b>Attaquer</b><br><small>Prendre des pixels à l’adversaire</small></span></button>
     <button class="tile bld" data-a="bpick"><span class="tic">${I.bld}</span><span><b>Construire une base</b><br><small>Dès ${f(MIN)} · vous choisissez l’emplacement</small></span></button></div>
    ${has?`<div class="sec"><span class="lab">Mes bases · touchez-en une pour la gérer</span><div class="picks">${ownIds.map(id=>pickb(id,0,'sel',f(pxc[id]|0)+' px · '+lvl(B[id]))).join('')}</div></div>`
     :'<div class="note">Vous n’avez pas encore de base : construisez-en une pour commencer.</div>'}
@@ -588,6 +681,10 @@ async function act(n,fn,ok){
 const defGrow=(s,x,y)=>{const b=G.b[s],pl=pathLen(G,s,x,y);if(!b||pl===Infinity)return;
  let v=Math.ceil((pl+16)*ec(b));if(v>S.bal&&S.bal>=needG(b,pl))v=Math.floor(S.bal);$('#am').value=v};
 
+/* montant proposé pour un agrandissement : deux couches (ou ce que permet le solde, s’il couvre au moins une couche) */
+const defRing=s=>{const b=G.b[s],P=ringView(s);if(!b||!P.cells.length)return;
+ let v=Math.ceil(P.cum[Math.min(2,P.cum.length-1)]*ec(b));if(v>S.bal&&S.bal>=needR(b,P))v=Math.floor(S.bal);$('#am').value=v};
+
 /* ───── Toucher la carte ─────
    Le terrain libre ne propose plus de poser une base : tout passe par le menu (Étendre, Attaquer, Construire). */
 cv.onclick=ev=>{
@@ -602,10 +699,11 @@ cv.onclick=ev=>{
  if(k==='bpick'||k==='new'){tgt={k:'new',x:X,y:Y};return hud()}
 
  if(kind==='own'){
-  if(base.dm&&(k==='pick'||k==='aim'))return msg('Cette base est en cours de démantèlement.','err');
-  if(k==='pick')tgt={k:'aim',act:tgt.act,id:cid};
+  if(base.dm&&(k==='pick'||k==='aim'||k==='ring'))return msg('Cette base est en cours de démantèlement.','err');
+  if(k==='pick'){if(tgt.act==='ring'){tgt={k:'ring',src:cid};defRing(cid)}else tgt={k:'aim',act:tgt.act,id:cid}}
   else if(k==='aim'&&cid!==tgt.id)tgt={k:'aim',act:tgt.act,id:cid};          /* changer de base source */
   else if(k==='grow'&&cid!==tgt.src)tgt={k:'grow',src:cid,x:tgt.x,y:tgt.y};
+  else if(k==='ring'&&cid!==tgt.src){tgt={k:'ring',src:cid};defRing(cid)}
   else if(k==='aim'||k==='grow')return msg(tgt.act==='atk'?'Touchez une zone ennemie à attaquer.':'Touchez une zone grise libre pour vous étendre.','err');
   else tgt={k:'own',id:cid};
  }else if(kind==='foe'){
@@ -620,6 +718,7 @@ cv.onclick=ev=>{
   else if(k==='aim')return msg('Touchez une zone ennemie à attaquer.','err');
   else if(k==='pick')return msg('Choisissez d’abord une de vos bases.','err');
   else if(k==='foe')tgt=null;
+  else if(k==='ring')return msg('L’agrandissement touche tout le pourtour de la base : réglez simplement le montant.');
   else return msg('Pour étendre ou construire, choisissez d’abord une action dans le menu.');
  }
  hud();
@@ -643,9 +742,9 @@ const onAct=ev=>{
  if(a==='start'){tgt={k:'pick',act:v};return hud()}
  if(a==='bpick'){if(amt()<MIN)$('#am').value=10000;tgt={k:'bpick'};return hud()}
  if(!tgt)return;
- if(a==='go'){tgt={k:'aim',act:v,id:tgt.id};return hud()}
- if(a==='pickb'){tgt={k:'aim',act:tgt.act,id};return hud()}
- if(a==='src'){if(tgt.k==='aim')tgt.id=id;else tgt.src=id;return hud()}
+ if(a==='go'){if(v==='ring'){const s0=tgt.id;tgt={k:'ring',src:s0};defRing(s0)}else tgt={k:'aim',act:v,id:tgt.id};return hud()}
+ if(a==='pickb'){if(tgt.act==='ring'){tgt={k:'ring',src:id};defRing(id)}else tgt={k:'aim',act:tgt.act,id};return hud()}
+ if(a==='src'){if(tgt.k==='aim')tgt.id=id;else tgt.src=id;if(tgt.k==='ring')defRing(id);return hud()}
  if(a==='foe'){const b=G.b[id];if(b){tgt={k:'foe',id,x:b.x,y:b.y,src:tgt.id};$('#am').value=Math.max(amt(),minF(b,b.y*W+b.x))}return hud()}
  if(a==='del1'||a==='del0'){tgt.del=a==='del1';return hud()}
  if(a==='del2'){const bid=tgt.id;
@@ -661,6 +760,9 @@ const onAct=ev=>{
  if(a==='exp'){
   const n=amt(),{x,y,src}=tgt;
   return act(n,d=>{const er=expand(d,me,m,src,x,y,n);if(er){msg(er,'err');return false}},()=>{tgt=null;msg('Expansion lancée : vos pixels avancent un par un.','ok')})}
+ if(a==='rng'){
+  const n=amt(),src=tgt.src;
+  return act(n,d=>{const er=enlarge(d,me,m,src,n);if(er){msg(er,'err');return false}},()=>{tgt=null;msg('Agrandissement lancé : le territoire grandit tout autour de la base.','ok')})}
  if(a==='atk'){
   const n=amt(),{x,y,src}=tgt;if(!src)return msg('Choisissez la base qui attaque.','err');
   return act(n,d=>{const er=assault(d,me,m,src,x,y,n);if(er){msg(er,'err');return false}},()=>{tgt=null;msg('Assaut lancé : vos pixels avancent un par un.','ok')})}
@@ -695,13 +797,14 @@ const helpHTML=()=>{
 <li><b>Gris</b> : terrain libre. <b>Bleu / rouge</b> : territoires des joueurs.</li>
 <li><b>Trait clair de 2 px</b> : bord d’un territoire. <b>Trait blanc épais</b> : front entre les deux camps. <b>Trait jaune</b> : limite entre deux de vos bases.</li>
 <li><b>Emblème d’une base</b> : sa forme indique son palier (${NOMS.join(', ')}). Les <b>pointes orange</b> sont les niveaux d’attaque, les <b>arcs clairs</b> les niveaux de défense. Les deux pastilles du bas affichent ces niveaux en chiffres.</li>
-<li><b>Viseur avec anneau</b> : un ordre en cours (assaut ou expansion). L’anneau se vide à mesure que la force est consommée.</li>
+<li><b>Viseur avec anneau</b> : un ordre en cours (assaut ou expansion ciblée). L’anneau se vide à mesure que la force est consommée. Pour un <b>agrandissement</b>, il n’y a pas de viseur : l’anneau entoure la base elle-même.</li>
 </ul>
 
 <h3>Utiliser le menu</h3>
 <p>Toutes les actions passent par le menu. Toucher le terrain libre de la carte ne pose rien par accident.</p>
 <ul>
 <li><b>Étendre</b> : (1) sélectionnez une de vos bases, sur la carte ou dans le menu ; (2) appuyez sur « Étendre » ; (3) touchez sur la carte l’endroit où vous voulez vous étendre ; (4) choisissez le montant et validez.</li>
+<li><b>Agrandir</b> : sélectionnez une de vos bases, appuyez sur « Agrandir », réglez le montant (ou une puce « +1 couche », « +2 couches »…) et validez. Pas de point à toucher : tout le territoire de la base grandit autour d’elle. Les pixels que le montant permet de prendre sont affichés en clair sur la carte avant de valider.</li>
 <li><b>Attaquer</b> : même principe. Sélectionnez la base qui attaque, appuyez sur « Attaquer », touchez la zone ennemie visée. Vous pouvez aussi toucher directement une zone ennemie.</li>
 <li><b>Construire une base</b> : appuyez sur « Construire une base », touchez l’emplacement sur la carte, fixez la mise et validez.</li>
 <li>Touchez <b>une de vos bases</b> (ou sa ligne dans « Mes bases ») pour l’améliorer ou la supprimer.</li>
@@ -728,13 +831,24 @@ const helpHTML=()=>{
 <li>La mise minimale est celle qui permet d’atteindre le point plus une petite zone. Les puces proposent des zones de 10, 25, 60 ou 150 pixels. Plus vous investissez, plus la zone autour du point est grande.</li>
 <li>Plusieurs bases peuvent atteindre le même point : le menu indique la longueur du chemin de chacune, choisissez la plus proche. Une base dont le chemin est bloqué est grisée.</li>
 <li>Le chemin contourne les territoires ennemis et les autres obstacles, mais ne les traverse jamais.</li>
-<li>${MAXQ} expansions maximum en même temps. Un ordre s’arrête quand la force est épuisée, quand il n’y a plus de place, ou au bout de ${Math.round(LIFE*TICK/60000)} minutes environ ; le reste est rendu. Une base plus rapide avance plus vite.</li>
+<li>${MAXQ} expansions maximum en même temps (agrandissements compris). Un ordre s’arrête quand la force est épuisée, quand il n’y a plus de place, ou au bout de ${Math.round(LIFE*TICK/60000)} minutes environ ; le reste est rendu. Une base plus rapide avance plus vite.</li>
 </ul>
 
-<h3>3. Frontières et cessez-le-feu</h3>
+<h3>3. Agrandir tout autour d’une base</h3>
+<p>Plutôt que de viser un point, vous pouvez faire grandir <b>tout le territoire d’une base</b> d’un seul coup, dans toutes les directions. Il progresse par <b>couches</b> : une couche est une bande d’une case d’épaisseur qui longe tout le pourtour du territoire, terrain libre uniquement.</p>
+<ul>
+<li><b>Prix</b> = nombre de pixels ajoutés × coût/pixel de la base. Il dépend donc de deux choses : la <b>taille du territoire</b> (plus il est grand, plus son pourtour est long, donc plus chaque couche contient de pixels : environ 2 × √(π × surface), soit ≈ ${Math.round(2*Math.sqrt(Math.PI*50))} px de pourtour pour un territoire de 50 px, ≈ ${Math.round(2*Math.sqrt(Math.PI*400))} px pour 400 px, ≈ ${Math.round(2*Math.sqrt(Math.PI*3000))} px pour 3 000 px) et l’<b>argent investi dans la base</b> (le coût/pixel vaut 1/${QPX} de la mise : une base dix fois plus investie paie chaque pixel dix fois plus cher).</li>
+<li>Les couches successives coûtent de plus en plus : chacune est plus longue que la précédente. Le menu affiche le prix de la 1ʳᵉ couche, le nombre de couches et de pixels que votre montant permet. Les puces proposent +1, +2, +3, +5 et +10 couches ; la dernière couche peut rester partielle.</li>
+<li>La mise minimale est une couche complète. Les pixels avancent un par un, du pourtour du territoire vers l’extérieur, <b>${RGS} fois plus vite</b> qu’une expansion ciblée (le front est plus large).</li>
+<li>La croissance <b>contourne</b> les territoires ennemis, vos autres bases et les bords de la carte, sans jamais les traverser ni les prendre. Elle s’arrête s’il n’y a plus de place ; le reste de la force est rendu.</li>
+<li>Comme pour l’expansion ciblée, les pixels payés s’ajoutent à la <b>valeur</b> de la base. Le cœur, lui, ne grandit pas : agrandir ne protège pas la base, il la rend seulement plus chère à détruire.</li>
+<li>Les agrandissements comptent dans la limite de ${MAXQ} expansions simultanées (avec les expansions ciblées).</li>
+</ul>
+
+<h3>4. Frontières et cessez-le-feu</h3>
 <p>Deux territoires qui se touchent <b>ne se combattent jamais seuls</b> : la frontière est un cessez-le-feu permanent. Seul un assaut payant fait avancer le front.</p>
 
-<h3>4. Attaquer</h3>
+<h3>5. Attaquer</h3>
 <p>Choisissez la <b>base qui attaque</b> (son territoire doit toucher la base visée : sa mise, sa puissance et ses niveaux décident du combat), puis touchez la zone ennemie à conquérir. Fixez la force engagée (minimum affiché : ${FMIN} tentatives sur la cible, au moins ${f(MIN)}) et lancez l’assaut.</p>
 <ul>
 <li>L’assaut avance <b>un pixel à la fois</b> et <b>uniquement vers le point touché</b> : un chemin à travers le territoire ennemi, puis la zone autour du point. Visez donc l’endroit à conquérir.</li>
@@ -745,7 +859,7 @@ const helpHTML=()=>{
 <li>${MAXQ} assauts maximum en même temps. Le reste de la force est rendu à la fin ou au rappel de l’assaut.</li>
 </ul>
 
-<h3>5. Attaque, défense et puissance</h3>
+<h3>6. Attaque, défense et puissance</h3>
 <p>Dans le menu d’une de vos bases, vous pouvez améliorer l’<b>attaque</b> et la <b>défense</b> du niveau 1 au niveau ${LVL}. Le multiplicateur monte de ×1 à ×${MM}. Chaque niveau coûte un pourcentage de la <b>mise de la base</b> (donc proportionnel à son investissement), ${x1(UPG)} fois plus que le précédent :</p>
 <table><tr><th>Niveau</th><th>Multiplicateur</th><th>Coût attaque</th><th>Coût défense</th></tr>${lrows}</table>
 <ul>
@@ -754,10 +868,10 @@ const helpHTML=()=>{
 <li>Chaque amélioration augmente la <b>valeur</b> de la base (mise + améliorations + pixels payés), donc ce que l’ennemi gagne s’il la détruit.</li>
 </ul>
 
-<h3>6. La chute d’une base</h3>
+<h3>7. La chute d’une base</h3>
 <p>Une base tombe quand l’ennemi tient <b>plus de la moitié des pixels de son cœur</b> (son disque de départ, qui ne grandit jamais). Elle disparaît avec tout son territoire et l’attaquant gagne <b>la moitié de sa valeur</b> : mise, améliorations et pixels payés. Les ordres qui la concernaient sont annulés et leur force est rendue.</p>
 
-<h3>7. Supprimer une base</h3>
+<h3>8. Supprimer une base</h3>
 <p>Dans le menu d’une de vos bases, « Supprimer cette base » (avec confirmation) lance un <b>démantèlement</b> : les pixels disparaissent progressivement, de l’extérieur vers le centre, puis la base s’efface. Le terrain redevient libre.</p>
 <ul>
 <li><b>Aucun remboursement</b> de la mise, des améliorations ni des pixels.</li>
@@ -766,13 +880,13 @@ const helpHTML=()=>{
 <li>Cela libère un emplacement (limite de ${MAX} bases) et de la place pour reconstruire ailleurs.</li>
 </ul>
 
-<h3>8. Temps réel et vitesse</h3>
+<h3>9. Temps réel et vitesse</h3>
 <p>Le jeu avance par cycles d’environ ${x1(TICK/1000)} seconde. Un seul appareil calcule à la fois (un autre prend le relais s’il se tait) : la partie reprend dès qu’un joueur est connecté au site. Si la connexion est coupée, les actions sont refusées et l’argent vous est rendu.</p>
 
 <h3>Récapitulatif des limites</h3>
 <ul>
 <li>${MAX} bases par joueur, ${DMIN} cases minimum entre deux bases, mise minimale ${f(MIN)}.</li>
-<li>${MAXQ} assauts et ${MAXQ} expansions simultanés.</li>
+<li>${MAXQ} assauts et ${MAXQ} expansions simultanés (expansions ciblées et agrandissements confondus).</li>
 <li>Aucune limite de distance pour s’étendre, mais le chemin doit être libre.</li>
 <li>Une base en démantèlement ne peut plus être améliorée.</li>
 </ul>
@@ -834,7 +948,7 @@ function draw(){
  const sel=new Set(),cand=new Set();let hl=null;
  if(tgt){const k=tgt.k;
   if(k==='own'||k==='aim'){sel.add(tgt.id);hl=tgt.id}
-  if(k==='grow'){sel.add(tgt.src);hl=tgt.src}
+  if(k==='grow'||k==='ring'){sel.add(tgt.src);hl=tgt.src}
   if(k==='foe'){if(tgt.src)sel.add(tgt.src);hl=tgt.id;(tgt.cand||[]).forEach(i=>cand.add(i))}
   if(k==='pick')for(const id in B)if(B[id].o===me&&!B[id].dm)cand.add(id);
   if(k==='aim'&&tgt.act==='atk')(tgt.foes||[]).forEach(i=>cand.add(i))}
@@ -854,6 +968,10 @@ function draw(){
   if(b.c!==last){c.fillStyle=PAL[b.c].f;last=b.c}
   c.fillRect(x+gp/2,y+gp/2,s-gp,s-gp)}
  if(hl){c.fillStyle='rgba(255,255,255,.2)';for(let i=0;i<N;i++)if(g[i]===hl)c.fillRect(X(i%W)+gp/2,Y(i/W|0)+gp/2,s-gp,s-gp)}
+ /* aperçu d’un agrandissement : les cases libres que le montant saisi permet de prendre, tout autour de la base */
+ if(tgt&&tgt.k==='ring'&&tgt.prev&&tgt.prev.length){c.globalAlpha=.42;c.fillStyle=PAL[m].l;
+  for(const j of tgt.prev)if(g[j]==='.')c.fillRect(X(j%W)+gp/2,Y(j/W|0)+gp/2,s-gp,s-gp);
+  c.globalAlpha=1}
 
  /* pixels qui viennent de disparaître : ils s’éteignent en rétrécissant */
  if(gh.length){gh=gh.filter(q=>now<q.t+q.d);
@@ -881,6 +999,11 @@ function draw(){
 
  /* ordres en cours : trait de la base vers la cible, cible et force restante */
  for(const q of G.att){const x=X(q.x+.5),y=Y(q.y+.5),P=PAL[q.c],r0=(q.o===me?10:8)*u,sb=B[q.s];
+  if(q.k==='r'){   /* agrandissement : pas de point visé, un anneau de progression autour de l’emblème de la base */
+   if(!sb)continue;
+   const k=tier(sb.i),A=sb.a|0,D=sb.d|0,rg=(8+k*1.8+(A+D)*.25)*u+7.2*u+(4+A*.75)*u+9*u;
+   c.beginPath();c.arc(x,y,rg,0,TAU);c.setLineDash([3,4]);c.lineWidth=1.4;c.strokeStyle=P.l;c.stroke();c.setLineDash([]);
+   c.beginPath();c.arc(x,y,rg,-1.5708,-1.5708+TAU*Math.max(0,q.f/q.m));c.lineWidth=3*u;c.strokeStyle=P.m;c.stroke();continue}
   if(sb){c.beginPath();c.moveTo(X(sb.x+.5),Y(sb.y+.5));c.lineTo(x,y);c.setLineDash([3,6]);c.lineWidth=1.2;c.strokeStyle=P.l;c.globalAlpha=.35;c.stroke();c.setLineDash([]);c.globalAlpha=1}
   c.beginPath();c.arc(x,y,r0+3*u,0,TAU);c.fillStyle='rgba(6,10,22,.55)';c.fill();
   c.beginPath();c.arc(x,y,r0,0,TAU);c.setLineDash([3,3]);c.lineWidth=1.6;c.strokeStyle=P.l;c.stroke();c.setLineDash([]);
