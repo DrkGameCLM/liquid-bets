@@ -122,19 +122,6 @@ function relSet(d,o,s,t,l){const a=d.b[s],v=d.b[t];
  if(!(l>=0&&l<LC))return'Niveau invalide.';
  const k=rk(s,t),q=d.rel[k]||(d.rel[k]={});q[s]=l;return''}
 
-/* couples de bases ennemies qui se touchent + point de contact (milieu d’une arête de frontière, le plus proche du milieu des deux bases) */
-function contactPairs(d){const B=d.b,g=d.g,M=new Map();
- for(let i=0;i<N;i++){const a=B[g[i]];if(!a||a.dm)continue;const x=i%W,y=i/W|0;
-  for(let t=0;t<2;t++){const j=t?(y<H-1?i+W:-1):(x<W-1?i+1:-1);if(j<0)continue;
-   const bi=g[j],b=B[bi];if(!b||b.dm||b.o===a.o)continue;
-   const k=rk(g[i],bi);let m=M.get(k);if(!m){m=[g[i],bi,[]];M.set(k,m)}
-   m[2].push([t?x+.5:x+1,t?y+1:y+.5])}}
- const R=[];
- for(const[,[p,q,E]]of M){const A=B[p],O=B[q],mx=(A.x+O.x)/2+.5,my=(A.y+O.y)/2+.5;let best=E[0],bd=Infinity;
-  for(const e of E){const dd=Math.hypot(e[0]-mx,e[1]-my);if(dd<bd){bd=dd;best=e}}
-  R.push({a:p,b:q,x:best[0],y:best[1]})}
- return R}
-
 /* ───── PROGRESSION CONCENTRÉE (expansion et assaut) ─────
    On ne conquiert JAMAIS « autour de la base » : à chaque pas, on prend l’unique case du front la plus proche
    du point visé. Résultat : un chemin d’un pixel de large qui part de la base et file vers le point, puis une
@@ -355,7 +342,7 @@ const PAL=[{m:'#3d8bff',l:'#a9d0ff',d:'#10306f',f:'rgba(61,139,255,.8)',g:'rgba(
  {m:'#ff4d5e',l:'#ffadb4',d:'#6b1220',f:'rgba(255,77,94,.8)',g:'rgba(255,77,94,.13)'}],
 TIERC=['#cfd8ea','#cfd8ea','#ffd972','#ffd972','#fff1bd'],ATKC='#ffa94d',DEFC='#d3e2ff',GOLD='#ffd54a',
 ANG=['#5ee0a0','#b6e35a','#ffd54a','#ff9a3d','#ff4d5e'],   /* 5 niveaux de colère : du vert (paix) au rouge (hostilité) */
-ANGN=['Entente pacifique','Méfiance','Tension','Colère','Hostilité maximale'],RZ=13;   /* RZ : rayon de la zone de relation (px écran) */
+ANGN=['Entente pacifique','Méfiance','Tension','Colère','Hostilité maximale'];
 const K=n=>new Intl.NumberFormat('fr-FR',{notation:'compact',maximumFractionDigits:1}).format(n),
 x1=n=>n.toFixed(1).replace('.',','),
 nom=(b,id)=>NOMS[tier(b.i)]+' '+id.toUpperCase(),
@@ -508,8 +495,6 @@ const $=s=>R.querySelector(s),box=$('.o'),cv=$('canvas'),c=cv.getContext('2d'),c
 let G=fresh(),tgt=null,seen=Date.now(),busy=0,sub=null,claim=0,dirty=1,mt=0,geo={s:1,ox:0,oy:0,u:1},gh=[],hv=null,rc={g:null,m:{}};
 /* plan d’agrandissement d’une base : recalculé seulement quand la carte change (le hasard des bords reste stable à l’écran) */
 const ringView=s=>{if(rc.g!==G.g)rc={g:G.g,m:{}};return rc.m[s]||(rc.m[s]=ringPlan(G.g,s))};
-/* couples de bases en contact : recalculés seulement quand la carte change */
-let pc={g:null,L:[]};const pairsView=()=>{if(pc.g!==G.g)pc={g:G.g,L:contactPairs(G)};return pc.L};
 /* apparition des pixels un par un (côté écran) : date d’apparition de chaque case, et ce qu’on y voyait avant */
 const PD=380;let pt=new Float64Array(N),po=new Array(N).fill('.'),ani=0,aniEnd=0;
 
@@ -742,9 +727,15 @@ cv.onclick=ev=>{
  /* placer une base : n’importe quel point de la carte */
  if(k==='bpick'||k==='new'){tgt={k:'new',x:X,y:Y};return hud()}
 
- /* toucher la zone de relation (disque à deux moitiés) entre une de vos bases et une base ennemie */
- if(!k||k==='own'||k==='rel'){for(const p of pairsView()){const A=B[p.a],O=B[p.b];if(!A||!O||A.dm||O.dm||(A.o!==me&&O.o!==me))continue;
-  if(Math.hypot(ox+p.x*s-px,oy+p.y*s-py)<=RZ*u+4){const mi=A.o===me?p.a:p.b;tgt={k:'rel',a:mi,b:mi===p.a?p.b:p.a};return hud()}}}
+ /* toucher la frontière entre une de vos bases et une base ennemie : régler la colère */
+ if(!hit&&(!k||k==='own'||k==='rel')){const gx=(px-ox)/s,gy=(py-oy)/s,tol=Math.max(5,s*.5);let bp=null,bd=tol;
+  for(let yy=Math.floor(gy)-1;yy<=Math.floor(gy)+1;yy++)for(let xx=Math.floor(gx)-1;xx<=Math.floor(gx)+1;xx++){
+   if(xx<0||yy<0||xx>=W||yy>=H)continue;const ia=G.g[yy*W+xx],A=B[ia];if(!A||A.dm)continue;
+   for(let t=0;t<2;t++){const x2=xx+(t?0:1),y2=yy+(t?1:0);if(x2>=W||y2>=H)continue;const ib=G.g[y2*W+x2],O=B[ib];
+    if(!O||O.dm||O.o===A.o||(A.o!==me&&O.o!==me))continue;
+    const dx=t?Math.max(0,Math.abs(gx-xx-.5)-.5):Math.abs(gx-xx-1),dy=t?Math.abs(gy-yy-1):Math.max(0,Math.abs(gy-yy-.5)-.5),dd=Math.hypot(dx,dy)*s;
+    if(dd<bd){bd=dd;const mi=A.o===me?ia:ib;bp=[mi,mi===ia?ib:ia]}}}
+  if(bp){tgt={k:'rel',a:bp[0],b:bp[1]};return hud()}}
 
  if(kind==='own'){
   if(base.dm&&(k==='pick'||k==='aim'||k==='ring'))return msg('Cette base est en cours de démantèlement.','err');
@@ -850,7 +841,7 @@ const helpHTML=()=>{
 <li><b>Trait clair de 2 px</b> : bord d’un territoire. <b>Trait blanc épais</b> : front entre les deux camps. <b>Trait jaune</b> : limite entre deux de vos bases.</li>
 <li><b>Emblème d’une base</b> : sa forme indique son palier (${NOMS.join(', ')}). Les <b>pointes orange</b> sont les niveaux d’attaque, les <b>arcs clairs</b> les niveaux de défense. Les deux pastilles du bas affichent ces niveaux en chiffres.</li>
 <li><b>Viseur avec anneau</b> : un ordre en cours (assaut ou expansion ciblée). L’anneau se vide à mesure que la force est consommée. Pour un <b>agrandissement</b>, il n’y a pas de viseur : l’anneau entoure la base elle-même.</li>
-<li><b>Disque à deux moitiés</b> : posé sur le contact entre deux bases ennemies, il montre le niveau de <b>colère</b> de chacune envers l’autre (5 secteurs, du vert « entente pacifique » au rouge « hostilité maximale »). Un liseré bleu ou rouge indique à qui appartient chaque moitié.</li>
+<li><b>Bandes de colère</b> : le long de la frontière entre deux bases ennemies, chaque côté est bordé d’une bande qui montre le niveau de <b>colère</b> de la base de ce côté envers l’autre (du vert « entente pacifique » au rouge « hostilité maximale » ; plus la colère monte, plus la bande est épaisse).</li>
 </ul>
 
 <h3>Utiliser le menu</h3>
@@ -902,9 +893,9 @@ const helpHTML=()=>{
 <p>Deux territoires qui se touchent <b>ne se combattent jamais seuls</b> : la frontière est un cessez-le-feu permanent. Seul un assaut payant fait avancer le front.</p>
 
 <h3>4 bis. Relations et niveaux de colère</h3>
-<p>Dès que deux bases ennemies se touchent, un <b>disque à deux moitiés</b> apparaît sur leur point de contact. Une moitié est <b>votre colère</b> envers la base ennemie, l’autre est <b>la colère de l’adversaire</b> envers votre base. Chaque moitié a 5 niveaux : ${ANGN.join(', ')}.</p>
+<p>Dès que deux bases ennemies se touchent, leur <b>frontière commune</b> est divisée en deux moitiés. Du côté de votre base, la bande montre <b>votre colère</b> envers la base ennemie ; du côté ennemi, elle montre <b>la colère de l’adversaire</b> envers votre base. Chaque moitié a 5 niveaux : ${ANGN.join(', ')}.</p>
 <ul>
-<li>Touchez le disque (ou une de vos bases, puis la ligne « Relations ») pour régler <b>votre</b> moitié. Celle de l’adversaire est réglée par lui seul.</li>
+<li>Touchez la frontière (ou une de vos bases, puis la ligne « Relations ») pour régler <b>votre</b> moitié. Celle de l’adversaire est réglée par lui seul.</li>
 <li>Les deux niveaux sont <b>indépendants</b> et se voient en temps réel des deux côtés.</li>
 <li>Ces niveaux servent <b>uniquement à visualiser</b> l’état des relations : ils ne changent ni les combats, ni les ordres, et ne déclenchent aucune attaque.</li>
 </ul>
@@ -1042,12 +1033,18 @@ function draw(){
   c.globalAlpha=1}
 
  /* lignes : bord de territoire, front entre camps, limite jaune entre deux bases d’un même camp */
- const pR=new Path2D(),pF=new Path2D(),pY=new Path2D();
+ const pR=new Path2D(),pF=new Path2D(),pY=new Path2D(),pH=new Path2D(),SB=[[],[],[],[],[]],wm=Math.max(5,s*.8),sw=l=>wm*(.45+.55*l/(LC-1)),hp=!!(tgt&&tgt.k==='rel');
  for(let i=0;i<N;i++){const x=i%W,y=i/W|0,id=g[i],a=B[id];
   for(let t=0;t<2;t++){const j=t?(y<H-1?i+W:-1):(x<W-1?i+1:-1);if(j<0||g[j]===id)continue;
    const v=B[g[j]];if(!a&&!v)continue;
    const P=a&&v?(a.o===v.o?pY:pF):pR;
+   /* colère : une bande de chaque côté de la frontière entre deux bases ennemies (côté de chaque base = son niveau envers l’autre) */
+   if(a&&v&&a.o!==v.o&&!a.dm&&!v.dm){const la=relGet(G,id,g[j]),lb=relGet(G,g[j],id),wa=sw(la),wb=sw(lb);
+    if(t===0){SB[la].push([X(x+1)-wa,Y(y),wa,s]);SB[lb].push([X(x+1),Y(y),wb,s])}else{SB[la].push([X(x),Y(y+1)-wa,s,wa]);SB[lb].push([X(x),Y(y+1),s,wb])}
+    if(hp&&((id===tgt.a&&g[j]===tgt.b)||(id===tgt.b&&g[j]===tgt.a))){if(t===0){pH.moveTo(X(x+1),Y(y));pH.lineTo(X(x+1),Y(y+1))}else{pH.moveTo(X(x),Y(y+1));pH.lineTo(X(x+1),Y(y+1))}}}
    if(t===0){P.moveTo(X(x+1),Y(y));P.lineTo(X(x+1),Y(y+1))}else{P.moveTo(X(x),Y(y+1));P.lineTo(X(x+1),Y(y+1))}}}
+ if(hp){c.lineWidth=wm*2+5;c.strokeStyle='rgba(255,255,255,.3)';c.stroke(pH)}   /* frontière sélectionnée */
+ for(let l=0;l<LC;l++){if(!SB[l].length)continue;c.fillStyle=ANG[l];for(const q of SB[l])c.fillRect(q[0],q[1],q[2],q[3])}
  c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.22)';c.stroke(pR);                       /* bord du territoire (se dessine pendant une expansion) : 2 px */
  c.lineWidth=Math.max(2.6,s*.3);c.strokeStyle='rgba(255,255,255,.75)';c.stroke(pF);
  c.lineWidth=Math.max(3,s*.34);c.strokeStyle=GOLD;c.lineCap='square';c.stroke(pY);c.lineCap='butt';
@@ -1092,21 +1089,6 @@ function draw(){
   else{c.beginPath();c.arc(x,y,5*u,0,TAU);c.lineWidth=1.5;c.strokeStyle='rgba(255,255,255,.6)';c.stroke()}}
 
  for(const id in B)emblem(B[id],{sel:sel.has(id),cand:cand.has(id),dying:!!B[id].dm});
-
- /* zones de relation : un disque à deux moitiés, posé sur le contact entre deux bases ennemies.
-    Moitié tournée vers une base = niveau de colère de cette base envers l’autre (5 secteurs, du vert au rouge). */
- for(const p of pairsView()){const A0=B[p.a],O0=B[p.b];if(!A0||!O0||A0.dm||O0.dm)continue;
-  const sw=O0.o===me&&A0.o!==me,l=sw?p.b:p.a,r=sw?p.a:p.b,bl=B[l],zx=X(p.x),zy=Y(p.y),R=RZ*u,
-  th=Math.atan2(Y(bl.y+.5)-zy,X(bl.x+.5)-zx),on=tgt&&tgt.k==='rel'&&tgt.a===l&&tgt.b===r;
-  c.beginPath();c.arc(zx,zy,R+3.5*u,0,TAU);c.fillStyle='rgba(6,10,22,.8)';c.fill();
-  for(let h=0;h<2;h++){const own=h?r:l,oth=h?l:r,lvv=relGet(G,own,oth),a0=th+(h?Math.PI:0),col=ANG[lvv];
-   for(let j=0;j<LC;j++){const q0=a0-1.5708+j*Math.PI/LC,q1=q0+Math.PI/LC-.05;
-    c.beginPath();c.arc(zx,zy,R,q0,q1);c.arc(zx,zy,R*.4,q1,q0,true);c.closePath();
-    c.fillStyle=j<=lvv?col:'rgba(255,255,255,.13)';c.fill()}
-   c.beginPath();c.arc(zx,zy,R+1.8*u,a0-1.5708,a0+1.5708);c.lineWidth=2.4*u;c.strokeStyle=PAL[B[own].c].m;c.stroke()}
-  c.beginPath();c.moveTo(zx+Math.cos(th+1.5708)*(R+1*u),zy+Math.sin(th+1.5708)*(R+1*u));c.lineTo(zx-Math.cos(th+1.5708)*(R+1*u),zy-Math.sin(th+1.5708)*(R+1*u));
-  c.lineWidth=1.6;c.strokeStyle='#fff';c.stroke();
-  if(on){c.beginPath();c.arc(zx,zy,R+7*u,0,TAU);c.setLineDash([4,4]);c.lineWidth=1.6;c.strokeStyle='#fff';c.stroke();c.setLineDash([])}}
 }
 /* boucle d’affichage : ne dessine que lorsque quelque chose a changé ou s’anime */
 const raf=window.requestAnimationFrame?cb=>window.requestAnimationFrame(cb):cb=>setTimeout(()=>cb(performance.now()),33);
