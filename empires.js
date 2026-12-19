@@ -2,7 +2,7 @@
 
    ÉQUILIBRAGE : TOUT DÉRIVE DE L’ARGENT INVESTI DANS CHAQUE BASE
    Soit x = mise ÷ 1 000 (la mise minimale). Pour une base de mise i :
-   · disque de départ : rayon 1,5 → 3,5 cases (9 → 37 pixels) selon log10(x) ; son pixel central est le centre de la base ;
+   · disque de départ : rayon 2 → 4,4 cases (13 → 61 pixels) selon log10(x) ; son pixel central est le centre de la base ;
    · puissance   = x^0,30  (chaque ×10 de mise double la puissance) ;
    · vitesse     = x^0,10  (chaque ×10 de mise : +26 % de pixels par cycle, en expansion comme en assaut) ;
    · pixel libre = i ÷ 250 (le prix d’un pixel est proportionnel à la mise) ;
@@ -36,6 +36,9 @@
    · Niveaux de colère : entre deux bases ennemies qui se touchent, chacune choisit, indépendamment, un niveau de colère de 0 (entente
      pacifique) à 4 (hostilité maximale) envers l’autre. La frontière est coupée en deux moitiés colorées, une par base. Ces niveaux sont
      purement visuels : aucun effet sur les combats, aucun ordre automatique.
+   · Paix : une de mes bases et UNE base ennemie précise (où qu’elles soient) peuvent conclure un accord : l’une propose, l’autre accepte,
+     chacune peut le rompre à tout moment. Tant qu’il dure, ces deux bases ne peuvent plus s’attaquer ; leurs relations avec toutes les
+     autres bases ne changent pas. Un trait continu relie les deux bases sur la carte.
    · Une base peut être supprimée (sans remboursement) : ses pixels disparaissent progressivement, de l’extérieur vers le centre.
    · Réinitialisation de la partie : réservée au propriétaire du site (OWN). Elle efface toutes les bases et tous les ordres des deux joueurs ;
      la valeur de chaque base et la force des ordres en cours sont rendues à leur propriétaire. */
@@ -68,7 +71,7 @@ const f=n=>Math.floor(n).toLocaleString('fr-FR'),
 xm=n=>Math.max(1,n/MIN),                  // mise exprimée en multiples de la mise minimale
 lv=n=>Math.min(7,Math.max(1,Math.log10(n)-2)),
 tier=n=>Math.min(4,Math.floor((lv(n)-1)/1.25)),
-rb=n=>1.5+2*Math.min(6,Math.log10(xm(n)))/6,   // rayon du disque de départ : 1,5 case (1 000) → 3,5 cases (1 milliard)
+rb=n=>2+2.4*Math.min(6,Math.log10(xm(n)))/6,   // rayon du disque de départ : 2 cases (1 000) → 4,4 cases (1 milliard)
 gw=b=>xm(b.i)**.1,                        // vitesse (pixels par cycle) : ×10 de mise = ×1,26
 pw=b=>xm(b.i)**.3,                        // puissance : ×10 de mise = ×2
 ec=b=>Math.max(2,Math.round(b.i/QPX)),    // prix d’un pixel de terrain libre : proportionnel à la mise
@@ -97,14 +100,14 @@ needR=(b,P)=>Math.ceil(P.cum[1]*ec(b)),
 layersFor=(P,px)=>{let k=0;while(k+1<P.cum.length&&P.cum[k+1]<=px)k++;
  return k+1<P.cum.length?k+(px-P.cum[k])/(P.cum[k+1]-P.cum[k]):k},
 nb=j=>{const x=j%W,r=[];if(x<W-1)r.push(j+1);if(x)r.push(j-1);if(j<N-W)r.push(j+W);if(j>=W)r.push(j-W);return r},
-fresh=()=>({g:'.'.repeat(N),b:{},w:{},e:{},att:[],rel:{},n:0,h:'',v:VER}),
+fresh=()=>({g:'.'.repeat(N),b:{},w:{},e:{},att:[],rel:{},pc:{},n:0,h:'',v:VER}),
 /* une sauvegarde d’une autre version des règles (autre carte, autres prix) est remplacée par une carte vierge :
    la valeur de chaque base et la force des ordres en cours sont remboursées à leur propriétaire */
-norm=d=>{d.b=d.b||{};d.w=d.w||{};d.e=d.e||{};d.att=d.att||[];d.rel=d.rel||{};
+norm=d=>{d.b=d.b||{};d.w=d.w||{};d.e=d.e||{};d.att=d.att||[];d.rel=d.rel||{};d.pc=d.pc||{};
  if(d.v!==VER||(d.g||'').length!==N){
   for(const id in d.b){const b=d.b[id];d.e[b.o]=(d.e[b.o]||0)+Math.floor(b.s||b.i||0)}
   for(const q of d.att)d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f||0);
-  d.g='.'.repeat(N);d.b={};d.att=[];d.rel={};d.n=0;d.h='';d.v=VER}
+  d.g='.'.repeat(N);d.b={};d.att=[];d.rel={};d.pc={};d.n=0;d.h='';d.v=VER}
  return d};
 
 /* Réinitialisation complète de la partie, RÉSERVÉE AU PROPRIÉTAIRE (owner = vrai seulement pour son compte).
@@ -115,7 +118,7 @@ function resetGame(d,owner){
  if(owner!==true)return'Seul le propriétaire peut réinitialiser la partie.';
  for(const id in d.b){const b=d.b[id];if(!b.dm)d.e[b.o]=(d.e[b.o]||0)+Math.floor(b.s||b.i||0)}
  for(const q of d.att)d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f||0);
- d.g='.'.repeat(N);d.b={};d.att=[];d.rel={};d.h='';d.n=(d.n|0)+1;d.rs=(d.rs|0)+1;   // rs : compteur de réinitialisations (prévient l’autre joueur)
+ d.g='.'.repeat(N);d.b={};d.att=[];d.rel={};d.pc={};d.h='';d.n=(d.n|0)+1;d.rs=(d.rs|0)+1;   // rs : compteur de réinitialisations (prévient l’autre joueur)
  return''}
 
 /* bases de o (hors démantèlement) qui touchent le territoire de la base t */
@@ -221,7 +224,7 @@ function scrap(d,o,id){
  if(b.dm)return'Démantèlement déjà en cours.';
  if(d.att.some(q=>isA(q)&&q.t===id))return'Impossible : cette base est attaquée.';
  d.att=d.att.filter(q=>{if(q.s!==id)return true;d.e[o]=(d.e[o]||0)+Math.floor(q.f);return false});
- b.dm=1;return''}
+ b.dm=1;for(const k in d.pc)if(k.split('-').includes(id))delete d.pc[k];return''}
 
 /* expansion sur le terrain libre : la base s choisie, le point (x,y) visé, n = force payée.
    AUCUNE limite de portée : un chemin de pixels est créé de la base jusqu’au point. */
@@ -262,6 +265,7 @@ function assaultErr(d,o,s,x,y,n){
  if(v.dm)return'Cette base est en cours de démantèlement.';
  if(!a||a.o!==o)return'Choisissez la base qui attaque.';
  if(a.dm)return'La base attaquante est en cours de démantèlement.';
+ if(pact(d,s,t))return'Paix en vigueur avec cette base : elle ne peut pas être attaquée.';
  if(d.att.filter(q=>q.o===o&&isA(q)).length>=MAXQ)return MAXQ+' assauts maximum en même temps.';
  if(!contacts(d,o,t).includes(s))return'Cette base ne touche pas la cible : choisissez-en une autre.';
  if(n<minF(v,j))return'Force minimale contre cette cible : '+f(minF(v,j))+'.';
@@ -275,6 +279,7 @@ function assault(d,o,c,s,x,y,n){
    Chaque tentative coûte de la force ; en cas d’échec la même case est retentée. Retourne false quand l’assaut est terminé. */
 function raid(d,g,q){
  const B=d.b,v=B[q.t],a=B[q.s];if(!v||!a)return false;
+ if(pact(d,q.s,q.t))return false;   // paix conclue entre ces deux bases : l’assaut s’arrête, la force restante est rendue
  const ok=j=>g[j]===q.t,fr=front(g,q,ok),c0=tc(v,q.y*W+q.x),pr=odds(a,v);
  if(!fr.F.length)return++q.z<3;
  q.z=0;
@@ -343,6 +348,8 @@ function sim(d){
  d.g=g.join('');
  /* relations : celles dont les deux bases ne se touchent plus sont effacées (un identifiant de base peut être réutilisé plus tard) */
  const A=adjacent(g,B);for(const k in d.rel)if(!A.has(k))delete d.rel[k];
+ /* paix : effacée dès que l’une des deux bases disparaît ou est démantelée */
+ for(const k in d.pc){const[x,y]=k.split('-'),a=B[x],v=B[y];if(!a||!v||a.dm||v.dm||a.o===v.o)delete d.pc[k]}
 }
 
 /* paires « a-b » de bases ennemies dont les territoires se touchent (dans les deux sens) */
@@ -362,6 +369,23 @@ function setRel(d,o,a,b,l){
  if(!touching(d,o,a).includes(b))return'Ces deux bases ne se touchent plus.';
  if(!(l>=0&&l<NANG&&l%1===0))return'Niveau de colère inconnu.';
  const k=a+'-'+b;if(l)d.rel[k]=l;else delete d.rel[k];return''}
+/* ───── PAIX entre deux bases précises ─────
+   d.pc : « a-b » (identifiants triés) → {f : base qui a proposé, ok : 1 quand l’autre a accepté}. Seules ces deux bases sont liées. */
+function pk(a,b){return a<b?a+'-'+b:b+'-'+a}
+function pact(d,a,b){const p=(d.pc||{})[pk(a,b)];return!!(p&&p.ok)}   // paix en vigueur entre ces deux bases ?
+/* op : 'p' proposer · 'y' accepter (l’autre base a proposé) · 'n' refuser, retirer ou rompre */
+function peaceSet(d,o,a,b,op){
+ const A=d.b[a],V=d.b[b];
+ if(!A||A.o!==o)return'Base introuvable.';
+ if(!V||V.o===o)return'Base adverse introuvable.';
+ if(A.dm||V.dm)return'Cette base est en cours de démantèlement.';
+ d.pc=d.pc||{};const k=pk(a,b),p=d.pc[k];
+ if(op==='n'){if(!p)return'Aucun accord avec cette base.';delete d.pc[k];return''}
+ if(op==='p'){if(p)return p.ok?'La paix est déjà conclue.':'Une proposition existe déjà.';d.pc[k]={f:a,ok:0};return''}
+ if(op==='y'){if(!p||p.ok||p.f===a)return'Aucune proposition à accepter.';p.ok=1;
+  /* les assauts déjà en cours entre ces deux bases s’arrêtent : la force restante est rendue */
+  d.att=d.att.filter(q=>{if(!isA(q)||!((q.s===a&&q.t===b)||(q.s===b&&q.t===a)))return true;d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f);return false});return''}
+ return'Action inconnue.'}
 /* ═════════ FIN DES RÈGLES ═════════ */
 
 /* ═════════ INTERFACE ═════════ */
@@ -518,9 +542,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulatio
 </div>`;
 document.body.append(host);
 const $=s=>R.querySelector(s),box=$('.o'),cv=$('canvas'),c=cv.getContext('2d'),card=$('#card'),ops=$('#ops'),ctaEl=$('#cta');
-let G=fresh(),tgt=null,rsAsk=0,seen=Date.now(),busy=0,sub=null,claim=0,dirty=1,mt=0,geo={s:1,ox:0,oy:0,u:1},gh=[],hv=null,rc={g:null,m:{}},BD=[];
+let G=fresh(),tgt=null,rsAsk=0,seen=Date.now(),busy=0,sub=null,claim=0,dirty=1,mt=0,geo={s:1,ox:0,oy:0,u:1},gh=[],hv=null,rc={g:null,m:{}},BD=[],PB=[];
 /* niveau de colère de la base a envers la base b (0 = entente pacifique) ; BD = pastilles de frontière affichées (cliquables) */
-const RL=(a,b)=>Math.max(0,Math.min(NANG-1,((G.rel||{})[a+'-'+b])|0));
+const RL=(a,b)=>Math.max(0,Math.min(NANG-1,((G.rel||{})[a+'-'+b])|0)),
+PC=(a,b)=>(G.pc||{})[pk(a,b)]||null;   /* accord (ou proposition) de paix entre deux bases */
 /* début du prochain message de remboursement (après une réinitialisation) : sans lui, « Force restituée » masquerait la raison */
 let pre='',pret=0;const preset=s=>{pre=s;clearTimeout(pret);pret=setTimeout(()=>{pre=''},8000)};
 /* plan d’agrandissement d’une base : recalculé seulement quand la carte change (le hasard des bords reste stable à l’écran) */
@@ -568,8 +593,11 @@ function listen(){
    if(!first&&ch.length&&ch.length<1200)stagger(old.g,d.g,ch)}
   /* l’autre joueur est prévenu quand le propriétaire réinitialise la partie */
   if(!first&&(d.rs|0)>(old.rs|0)&&!isOwner()){msg('Le propriétaire a réinitialisé la partie : la carte est vierge, vos bases vous sont remboursées.','ok');preset('Le propriétaire a réinitialisé la partie · ')}
-  first=0;
+  const f0=first;first=0;
   const me=ME_();
+  if(!f0&&me)for(const k in d.pc){const p=d.pc[k],o_=(old.pc||{})[k],x=d.b[p.f];if(!x)continue;
+   if(!p.ok&&!o_&&x.o!==me)msg('🕊 '+nom(x,p.f)+' vous propose la paix : voir « Accords de paix » dans le menu.','ok');
+   else if(p.ok&&o_&&!o_.ok&&x.o===me)msg('🕊 Paix conclue : ces deux bases ne peuvent plus s’attaquer.','ok')}
   if((d.w[me]>0||d.e[me]>0)&&!claim&&ready()){claim=1;
    tx(x=>{const w=x.w[me]|0,e=x.e[me]|0;if(!w&&!e)return false;x.w[me]=0;x.e[me]=0;return{w,e}})
     .then(r=>{if(r){const p=pre;pre='';pay(-(r.w+r.e));msg(p+[r.w?'Base ennemie détruite : +'+f(r.w):'',r.e?'Force restituée : +'+f(r.e):''].filter(Boolean).join(' / '),'ok')}})
@@ -601,6 +629,7 @@ function hud(){
 
  /* la sélection doit rester valide */
  const alive=id=>!!(B[id]&&B[id].o===me&&!B[id].dm);
+ if(tgt&&tgt.k==='peace'){if(tgt.a&&!alive(tgt.a))tgt.a=null;const e0=B[tgt.b];if(tgt.b&&!(e0&&e0.o!==me&&!e0.dm))tgt.b=null}
  if(tgt){const k=tgt.k;
   if((k==='own'&&!(B[tgt.id]&&B[tgt.id].o===me))||(k==='aim'&&!alive(tgt.id))||(k==='grow'&&!alive(tgt.src))||(k==='ring'&&!alive(tgt.src))||(k==='foe'&&!(B[tgt.id]&&B[tgt.id].o!==me))
   ||(k==='rel'&&!(alive(tgt.a)&&B[tgt.b]&&B[tgt.b].o!==me&&!B[tgt.b].dm&&touching(G,me,tgt.a).includes(tgt.b))))tgt=null}
@@ -631,6 +660,7 @@ function hud(){
    <div class="st"><span>Expansion <b>×${x1(gw(b))}</b></span><span>Puissance <b>×${x1(pw(b))}</b></span><span>Pixel <b>${f(ec(b))}</b></span><span>Cœur <b>${dcells(b).length} px</b></span></div>
    <div class="sec"><span class="lab">Améliorations</span>${line('a',I.sw,'Attaque',ATKC,aL(b),ATK(b))}${line('d',I.sh,'Défense',DEFC,dL(b),DEF(b))}</div>
    ${foes.length?`<div class="sec"><span class="lab">Relations aux frontières</span><div class="picks">${foes.map(id=>relRow(tgt.id,id,0)).join('')}</div><small>Niveau de colère, côté gauche : vous · côté droit : l’adversaire. Purement visuel.</small></div>`:''}
+   <button class="pick" data-a="peace" data-id="${tgt.id}"${dying?' disabled':''}>🕊 <b>Paix</b><small>avec une base ennemie</small></button>
    ${del}`;
  }else if(k==='pick'){
   const atk=tgt.act==='atk',rg=tgt.act==='ring';
@@ -709,6 +739,18 @@ function hud(){
     <div class="pips">${ANG.map((q,i)=>`<i style="background:${i<=their?q.c:''}"></i>`).join('')}</div>
     <small>Seul l’adversaire règle sa moitié.</small></div>`;
   hint='';
+ }else if(k==='peace'){
+  const a=tgt.a?B[tgt.a]:null,v=tgt.b?B[tgt.b]:null,p=a&&v?PC(tgt.a,tgt.b):null,foeIds=Object.keys(B).filter(id=>B[id].o!==me&&!B[id].dm).sort(),
+   inf=(x,y)=>{const q=PC(x,y);return q?(q.ok?'🕊 Paix active':q.f===x?'Proposition envoyée':'Proposition reçue'):'Aucun accord'};
+  head=`<div class="ch"><h3>Paix entre deux bases<small>Choisissez une de vos bases et une base ennemie</small></h3>${xb}</div>`;
+  body=`<p class="lead">Une paix lie <b>une de vos bases</b> à <b>une base ennemie</b> : tant qu’elle dure, ces deux bases ne peuvent plus s’attaquer. Vos autres bases ne sont pas concernées.</p>
+   <div class="sec"><span class="lab">Votre base</span><div class="picks">${ownIds.length?ownIds.map(id=>pickb(id,tgt.a===id,'psrc',v?inf(id,tgt.b):lvl(B[id]))).join(''):'<div class="note">Vous n’avez aucune base.</div>'}</div></div>
+   <div class="sec"><span class="lab">Base ennemie</span><div class="picks">${foeIds.length?foeIds.map(id=>pickb(id,tgt.b===id,'pdst',a?inf(tgt.a,id):'')).join(''):'<div class="note">Aucune base ennemie sur la carte.</div>'}</div></div>`;
+  cta=a&&v?(p?(p.ok?`<div class="note">🕊 Paix en vigueur : ${nom(a,tgt.a)} et ${nom(v,tgt.b)} ne peuvent plus s’attaquer.</div><button class="dng" data-a="pz0">Rompre la paix</button>`
+   :p.f===tgt.a?`<div class="note">Proposition envoyée : en attente de la réponse de l’adversaire.</div><button data-a="pz0">Retirer la proposition</button>`
+   :`<div class="note">${nom(v,tgt.b)} vous propose la paix.</div><div class="two"><button class="go" data-a="pz2">Accepter la paix</button><button data-a="pz0">Refuser</button></div>`)
+   :`<button class="go" data-a="pz1">Proposer la paix</button>`):'';
+  hint=!a?'Touchez une de vos bases':!v?'Touchez une base ennemie':'';
  }else if(k==='bpick'||k==='new'){
   const placed=k==='new',fb={i:Math.max(n,MIN)},dn=dcells({x:60,y:60,i:fb.i}).length,err=placed?(buildErr(G,me,tgt.x,tgt.y,n)||(n>S.bal?'Solde insuffisant.':'')):'';
   if(placed)tgt.err=err;
@@ -721,16 +763,21 @@ function hud(){
   cta=`${err?`<div class="warn">${err}</div>`:''}<button class="go" data-a="build"${placed&&!err?'':' disabled'}>${placed?'Construire pour '+f(n):'Choisissez un emplacement'}</button>`;
   hint=placed?'Touchez ailleurs pour déplacer la base':'Touchez la carte pour placer votre base';
  }else{
-  const has=ownIds.length>0,rels=[];
+  const has=ownIds.length>0,rels=[],pcs=[];
+  for(const kk in G.pc||{}){const[x_,y_]=kk.split('-'),p_=G.pc[kk],X_=B[x_],Y_=B[y_];if(!X_||!Y_)continue;
+   const mi=X_.o===me?x_:y_,en=mi===x_?y_:x_;if(B[mi].o!==me)continue;pcs.push([mi,en,p_.ok?0:p_.f===mi?1:2])}
+  pcs.sort((p,q)=>q[2]-p[2]);
   for(const id of ownIds)for(const fid of touching(G,me,id))rels.push([id,fid]);
   head=`<div class="ch"><h3>Que voulez-vous faire ?<small>Choisissez une action, puis touchez la carte</small></h3></div>`;
   body=`<div class="tiles">
     <button class="tile exp" data-a="start" data-v="grow"${has?'':' disabled'}><span class="tic">${I.exp}</span><b>Étendre</b><small>Vers un point précis, où vous voulez</small></button>
     <button class="tile rng" data-a="start" data-v="ring"${has?'':' disabled'}><span class="tic">${I.rng}</span><b>Agrandir</b><small>Tout autour d’une base</small></button>
     <button class="tile atk wide" data-a="start" data-v="atk"${has?'':' disabled'}><span class="tic">${I.atk}</span><span><b>Attaquer</b><br><small>Prendre des pixels à l’adversaire</small></span></button>
-    <button class="tile bld" data-a="bpick"><span class="tic">${I.bld}</span><span><b>Construire une base</b><br><small>Dès ${f(MIN)} · vous choisissez l’emplacement</small></span></button></div>
+    <button class="tile bld" data-a="bpick"><span class="tic">${I.bld}</span><span><b>Construire une base</b><br><small>Dès ${f(MIN)} · vous choisissez l’emplacement</small></span></button>
+    <button class="tile rng wide" data-a="peace"${has?'':' disabled'}><span class="tic">🕊</span><span><b>Paix</b><br><small>Proposer ou conclure un accord avec une base ennemie</small></span></button></div>
    ${has?`<div class="sec"><span class="lab">Mes bases · touchez-en une pour la gérer</span><div class="picks">${ownIds.map(id=>pickb(id,0,'sel',f(pxc[id]|0)+' px · '+lvl(B[id]))).join('')}</div></div>`
     :'<div class="note">Vous n’avez pas encore de base : construisez-en une pour commencer.</div>'}
+   ${pcs.length?`<div class="sec"><span class="lab">Accords de paix</span><div class="picks">${pcs.map(([a_,b_,s_])=>`<button class="pick" data-a="ppair" data-src="${a_}" data-id="${b_}"><i class="dot" style="background:${PAL[B[b_].c].m}"></i><b>${nom(B[a_],a_)} ↔ ${nom(B[b_],b_)}</b><small>${s_===0?'🕊 Paix active':s_===1?'Proposition envoyée':'Proposition reçue'}</small></button>`).join('')}</div></div>`:''}
    ${rels.length?`<div class="sec"><span class="lab">Relations aux frontières · niveaux de colère</span><div class="picks">${rels.map(([a_,b_])=>relRow(a_,b_,1)).join('')}</div></div>`:''}
    ${isOwner()?`<div class="sec"><span class="lab">Propriétaire</span>${rsAsk
     ?`<div class="warn">Réinitialiser toute la partie ? Les bases et les ordres <b>des deux joueurs</b> seront supprimés et la carte repartira vierge. La valeur de chaque base et la force des ordres en cours sont rendues à leur propriétaire.</div>
@@ -772,8 +819,19 @@ cv.onclick=ev=>{
  if(!tgt||tgt.k==='own'||tgt.k==='rel'){let bh=null,bdist=Math.max(13,12*u);
   for(const q of BD){const dd=Math.hypot(ox+q.x*s-px,oy+q.y*s-py);if(dd<=bdist){bdist=dd;bh=q}}
   if(bh&&(!hit||bdist<hd)){tgt={k:'rel',a:bh.m,b:bh.e};return hud()}}   /* la pastille passe avant une base seulement si on la touche de plus près */
+ /* pastille au milieu d’un trait de paix : ouvre l’accord entre les deux bases */
+ if(!tgt||['own','rel','peace'].includes(tgt.k)){let ph=null,pd=Math.max(13,12*u);
+  for(const q of PB){const dd=Math.hypot(q.x-px,q.y-py);if(dd<=pd){pd=dd;ph=q}}
+  if(ph&&(!hit||pd<hd)){tgt={k:'peace',a:ph.m,b:ph.e};return hud()}}
  if(!hit&&!inMap)return;
  const cid=hit||G.g[y*W+x],base=B[cid]||null,X=hit?base.x:x,Y=hit?base.y:y,kind=!base?'free':base.o===me?'own':'foe';
+
+ /* paix : on touche une de ses bases, puis une base ennemie */
+ if(k==='peace'){
+  if(!base)return msg('Touchez une de vos bases, puis une base ennemie.');
+  if(base.dm)return msg('Cette base est en cours de démantèlement.','err');
+  if(kind==='own')tgt.a=cid;else tgt.b=cid;
+  return hud()}
 
  /* placer une base : n’importe quel point de la carte */
  if(k==='bpick'||k==='new'){tgt={k:'new',x:X,y:Y};return hud()}
@@ -828,8 +886,17 @@ const onAct=ev=>{
  if(a==='sel'){tgt={k:'own',id};return hud()}
  if(a==='rel'){const src=el.dataset.src||(tgt&&tgt.k==='own'?tgt.id:null);if(!src||!id)return;tgt={k:'rel',a:src,b:id};return hud()}
  if(a==='start'){tgt={k:'pick',act:v};return hud()}
+ if(a==='peace'){tgt={k:'peace',a:id||null,b:null};return hud()}
+ if(a==='ppair'){tgt={k:'peace',a:el.dataset.src,b:id};return hud()}
  if(a==='bpick'){if(amt()<MIN)$('#am').value=10000;tgt={k:'bpick'};return hud()}
  if(!tgt)return;
+ if(tgt.k==='peace'){
+  if(a==='psrc'){tgt.a=id;return hud()}
+  if(a==='pdst'){tgt.b=id;return hud()}
+  if(a==='pz0'||a==='pz1'||a==='pz2'){const x=tgt.a,y=tgt.b,op=a==='pz1'?'p':a==='pz2'?'y':'n';
+   if(!ready())return msg('Connectez-vous pour jouer.','err');
+   return tx(d=>{const er=peaceSet(d,me,x,y,op);if(er){msg(er,'err');return false}})
+    .then(r=>{if(r)msg(op==='p'?'Proposition de paix envoyée.':op==='y'?'Paix conclue : ces deux bases ne peuvent plus s’attaquer.':'Accord de paix terminé.','ok')}).catch(fail)}}
  if(a==='go'){if(v==='ring'){const s0=tgt.id;tgt={k:'ring',src:s0};defRing(s0)}else tgt={k:'aim',act:v,id:tgt.id};return hud()}
  if(a==='pickb'){if(tgt.act==='ring'){tgt={k:'ring',src:id};defRing(id)}else tgt={k:'aim',act:tgt.act,id};return hud()}
  if(a==='src'){if(tgt.k==='aim')tgt.id=id;else tgt.src=id;if(tgt.k==='ring')defRing(id);return hud()}
@@ -940,7 +1007,7 @@ const helpHTML=()=>{
 </ul>
 
 <h3>4. Frontières et cessez-le-feu</h3>
-<p>Deux territoires qui se touchent <b>ne se combattent jamais seuls</b> : la frontière est un cessez-le-feu permanent. Seul un assaut payant fait avancer le front.</p>
+<p>Deux territoires qui se touchent <b>ne se combattent jamais seuls</b> : la frontière est un cessez-le-feu permanent. Seul un assaut payant fait avancer le front. Un <b>accord de paix</b> (section 12) peut en plus interdire toute attaque entre deux bases précises.</p>
 
 <h3>5. Attaquer</h3>
 <p>Choisissez la <b>base qui attaque</b> (son territoire doit toucher la base visée : sa mise, sa puissance et ses niveaux décident du combat), puis touchez la zone ennemie à conquérir. Fixez la force engagée (minimum affiché : ${FMIN} tentatives sur la cible, ${CMIN} si vous visez un centre, et au moins ${f(MIN)}) et lancez l’assaut.</p>
@@ -998,6 +1065,17 @@ const helpHTML=()=>{
 <li>Toutes les bases et tous les ordres des <b>deux joueurs</b> sont supprimés, et la carte repart vierge.</li>
 <li>La <b>valeur de chaque base</b> (mise, améliorations, pixels payés) et la <b>force des ordres en cours</b> sont rendues à leur propriétaire, dès qu’il est connecté. Les gains déjà en attente sont conservés.</li>
 <li>Les niveaux de colère sont remis à « ${ANG[0].n} ». L’autre joueur est prévenu par un message.</li>
+</ul>
+
+<h3>12. Paix entre deux bases</h3>
+<p>Une de vos bases et une base ennemie, <b>où qu’elles soient sur la carte</b>, peuvent conclure un accord de paix. L’accord ne lie que <b>ces deux bases</b> : vos autres bases attaquent et sont attaquées comme avant.</p>
+<ul>
+<li>Ouvrez le bouton « Paix » du menu principal (ou « Paix » dans le menu d’une de vos bases), choisissez votre base et la base ennemie dans les listes ou en les touchant sur la carte, puis « Proposer la paix ».</li>
+<li>L’adversaire doit <b>accepter</b> (liste « Accords de paix » du menu). Tant qu’il n’a pas répondu, rien ne change ; il peut refuser, et vous pouvez retirer votre proposition.</li>
+<li>Tant que la paix est en vigueur, ces deux bases <b>ne peuvent plus s’attaquer</b>, dans aucun sens. Un assaut déjà en cours entre elles s’arrête et sa force restante est rendue.</li>
+<li>Un <b>trait continu</b> relie les deux bases sur la carte ; touchez la pastille au milieu pour gérer l’accord.</li>
+<li>L’un ou l’autre peut <b>rompre la paix à tout moment</b>. Elle prend fin aussi si l’une des deux bases tombe ou est supprimée.</li>
+<li>La paix ne change ni les niveaux de colère, ni les prix, ni les relations avec les autres bases.</li>
 </ul>
 
 <h3>Récapitulatif des limites</h3>
@@ -1069,6 +1147,7 @@ function draw(){
   if(k==='foe'){if(tgt.src)sel.add(tgt.src);hl=tgt.id;(tgt.cand||[]).forEach(i=>cand.add(i))}
   if(k==='rel'){sel.add(tgt.a);hl=tgt.b}
   if(k==='pick')for(const id in B)if(B[id].o===me&&!B[id].dm)cand.add(id);
+  if(k==='peace'){if(tgt.a)sel.add(tgt.a);if(tgt.b)hl=tgt.b;for(const id in B)if(!B[id].dm&&(B[id].o===me?!tgt.a:!tgt.b))cand.add(id)}
   if(k==='aim'&&tgt.act==='atk')(tgt.foes||[]).forEach(i=>cand.add(i))}
 
  /* terrain et territoires : couleurs fixes */
@@ -1148,6 +1227,20 @@ function draw(){
   c.beginPath();c.arc(x,y,r0,0,TAU);c.setLineDash([3,3]);c.lineWidth=1.6;c.strokeStyle=P.l;c.stroke();c.setLineDash([]);
   c.beginPath();c.moveTo(x-r0*.55,y);c.lineTo(x+r0*.55,y);c.moveTo(x,y-r0*.55);c.lineTo(x,y+r0*.55);c.stroke();
   c.beginPath();c.arc(x,y,r0+4.5*u,-1.5708,-1.5708+TAU*Math.max(0,q.f/q.m));c.lineWidth=3*u;c.strokeStyle=P.m;c.stroke()}
+
+ /* accords de paix : un trait continu et lisse (tracé vectoriel, jamais aligné sur la grille de pixels) d’une base à l’autre ; la pastille du milieu ouvre l’accord */
+ PB=[];
+ for(const k in G.pc||{}){const p=G.pc[k];if(!p.ok)continue;const[ia,ib]=k.split('-'),a=B[ia],v=B[ib];if(!a||!v)continue;
+  const ax=X(a.x+.5),ay=Y(a.y+.5),bx=X(v.x+.5),by=Y(v.y+.5),gr=c.createLinearGradient(ax,ay,bx,by);
+  gr.addColorStop(0,PAL[a.c].l);gr.addColorStop(1,PAL[v.c].l);
+  c.save();c.setLineDash([]);c.lineCap='round';c.lineJoin='round';
+  c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineWidth=5.6*u;c.strokeStyle='rgba(6,10,22,.6)';c.stroke();
+  c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineWidth=2.6*u;c.strokeStyle=gr;c.stroke();
+  const mx=(ax+bx)/2,my=(ay+by)/2;
+  c.beginPath();c.arc(mx,my,7*u,0,TAU);c.fillStyle='rgba(6,10,22,.85)';c.fill();c.lineWidth=1.6;c.strokeStyle=ANG[0].c;c.stroke();
+  c.beginPath();c.arc(mx,my,2.8*u,0,TAU);c.fillStyle=ANG[0].c;c.fill();
+  c.restore();
+  if(a.o===me||v.o===me)PB.push({m:a.o===me?ia:ib,e:a.o===me?ib:ia,x:mx,y:my})}
 
  /* aperçu de construction : le petit disque de départ, tel qu’il apparaîtra */
  if(tgt&&tgt.k==='new'){const n=Math.max(amt(),MIN),ok=!tgt.err,x=X(tgt.x+.5),y=Y(tgt.y+.5);
