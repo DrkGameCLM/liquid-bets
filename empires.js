@@ -477,7 +477,9 @@ svg{flex:none;display:block}small{color:var(--mute);font-size:12px}small b{color
 /* carte */
 .mid{flex:1;min-height:0;display:flex;flex-direction:column}
 .stage{position:relative;flex:1;min-height:150px;margin:0 10px 10px}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:crosshair}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.zc{position:absolute;right:8px;bottom:8px;z-index:3;display:flex;flex-direction:column;gap:6px}
+.zc button{font-size:18px;font-weight:700;line-height:1;background:rgba(9,14,30,.85);backdrop-filter:blur(6px)}
 #hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;max-width:calc(100% - 16px);padding:6px 6px 6px 14px;border-radius:99px;background:rgba(9,14,30,.92);border:1px solid rgba(243,201,105,.55);box-shadow:0 10px 30px -8px #000c;backdrop-filter:blur(8px);font-weight:600;font-size:13px}
 .pulse{width:9px;height:9px;border-radius:50%;flex:none;background:var(--gold);box-shadow:0 0 0 0 rgba(243,201,105,.7);animation:pl 1.6s infinite}
 @keyframes pl{70%{box-shadow:0 0 0 9px rgba(243,201,105,0)}100%{box-shadow:0 0 0 0 rgba(243,201,105,0)}}
@@ -559,6 +561,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulatio
   <button id="hq" class="ico" aria-label="Comment jouer">?</button><button id="x" class="ico" aria-label="Quitter le jeu">${I.x}</button></header>
  <div class="score" id="sc"></div>
  <div class="mid"><div class="stage"><canvas></canvas>
+   <div class="zc"><button class="ico sm" data-z="1" aria-label="Zoom avant">+</button><button class="ico sm" data-z="-1" aria-label="Zoom arrière">−</button><button class="ico sm" data-z="0" aria-label="Voir toute la carte">⤢</button></div>
    <div id="hint" hidden><i class="pulse"></i><span id="ht"></span><button class="ico sm" data-a="x" aria-label="Annuler">${I.x}</button></div>
    <div id="toast" role="status"></div></div>
   <aside class="sheet"><div id="ops"></div><div id="card" class="cd"></div>
@@ -573,7 +576,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulatio
 </div>`;
 document.body.append(host);
 const $=s=>R.querySelector(s),box=$('.o'),cv=$('canvas'),c=cv.getContext('2d'),card=$('#card'),ops=$('#ops'),ctaEl=$('#cta');
-let G=fresh(),tgt=null,rsAsk=0,seen=Date.now(),busy=0,sub=null,claim=0,dirty=1,mt=0,geo={s:1,ox:0,oy:0,u:1},gh=[],hv=null,rc={g:null,m:{}},BD=[],PB=[],LB=[];
+let G=fresh(),tgt=null,rsAsk=0,seen=Date.now(),busy=0,sub=null,claim=0,dirty=1,mt=0,geo={s:1,ox:0,oy:0,u:1},gh=[],hv=null,rc={g:null,m:{}},BD=[],PB=[],LB=[],ZM={z:1,cx:W/2,cy:H/2},dragged=false;
 /* niveau de colère de la base a envers la base b (0 = entente pacifique) ; BD = pastilles de frontière affichées (cliquables) */
 const RL=(a,b)=>Math.max(0,Math.min(NANG-1,((G.rel||{})[a+'-'+b])|0)),
 PC=(a,b)=>(G.pc||{})[pk(a,b)]||null;   /* accord (ou proposition) de paix entre deux bases */
@@ -857,9 +860,43 @@ const defGrow=(s,x,y)=>{const b=G.b[s],pl=pathLen(G,s,x,y);if(!b||pl===Infinity)
 const defRing=s=>{const b=G.b[s],P=ringView(s);if(!b||!P.cells.length)return;
  let v=Math.ceil(P.cum[Math.min(2,P.cum.length-1)]*ec(b));if(v>S.bal&&S.bal>=needR(b,P))v=Math.floor(S.bal);$('#am').value=v};
 
+/* ───── Zoom (uniquement la carte) ─────
+   ZM : facteur de zoom (1 = carte entière) et point de la carte (cx,cy) placé au centre de l’écran.
+   Molette, pincement à deux doigts ou boutons + / − ; on glisse pour déplacer la vue. Le menu n’est jamais zoomé. */
+const ZMAX=6,
+clampView=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+ const s=Math.min(w/W,h/H)*ZM.z,hx=w/2/s,hy=h/2/s;
+ ZM.cx=W*s<=w+.5?W/2:Math.max(hx,Math.min(W-hx,ZM.cx));
+ ZM.cy=H*s<=h+.5?H/2:Math.max(hy,Math.min(H-hy,ZM.cy))},
+/* zoomer d’un facteur f en gardant fixe le point de la carte situé sous (px,py) */
+zoomAt=(px,py,f)=>{const w=cv.clientWidth,h=cv.clientHeight,s0=Math.min(w/W,h/H);if(!s0)return;
+ const s=s0*ZM.z,mx=ZM.cx+(px-w/2)/s,my=ZM.cy+(py-h/2)/s,z=Math.max(1,Math.min(ZMAX,ZM.z*f)),s2=s0*z;
+ ZM.z=z;ZM.cx=mx-(px-w/2)/s2;ZM.cy=my-(py-h/2)/s2;clampView();dirty=1},
+panBy=(dx,dy)=>{const s=Math.min(cv.clientWidth/W,cv.clientHeight/H)*ZM.z;ZM.cx-=dx/s;ZM.cy-=dy/s;clampView();dirty=1},
+ptrs=new Map(),rel_=ev=>{const r=cv.getBoundingClientRect();return{x:ev.clientX-r.left,y:ev.clientY-r.top}};
+let pinch=0;
+cv.addEventListener('wheel',ev=>{ev.preventDefault();const p=rel_(ev);zoomAt(p.x,p.y,Math.exp(-ev.deltaY*(ev.deltaMode===1?.05:.0015)))},{passive:false});
+cv.addEventListener('pointerdown',ev=>{if(ev.pointerType==='mouse'&&ev.button!==0)return;
+ const p=rel_(ev);ptrs.set(ev.pointerId,{x:p.x,y:p.y,sx:p.x,sy:p.y,pan:0});dragged=false;
+ if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)||1}});
+cv.addEventListener('pointermove',ev=>{const q=ptrs.get(ev.pointerId);if(!q)return;const p=rel_(ev);
+ if(ptrs.size>=2){   /* pincement : zoom autour du milieu des deux doigts, puis déplacement de ce milieu */
+  const[a,b]=[...ptrs.values()],ox0=(a.x+b.x)/2,oy0=(a.y+b.y)/2;q.x=p.x;q.y=p.y;
+  const d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+  zoomAt(ox0,oy0,d/pinch);panBy(mx-ox0,my-oy0);pinch=d;dragged=true;return}
+ if(ZM.z>1){   /* un doigt (ou la souris) : on déplace la vue une fois le seuil franchi, pour qu’un simple toucher reste un toucher */
+  if(!q.pan&&Math.hypot(p.x-q.sx,p.y-q.sy)>6){q.pan=1;try{cv.setPointerCapture(ev.pointerId)}catch(e){}}
+  if(q.pan){panBy(p.x-q.x,p.y-q.y);dragged=true}}
+ q.x=p.x;q.y=p.y});
+const upPtr=ev=>{ptrs.delete(ev.pointerId);pinch=0;if(ptrs.size===1){const q=[...ptrs.values()][0];q.pan=0;q.sx=q.x;q.sy=q.y}};
+cv.addEventListener('pointerup',upPtr);cv.addEventListener('pointercancel',upPtr);
+$('.zc').onclick=ev=>{const b=ev.target.closest('[data-z]');if(!b)return;const z=b.dataset.z;
+ if(z==='0'){ZM.z=1;ZM.cx=W/2;ZM.cy=H/2;dirty=1}else zoomAt(cv.clientWidth/2,cv.clientHeight/2,z==='1'?1.5:1/1.5)};
+
 /* ───── Toucher la carte ─────
    Le terrain libre ne propose plus de poser une base : tout passe par le menu (Étendre, Attaquer, Construire). */
 cv.onclick=ev=>{
+ if(dragged){dragged=false;return}   /* la fin d’un glissement n’est pas un toucher */
  const r=cv.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top,{s,ox,oy,u}=geo,me=ME_(),B=G.b;
  const x=Math.floor((px-ox)/s),y=Math.floor((py-oy)/s),k=tgt?tgt.k:'',inMap=x>=0&&y>=0&&x<W&&y<H;
  let hit=null,hd=Math.max(12,16*u);
@@ -1028,6 +1065,7 @@ const helpHTML=()=>{
 <h3>Lire la carte</h3>
 <ul>
 <li><b>Gris</b> : terrain libre. <b>Bleu / rouge</b> : territoires des joueurs.</li>
+<li><b>Zoom</b> : molette, pincement à deux doigts ou boutons + / − en bas à droite de la carte ; glissez pour déplacer la vue, ⤢ pour revoir toute la carte. Seule la carte zoome, pas le menu.</li>
 <li><b>Trait clair de 2 px</b> : bord d’un territoire. <b>Trait bicolore épais</b> : front entre les deux camps, coupé en deux moitiés qui montrent le niveau de colère de chaque base (voir « 10. Niveaux de colère »). <b>Trait jaune</b> : limite entre deux de vos bases.</li>
 <li><b>Pastille ronde sur une frontière</b> : la moitié tournée vers votre base montre votre colère, l’autre celle de l’adversaire. Touchez-la pour régler la vôtre.</li>
 <li><b>Emblème d’une base</b> : sa forme indique son palier (${NOMS.join(', ')}). Les <b>pointes orange</b> sont les niveaux d’attaque, les <b>arcs clairs</b> les niveaux de défense. Les deux pastilles du bas affichent ces niveaux en chiffres.</li>
@@ -1245,8 +1283,8 @@ function draw(){
  const dp=window.devicePixelRatio||1;
  if(cv.width!==Math.round(w*dp)||cv.height!==Math.round(h*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp)}
  c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,w,h);
- const s=Math.min(w/W,h/H),ox=(w-W*s)/2,oy=(h-H*s)/2,u=Math.max(.6,Math.min(1.5,s/6));
- geo={s,ox,oy,u};
+ const s0=Math.min(w/W,h/H);clampView();const s=s0*ZM.z,ox=w/2-ZM.cx*s,oy=h/2-ZM.cy*s,u=Math.max(.6,Math.min(1.5,s/6));
+ geo={s,ox,oy,u,s0};
  const B=G.b,me=ME_(),m=mine(),X=x=>ox+x*s,Y=y=>oy+y*s,now=performance.now();
 
  /* ce que l’on voit : les pixels qui n’ont pas encore « poussé » montrent encore l’ancien état */
