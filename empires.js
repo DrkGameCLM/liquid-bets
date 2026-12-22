@@ -82,7 +82,11 @@ UPG=1.6,     // …puis chaque niveau coûte 1,6 fois le précédent
 UDEF=.85,    // la défense coûte 15 % de moins que l’attaque
 UPS=.4,      // part du prix d’un niveau (attaque ou défense) qui est une dépense DÉFINITIVE : elle compte dans le prix du centre, mais n’est jamais rendue ni gagnée par l’ennemi
 SCRAPREF=.8, // une base supprimée rend SCRAPREF (80 %) de sa valeur récupérable
-LIFE=240,    // durée maximale d’un ordre, en cycles de calcul
+LIFE=960,    // durée maximale d’un ordre, en cycles de calcul
+VASS=3,      // assaut : tentatives de base par cycle (plus petit = combats plus longs)
+VASB=7,      // assaut : bonus maximal de tentatives pour une grosse somme engagée
+VEXP=5,      // expansion et agrandissement : pixels de base par cycle
+VEXB=9,      // expansion et agrandissement : bonus maximal pour une grosse somme
 TICK=1500,   // durée d’un cycle de calcul (ms) : c’est le réglage global de la vitesse des pixels
 CUTS=30,     // délai (secondes de jeu) pour raccorder une zone coupée de son centre avant que ses pixels ne meurent
 CUTC=Math.max(1,Math.round(CUTS*1000/TICK)),   // ce délai en cycles de calcul (30 s ÷ 1,5 s = 20) : compté en cycles, donc suspendu tant que personne n’est connecté
@@ -456,7 +460,7 @@ function raid(d,g,q,rn,cu){
  if(!fr.F.length)return++q.z<3;
  q.z=0;
  /* effort par cycle, proportionnel à la vitesse de la base attaquante ; le centre de la base visée en demande CSLOW fois plus */
- let u=Math.round((8+Math.min(32,Math.floor(q.f/c0/60)))*gw(a));
+ let u=Math.round((VASS+Math.min(VASB,Math.floor(q.f/c0/200)))*gw(a));
  while(u>0&&fr.F.length){
   const i=auto?fr.wide(sp):fr.best(),j=fr.F[i];
   if(!ok(j)||!nb(j).some(m=>g[m]===q.s)){fr.take(i);u--;continue}
@@ -475,7 +479,7 @@ function spread(d,g,q){
  const e=ec(b),ok=j=>g[j]==='.',fr=front(g,q,ok,j=>TR[j]===2?2.5:0,true);
  if(!fr.F.length)return++q.z<3;
  q.z=0;
- let n=Math.round((10+Math.min(30,Math.floor(q.f/e/50)))*gw(b));
+ let n=Math.round((VEXP+Math.min(VEXB,Math.floor(q.f/e/150)))*gw(b));
  while(n-->0&&fr.F.length){
   if(q.f<e)return false;
   const j=fr.take(fr.best());
@@ -493,7 +497,7 @@ function swell(d,g,q){
  const b=d.b[q.s];if(!b||b.dm)return false;
  const e=ec(b),P=ringPlan(g,q.s);
  if(!P.cells.length)return false;
- let n=Math.round((10+Math.min(30,Math.floor(q.f/e/50)))*gw(b)*RGS);
+ let n=Math.round((VEXP+Math.min(VEXB,Math.floor(q.f/e/150)))*gw(b)*RGS);
  for(const j of P.cells){
   if(n--<=0||q.f<e)break;
   q.f-=e;b.s+=e;g[j]=q.s}
@@ -866,7 +870,7 @@ let pre='',pret=0;const preset=s=>{pre=s;clearTimeout(pret);pret=setTimeout(()=>
 /* plan d’agrandissement d’une base : recalculé seulement quand la carte change (le hasard des bords reste stable à l’écran) */
 const ringView=s=>{if(rc.g!==G.g)rc={g:G.g,m:{}};return rc.m[s]||(rc.m[s]=ringPlan(G.g,s))};
 /* apparition des pixels un par un (côté écran) : date d’apparition de chaque case, et ce qu’on y voyait avant */
-const PD=380;let pt=new Float64Array(N),po=new Array(N).fill('.'),ani=0,aniEnd=0;
+const PD=600;let pt=new Float64Array(N),po=new Array(N).fill('.'),ani=0,aniEnd=0;
 /* zones coupées de leur base (sursis de CUTS secondes) : orph = il y en a (l’écran reste animé), snapAt = instant du dernier cycle de calcul reçu (compte à rebours fluide) */
 let orph=0,snapAt=0,oz={cu:null,g:null,L:[]};
 const orphZones=()=>{
@@ -912,9 +916,9 @@ function stagger(og,ng,ch){
  const now=performance.now(),B=G.b,set=new Set(ch),own=i=>(B[ng[i]]||{}).o,lay=new Map(),q=[];let mx=0;
  for(const i of ch){const o=own(i);if(nb(i).some(m=>!set.has(m)&&ng[m]!=='.'&&own(m)===o)){lay.set(i,0);q.push(i)}}
  for(let h=0;h<q.length;h++){const i=q[h],l=lay.get(i);for(const m of nb(i))if(set.has(m)&&!lay.has(m)&&own(m)===own(i)){lay.set(m,l+1);if(l+1>mx)mx=l+1;q.push(m)}}
- const span=TICK*.85;
- for(const i of ch){const t=now+(lay.has(i)?(lay.get(i)+Math.random()*.6)/(mx+1)*span:Math.random()*span);
-  pt[i]=t;po[i]=og[i];if(t+PD>aniEnd)aniEnd=t+PD}
+ /* pixels répartis à intervalles réguliers sur tout le cycle, dans l’ordre où le front avance : pas d’à-coups */
+ ch.map(i=>[lay.has(i)?lay.get(i)+Math.random()*.6:Math.random()*(mx+1),i]).sort((a,b)=>a[0]-b[0])
+  .forEach(([,i],k)=>{const t=now+k/ch.length*TICK;pt[i]=t;po[i]=og[i];if(t+PD>aniEnd)aniEnd=t+PD});
  ani=1}
 
 /* verse au joueur ce que la partie lui doit : gains, forces restituées, remboursements */
