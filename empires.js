@@ -2079,9 +2079,10 @@ function draw(){
    c.fillStyle=sec<=8?'#ff8a8a':'#ffd972';c.fillText(t,x,y+.5)}}
 }
 /* boucle d’affichage : ne dessine que lorsque quelque chose a changé ou s’anime */
-const raf=window.requestAnimationFrame?cb=>window.requestAnimationFrame(cb):cb=>setTimeout(()=>cb(performance.now()),33);
+const raf=window.requestAnimationFrame?cb=>window.requestAnimationFrame(cb):cb=>setTimeout(()=>cb(performance.now()),16);
 let ld=0;
-const loop=t=>{raf(loop);if(!box.classList.contains('on')||!(dirty||ani||gh.length||(orph&&t-ld>=110))||t-ld<30)return;ld=t;dirty=0;draw()};
+const FPS=1000/60;   // 60 images par seconde au maximum, quel que soit l’écran
+const loop=t=>{raf(loop);if(!box.classList.contains('on')||!(dirty||ani||gh.length||(orph&&t-ld>=110))||t-ld<FPS-1)return;ld=t-ld>2*FPS?t:ld+FPS;dirty=0;draw()};
 raf(loop);
 if(window.ResizeObserver)new ResizeObserver(()=>dirty=1).observe(cv);
 
