@@ -1,4 +1,4 @@
-/* Empires v5 : module isolé (Shadow DOM). Utilise S, save, render, DB, ME, OWN, RO, firstSnap, DEVID du site.
+/* Empires v7 : module isolé (Shadow DOM). Utilise S, save, render, DB, ME, OWN, RO, firstSnap, DEVID du site.
 
    ÉQUILIBRAGE : TOUT DÉRIVE DE L’ARGENT INVESTI DANS CHAQUE BASE
    Soit x = mise ÷ 1 000 (la mise minimale). Pour une base de mise i :
@@ -8,11 +8,17 @@
    · pixel libre = i ÷ 250 (le prix d’un pixel est proportionnel à la mise) ;
    · attaque et défense : multiplicateur ×1 → ×4 sur 10 niveaux ; le niveau n → n+1 coûte i × 8 % × 1,6^(n−1)
      (la défense coûte 15 % de moins) : coûts proportionnels à la mise, premiers niveaux bon marché, derniers niveaux chers ;
-   · valeur d’une base = mise + améliorations + pixels payés : elle fixe le prix du centre et la récompense de sa chute.
-   Résultat : détruire une base à chances égales coûte ≈ 0,6 × sa valeur pour 0,5 × de gain ; l’assaut n’est rentable
-   qu’avec un net avantage (niveaux, puissance). Les mêmes proportions valent de 1 000 à plusieurs milliards.
+   · valeur d’une base = mise + améliorations + pixels payés : elle fixe le prix du centre. Sa part « récupérable » (améliorations comptées à 60 %,
+     les 40 % restants sont une dépense définitive) est celle qui est rendue à la suppression (80 %) et dont l’ennemi gagne la moitié à sa chute.
+   Résultat : détruire une base à chances égales coûte ≈ 0,5 × sa valeur pour 0,5 × de gain (seuil de rentabilité à 50 %) ; l’assaut ne devient rentable
+   qu’avec un avantage (niveaux, puissance), et ces niveaux sont de vraies dépenses pour les deux camps. Les mêmes proportions valent de 1 000 à plusieurs milliards.
 
    RÈGLES
+   · Relief (fixe, identique pour les deux joueurs, calculé à partir d’une graine : rien n’est enregistré dans Firebase) :
+     – MONTAGNES : infranchissables. On n’y construit pas, on ne s’y étend pas, on ne les prend pas. Des cols les traversent.
+     – EAU (fleuve, affluent, rivière et lac) : franchissable, mais elle protège. Pas de base dans l’eau ; s’étendre sur un pixel d’eau coûte RIVX = 3 fois plus
+       (surcoût non remboursé) ; un assaut contre un pixel dans l’eau, ou lancé depuis l’eau, coûte RIVD = 2 fois plus ;
+       « Agrandir » ne franchit pas l’eau. Des gués (interruptions de la rivière) permettent de passer au prix normal.
    · Une base posée est un petit disque de pixels dont la taille dépend de la mise. La mise fixe sa vitesse, sa puissance,
      le prix de ses pixels et le coût de ses niveaux. Il n’y a PAS de limite de portée.
    · Tout passe par le menu : on sélectionne une de ses bases, on appuie sur « Étendre » (ou « Attaquer »), on touche
@@ -42,7 +48,10 @@
    · Base principale : chaque joueur peut en désigner UNE (purement visuel : emblème agrandi, couronne et anneau doré visibles de tous).
    · Lien : deux de mes bases peuvent être reliées (coût selon l’argent investi et le nombre de pixels de chacune des deux bases ; 3 liaisons au plus par base, rompues sans remboursement).
      Si l’une tombe (centre pris), chaque base qui lui était reliée reçoit en pixels libres autour de son territoire le quart du territoire que la base tombée tenait encore.
-   · Une base peut être supprimée : 100 % de l’argent investi (la valeur de la base) est rendu, et ses pixels disparaissent progressivement, de l’extérieur vers le centre.
+   · Une base peut être supprimée : 80 % de sa valeur récupérable (mise + pixels payés + 60 % des améliorations) est rendu, et ses pixels disparaissent progressivement, de l’extérieur vers le centre.
+   · Pixels coupés : un pixel doit rester relié au centre de sa base par des pixels de la même base. Une zone séparée (par un assaut ou un retrait) ne meurt plus aussitôt :
+     elle a CUTS = 30 secondes pour être raccordée (expansion, reprise du passage à l’ennemi…), sinon ses pixels meurent sans remboursement ;
+     la valeur de la base baisse alors du prix payé pour eux. Pendant le délai, la zone reste un territoire ordinaire (elle peut être attaquée, elle sert de point d’appui).
    · Retrait de pixels : on choisit précisément des pixels du territoire d’une de ses bases (jamais le centre) ; les pixels payés (expansions, agrandissements)
      sont remboursés à 50 % de leur prix, les autres sont retirés sans remboursement ; la valeur de la base baisse du prix payé.
    · Réinitialisation de la partie : réservée au propriétaire du site (OWN). Elle efface toutes les bases et tous les ordres des deux joueurs ;
@@ -55,13 +64,13 @@
 (()=>{'use strict';
 
 /* ═════════ RÈGLES (sans interface) ═════════ */
-const W=192,H=112,N=W*H,MIN=1000,MAX=10,MAXQ=3,LVL=10,TAU=Math.PI*2,
-VER=5,       // version des règles : une partie enregistrée avec d’anciennes règles est remise à zéro (tout est remboursé)
+const W=384,H=224,N=W*H,MIN=1000,MAX=10,MAXQ=3,LVL=10,TAU=Math.PI*2,
+VER=7,       // version des règles : une partie enregistrée avec d’anciennes règles est remise à zéro (tout est remboursé)
 DMIN=12,     // distance minimale entre deux bases (cases)
 FOE=6,       // distance minimale entre une nouvelle base et un territoire ennemi (cases)
 QPX=250,     // prix d’un pixel de terrain libre = mise de la base ÷ QPX (250 pixels de terrain = la mise de la base)
 KP=1.2,      // une tentative sur un pixel ordinaire coûte KP × le prix du pixel de la base visée
-TCOR=.3,     // une tentative sur le CENTRE d’une base coûte TCOR × sa valeur (à chances égales : 2 tentatives, soit ≈ 0,6 × la valeur)
+TCOR=.25,    // une tentative sur le CENTRE d’une base coûte TCOR × sa valeur (à chances égales : 2 tentatives, soit ≈ 0,5 × la valeur = le gain : seuil de rentabilité à 50 %)
 FMIN=12,     // force minimale d’un assaut = FMIN tentatives sur la cible
 CSLOW=6,     // le centre d’une base demande CSLOW fois plus d’effort à prendre qu’un pixel ordinaire (le défenseur a le temps de réagir)
 CMIN=3,      // force minimale d’un assaut visant un centre = CMIN tentatives sur ce centre
@@ -70,8 +79,12 @@ MM=4,        // multiplicateur maximal d’attaque / de défense (niveau 10)
 UP0=.08,     // passer du niveau 1 au niveau 2 coûte 8 % de la mise de la base…
 UPG=1.6,     // …puis chaque niveau coûte 1,6 fois le précédent
 UDEF=.85,    // la défense coûte 15 % de moins que l’attaque
+UPS=.4,      // part du prix d’un niveau (attaque ou défense) qui est une dépense DÉFINITIVE : elle compte dans le prix du centre, mais n’est jamais rendue ni gagnée par l’ennemi
+SCRAPREF=.8, // une base supprimée rend SCRAPREF (80 %) de sa valeur récupérable
 LIFE=240,    // durée maximale d’un ordre, en cycles de calcul
 TICK=1500,   // durée d’un cycle de calcul (ms) : c’est le réglage global de la vitesse des pixels
+CUTS=30,     // délai (secondes de jeu) pour raccorder une zone coupée de son centre avant que ses pixels ne meurent
+CUTC=Math.max(1,Math.round(CUTS*1000/TICK)),   // ce délai en cycles de calcul (30 s ÷ 1,5 s = 20) : compté en cycles, donc suspendu tant que personne n’est connecté
 DMT=4,       // un démantèlement dure DMT cycles
 RMAXL=60,    // épaisseur maximale (en couches) prise en compte par un agrandissement
 RGS=3,       // un agrandissement avance sur tout le pourtour : RGS fois plus de pixels par cycle qu’une expansion ciblée
@@ -79,8 +92,86 @@ MAXLK=3,     // une base peut être reliée à 3 autres bases (les siennes) au p
 RMREF=.5,    // retirer un pixel payé rend 50 % de son prix
 RFX=2,       // une tentative sur un pixel RENFORCÉ coûte RFX fois plus cher à l’attaquant
 RFC=.3,      // renforcer un pixel coûte RFC × le prix d’un pixel de la base (jamais remboursé)
+SEED=0x2E1F5A47,   // graine du relief : la changer modifie montagnes et cours d’eau (augmenter alors VER)
+RIVX=3,      // s’étendre sur un pixel de rivière coûte RIVX fois le prix d’un pixel
+RIVD=2,      // une tentative d’assaut contre un pixel dans l’eau, ou depuis l’eau, coûte RIVD fois plus
 IDS='abcdefghijklmnopqrst',
 NOMS=['Avant-poste','Bastion','Citadelle','Forteresse','Palais impérial'];
+
+/* ───── LE RELIEF ─────
+   T : une case par pixel, 0 = plaine, 1 = montagne, 2 = eau (c’est tout ce que les règles regardent).
+   K : l’aspect, pour le dessin seulement : 1 = sommets enneigés, 2 = roche ocre, 3 = collines, 4 = roche sombre, 5 = gué.
+   Uniquement des opérations exactes (pas de sin/cos) : les deux joueurs obtiennent exactement la même carte. */
+function relief(W,H,SEED){
+ const N=W*H,T=new Uint8Array(N),K=new Uint8Array(N),sq=Math.sqrt;
+ let a=SEED|0;
+ const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
+ disc=(cx,cy,r,fn)=>{
+  for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(H-1,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(W-1,Math.ceil(cx+r));x++){
+   const dx=x+.5-cx,dy=y+.5-cy;if(dx*dx+dy*dy<=r*r)fn(y*W+x)}},
+ rock=(x,y,r,k)=>disc(x,y,r,j=>{T[j]=1;K[j]=k}),
+ open=(x,y,r)=>disc(x,y,r,j=>{if(T[j]===1){T[j]=0;K[j]=0}}),
+ water=(x,y,r)=>disc(x,y,r,j=>{if(!T[j]){T[j]=2;K[j]=0}}),
+ trace=(P,wob,fn)=>{let x=P[0][0],y=P[0][1],w=0;
+  for(let k=1;k<P.length;k++)for(let n=0;n<3000;n++){let dx=P[k][0]-x,dy=P[k][1]-y;const d=sq(dx*dx+dy*dy);if(d<1.2)break;dx/=d;dy/=d;
+   w=w*.88+(rnd()-.5)*wob;let mx=dx-dy*w,my=dy+dx*w;const m=sq(mx*mx+my*my);x+=mx/m;y+=my/m;fn(x,y,mx/m,my/m)}},
+ at=(P,j)=>P.map(([fx,fy])=>[fx*W+(rnd()-.5)*(j||0)*W,fy*H+(rnd()-.5)*(j||0)*H]),
+ taper=(i,L,e)=>Math.max(.25,Math.min(1,i/e,(L-i)/e)),
+ /* chaîne : épaisseur r0, ns éperons, cols aux fractions CL de sa longueur */
+ ridge=(P,r0,k,CL,ns)=>{const S=[];let r=1;
+  trace(at(P,.02),.5,(x,y,dx,dy)=>{r+=(rnd()-.5)*.3;r=Math.max(.65,Math.min(1.45,r));S.push([x,y,dx,dy,r])});
+  const L=S.length;
+  S.forEach((q,i)=>{q[4]=r0*q[4]*taper(i,L,16);rock(q[0],q[1],q[4]*(.85+.3*rnd()),k)});
+  for(let i=0;i<ns;i++){const q=S[Math.floor(L*(.1+.8*(i+rnd())/ns))],sd=rnd()<.5?-1:1,ln=10+14*rnd(),Z=[];
+   trace([[q[0],q[1]],[q[0]-q[3]*sd*ln+q[2]*(rnd()-.5)*10,q[1]+q[2]*sd*ln+q[3]*(rnd()-.5)*10]],.7,(x,y)=>Z.push([x,y]));
+   Z.forEach((p,i)=>rock(p[0],p[1],(2+.6*rnd())*taper(i,Z.length,6),k))}
+  return{cols:()=>CL.forEach(f=>{const[x,y,dx,dy,w]=S[Math.floor(L*f)];for(let t=-(w+6);t<=w+6;t+=.7)open(x-dy*t,y+dx*t,2.4)})}},
+ /* massif compact aux bords découpés */
+ massif=(fx,fy,rx,ry,k,n)=>{const cx=fx*W,cy=fy*H,m=Math.min(rx,ry);rock(cx,cy,m*.6,k);
+  for(let i=0;i<n;i++){let ox,oy,d;do{ox=rnd()*2-1;oy=rnd()*2-1;d=sq(ox*ox+oy*oy)}while(d>1||d<.3);
+   const e=.55+.45*rnd();rock(cx+ox/d*rx*e,cy+oy/d*ry*e,m*(.16+.2*rnd()),k);rock(cx+ox/d*rx*e*.55,cy+oy/d*ry*e*.55,m*.36,k)}},
+ /* collines : petites bosses séparées, on passe entre elles */
+ hills=(fx,fy,rx,ry,n,k)=>{const P=[];for(let t=0;t<400&&P.length<n;t++){const x=fx*W+(rnd()*2-1)*rx,y=fy*H+(rnd()*2-1)*ry,q=rnd(),r=2.2+4.2*q*q;
+   if(P.every(p=>{const dx=p[0]-x,dy=p[1]-y;return sq(dx*dx+dy*dy)>p[2]+r+4.5})){P.push([x,y,r]);rock(x,y,r,k);for(let i=0;i<2;i++)rock(x+r*(rnd()-.5)*2.2,y+r*(rnd()-.5)*1.4,r*(.45+.3*rnd()),k)}}},
+ /* cours d’eau : épaisseur de r0 à r1, gués aux fractions F de sa longueur */
+ river=(P,r0,r1,F,wob)=>{const S=[];trace(at(P,.02),wob,(x,y)=>S.push([x,y]));
+  const L=S.length,ford=i=>F.some(f=>Math.abs(i-Math.floor(L*f))<=3+Math.ceil(r0+(r1-r0)*i/L));
+  S.forEach((p,i)=>{if(!ford(i))water(p[0],p[1],r0+(r1-r0)*i/L)});
+  S.forEach((p,i)=>{if(ford(i))disc(p[0],p[1],r0+(r1-r0)*i/L,j=>{if(!T[j])K[j]=5})})};
+
+ /* ── les montagnes, toutes différentes ── */
+ const A=ridge([[.04,.36],[.15,.21],[.28,.25],[.39,.07]],6.6,1,[.24,.52,.80],4),        // grande chaîne enneigée
+ B=ridge([[.16,.56],[.09,.68],[.12,.82],[.23,.89],[.33,.81]],5.3,4,[.30,.72],1),       // croissant de roche sombre
+ C=ridge([[.49,1.02],[.52,.80],[.48,.64],[.43,.50]],5.3,4,[.33,.70],2),                // chaîne fourchue
+ D=ridge([[.49,.66],[.54,.52],[.53,.40]],3.6,4,[],0);
+ A.cols();B.cols();C.cols();D.cols();
+ /* cirque : un anneau de roche ocre, deux entrées */
+ {const cx=.79*W,cy=.29*H,rx=33,ry=29,h=.707,P=[[1,0],[h,h],[0,1],[-h,h],[-1,0],[-h,-h],[0,-1],[h,-h],[1,0]].map(([x,y])=>[(cx+x*rx)/W,(cy+y*ry)/H]);
+  ridge(P,4.8,2,[],0);
+  for(let t=-11;t<=11;t+=.7){open(cx,cy+ry+t,3.6);open(cx-rx+t,cy-4,3.6)}}
+ massif(.91,.74,22,27,2,18);                                   // plateau
+ hills(.43,.22,32,28,12,3);hills(.75,.75,32,28,13,3);          // collines
+ massif(.34,.58,8,7,1,7);massif(.95,.07,12,10,1,8);massif(.06,.07,11,9,1,8);massif(.69,.97,10,7,3,6);   // pics isolés
+
+ /* ── l’eau ── */
+ river([[.57,-.03],[.63,.17],[.56,.34],[.66,.50],[.60,.70],[.67,.87],[.63,1.03]],1.4,2.4,[.17,.46,.80],.9);   // le fleuve
+ river([[1.03,.53],[.88,.49],[.79,.60],[.70,.53],[.665,.52]],1.0,1.3,[.42],1.1);                          // son affluent
+ {const cx=.30*W,cy=.45*H;                                     // le lac, son île et sa chaussée
+  water(cx,cy,12);for(let i=0;i<12;i++){let ox,oy;do{ox=rnd()*2-1;oy=rnd()*2-1}while(ox*ox+oy*oy>1);water(cx+ox*15,cy+oy*8,4+5*rnd())}
+  disc(cx+2,cy,6.5,j=>{if(T[j]===2){T[j]=0;K[j]=0}});
+  for(let t=0;t<30;t+=.7)disc(cx+2,cy-t,1.8,j=>{if(T[j]===2){T[j]=0;K[j]=5}});
+  river([[.27,.46],[.19,.50],[.11,.44],[-.03,.48]],1.1,1.1,[.55],1.0)}                                        // son émissaire
+
+ /* toute la plaine doit être d’un seul tenant sans avoir à traverser l’eau : les poches isolées sont comblées */
+ const C_=new Int32Array(N).fill(-1);let best=-1,bs=0,nc=0;
+ for(let s=0;s<N;s++){if(T[s]||C_[s]>=0)continue;const Q=[s];C_[s]=nc;
+  for(let h=0;h<Q.length;h++){const j=Q[h],x=j%W;for(const m of[x<W-1?j+1:-1,x?j-1:-1,j<N-W?j+W:-1,j>=W?j-W:-1])if(m>=0&&!T[m]&&C_[m]<0){C_[m]=nc;Q.push(m)}}
+  if(Q.length>bs){bs=Q.length;best=nc}nc++}
+ for(let j=0;j<N;j++)if(!T[j]&&C_[j]!==best){T[j]=1;K[j]=(j%W&&T[j-1]===1&&K[j-1])||(j>=W&&T[j-W]===1&&K[j-W])||3}
+ return{T,K}}
+const RELIEF=relief(W,H,SEED),TR=RELIEF.T,KIND=RELIEF.K,
+BLANK=Array.from(TR,v=>v===1?'#':'.').join(''),   // carte vierge : « # » = montagne (ni libre, ni à personne), « . » = libre (plaine ou eau)
+LAND=N-BLANK.split('#').length+1;                  // cases qui peuvent être tenues (base du pourcentage affiché)
 const f=n=>Math.floor(n).toLocaleString('fr-FR'),
 xm=n=>Math.max(1,n/MIN),                  // mise exprimée en multiples de la mise minimale
 lv=n=>Math.min(7,Math.max(1,Math.log10(n)-2)),
@@ -101,7 +192,7 @@ dcells=b=>{const r=rb(b.i),R=Math.ceil(r),L=[];
 isCenter=(v,j)=>j===v.y*W+v.x,            // j est-il le centre exact de la base v ? (son seul point faible)
 pcost=v=>KP*ec(v),                        // tentative sur un pixel ordinaire de la base v
 /* coût d’une tentative contre le pixel j de la base v : le centre coûte TCOR × la valeur de la base, tout le reste le prix ordinaire */
-tc=(v,j,R)=>{const p=pcost(v);return(isCenter(v,j)?Math.max(p,TCOR*v.s):p)*(R&&R[j]==='1'?RFX:1)},   // R : les pixels renforcés (d.rn) ; un pixel renforcé coûte RFX fois plus
+tc=(v,j,R)=>{const p=pcost(v);return(isCenter(v,j)?Math.max(p,TCOR*v.s):p)*(R&&R[j]==='1'?RFX:1)*(TR[j]===2?RIVD:1)},   // pixel dans l’eau : RIVD fois plus ; R : les pixels renforcés (d.rn) ; un pixel renforcé coûte RFX fois plus
 /* la base v est-elle tombée ? Oui si un pixel ennemi occupe son centre exact : retourne la base ennemie qui le tient (sinon null) */
 conq=(B,g,v)=>{const w=B[g[v.y*W+v.x]];return w&&w.o!==v.o?w:null},
 minF=(v,j,R)=>Math.max(MIN,Math.ceil((isCenter(v,j)?CMIN:FMIN)*tc(v,j,R))),
@@ -110,6 +201,8 @@ minA=v=>Math.max(MIN,Math.ceil(FMIN*pcost(v))),
 /* renforcement : prix de k pixels dans la base b, et nombre de pixels renforcés que la base id tient encore */
 fortCost=(b,k)=>k*Math.max(1,Math.ceil(ec(b)*RFC)),
 rnOf=(d,id)=>{let n=0;const R=d.rn||'';for(let i=R.indexOf('1');i>=0;i=R.indexOf('1',i+1))if(d.g[i]===id)n++;return n},
+/* la base s n’attaque-t-elle le pixel j que depuis l’eau ? (tous ses pixels voisins de j sont dans une rivière) */
+fromWater=(g,j,s)=>nb(j).every(m=>g[m]!==s||TR[m]===2),
 /* mise minimale d’une expansion = chemin jusqu’au point visé + une petite zone */
 needG=(b,pl)=>Math.ceil((pl+6)*ec(b)),
 /* ordres de croissance (expansion ciblée « g » ou agrandissement tout autour « r ») et ordres d’assaut */
@@ -119,15 +212,21 @@ needR=(b,P)=>Math.ceil(P.cum[1]*ec(b)),
 layersFor=(P,px)=>{let k=0;while(k+1<P.cum.length&&P.cum[k+1]<=px)k++;
  return k+1<P.cum.length?k+(px-P.cum[k])/(P.cum[k+1]-P.cum[k]):k},
 nb=j=>{const x=j%W,r=[];if(x<W-1)r.push(j+1);if(x)r.push(j-1);if(j<N-W)r.push(j+W);if(j>=W)r.push(j-W);return r},
-fresh=()=>({g:'.'.repeat(N),rn:'0'.repeat(N),b:{},w:{},e:{},rf:{},att:[],rel:{},pc:{},mn:{},lk:{},n:0,h:'',v:VER}),
+fresh=()=>({ct:{},g:BLANK,rn:'0'.repeat(N),cu:'0'.repeat(N),b:{},w:{},e:{},rf:{},att:[],rel:{},pc:{},mn:{},lk:{},n:0,h:'',v:VER}),
+/* sauvegarde compacte : les trois grandes grilles sont écrites par plages « caractère + longueur », pour que la grande carte reste légère dans Firebase */
+rle=s=>{const o=[];for(let i=0,j;i<s.length;i=j){for(j=i+1;j<s.length&&s[j]===s[i];j++);o.push(s[i]+(j-i).toString(36))}return o.join(' ')},
+unrle=s=>s?s.split(' ').map(p=>p[0].repeat(parseInt(p.slice(1),36))).join(''):'',
+pack=d=>Object.assign({},d,{g:rle(d.g),rn:rle(d.rn),cu:rle(d.cu),z:1}),
 /* une sauvegarde d’une autre version des règles (autre carte, autres prix) est remplacée par une carte vierge :
    la valeur de chaque base et la force des ordres en cours sont remboursées à leur propriétaire */
-norm=d=>{d.b=d.b||{};d.w=d.w||{};d.e=d.e||{};d.rf=d.rf||{};d.att=d.att||[];d.rel=d.rel||{};d.pc=d.pc||{};d.mn=d.mn||{};d.lk=d.lk||{};
+norm=d=>{if(d.z){d.g=unrle(d.g);d.rn=unrle(d.rn);d.cu=unrle(d.cu);delete d.z}
+ d.ct=d.ct||{};d.b=d.b||{};d.w=d.w||{};d.e=d.e||{};d.rf=d.rf||{};d.att=d.att||[];d.rel=d.rel||{};d.pc=d.pc||{};d.mn=d.mn||{};d.lk=d.lk||{};
  if(d.v!==VER||(d.g||'').length!==N){
   for(const id in d.b){const b=d.b[id];if(!b.dm)d.e[b.o]=(d.e[b.o]||0)+Math.floor(b.s||b.i||0)}   // une base en démantèlement a déjà été remboursée à sa suppression
   for(const q of d.att)d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f||0);
-  d.g='.'.repeat(N);d.b={};d.att=[];d.rel={};d.pc={};d.mn={};d.lk={};d.rn='0'.repeat(N);d.n=0;d.h='';d.v=VER}
+  d.g=BLANK;d.b={};d.att=[];d.rel={};d.pc={};d.mn={};d.lk={};d.rn='0'.repeat(N);d.cu='0'.repeat(N);d.n=0;d.h='';d.v=VER}
  if((d.rn||'').length!==N)d.rn='0'.repeat(N);   // anciennes sauvegardes : aucun pixel renforcé
+ if((d.cu||'').length!==N)d.cu='0'.repeat(N);   // anciennes sauvegardes : aucune zone coupée en sursis
  return d};
 
 /* Réinitialisation complète de la partie, RÉSERVÉE AU PROPRIÉTAIRE (owner = vrai seulement pour son compte).
@@ -138,7 +237,7 @@ function resetGame(d,owner){
  if(owner!==true)return'Seul le propriétaire peut réinitialiser la partie.';
  for(const id in d.b){const b=d.b[id];if(!b.dm)d.e[b.o]=(d.e[b.o]||0)+Math.floor(b.s||b.i||0)}
  for(const q of d.att)d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f||0);
- d.g='.'.repeat(N);d.b={};d.att=[];d.rel={};d.pc={};d.mn={};d.lk={};d.rn='0'.repeat(N);d.h='';d.n=(d.n|0)+1;d.rs=(d.rs|0)+1;   // rs : compteur de réinitialisations (prévient l’autre joueur)
+ d.g=BLANK;d.b={};d.att=[];d.rel={};d.pc={};d.mn={};d.lk={};d.rn='0'.repeat(N);d.cu='0'.repeat(N);d.h='';d.n=(d.n|0)+1;d.rs=(d.rs|0)+1;   // rs : compteur de réinitialisations (prévient l’autre joueur)
  return''}
 
 /* bases de o (hors démantèlement) qui touchent le territoire de la base t */
@@ -158,42 +257,59 @@ function touching(d,o,s){const B=d.b,r=new Set();
    zone qui se remplit en cercle AUTOUR du point, et nulle part ailleurs.
    Les obstacles (territoires, bords) sont contournés grâce à une distance calculée à travers les cases permises
    et à travers le territoire de la base elle-même (le point visé finit par lui appartenir). */
-const field=(tx,ty,ok)=>{const D=new Int16Array(N).fill(-1),t=ty*W+tx,Q=[t];D[t]=0;
- for(let h=0;h<Q.length;h++){const j=Q[h];for(const m of nb(j))if(D[m]<0&&ok(m)){D[m]=D[j]+1;Q.push(m)}}
+const field=(tx,ty,ok,w)=>{const D=new Int16Array(N).fill(-1),t=ty*W+tx;
+ if(!w){const Q=[t];D[t]=0;
+  for(let h=0;h<Q.length;h++){const j=Q[h];for(const m of nb(j))if(D[m]<0&&ok(m)){D[m]=D[j]+1;Q.push(m)}}
+  return D}
+ /* avec des poids (w = prix de la case en pixels, de 0 à RIVX) : D = prix restant à payer jusqu’au point, case comprise */
+ const L=[];D[t]=w(t);L[D[t]]=[t];
+ for(let c=0;c<L.length;c++){const Q=L[c];if(!Q)continue;
+  for(let h=0;h<Q.length;h++){const j=Q[h];if(D[j]!==c)continue;
+   for(const m of nb(j)){if(!ok(m))continue;const k=c+w(m);if(D[m]<0||k<D[m]){D[m]=k;(L[k]||(L[k]=[])).push(m)}}}}
  return D};
 
-/* front d’un ordre q : cases « ok » collées au territoire de la base q.s et reliées au point visé */
-function front(g,q,ok,pen){
- const tx=q.x,ty=q.y,D=field(tx,ty,j=>ok(j)||g[j]===q.s),F=[],S=[],mk=new Uint8Array(N),
+/* front d’un ordre q : cases « ok » collées au territoire de la base q.s et reliées au point visé.
+   path (expansion) : tant que le point n’est pas atteint, on suit le chemin le MOINS CHER (autour des montagnes, par les gués) ; ensuite la zone se remplit en cercle. */
+function front(g,q,ok,pen,path){
+ const tx=q.x,ty=q.y,t=ty*W+tx,thru=j=>ok(j)||g[j]===q.s,D=field(tx,ty,thru),F=[],S=[],A=[],mk=new Uint8Array(N),
+ C=path?field(tx,ty,thru,j=>g[j]===q.s?0:TR[j]===2?RIVX:1):null,
  /* score = distance au point visé (+ détour imposé par les obstacles) + un soupçon de hasard pour des bords naturels */
  sc=j=>{const dx=Math.abs(j%W-tx),dy=Math.abs((j/W|0)-ty);return Math.hypot(dx,dy)+(D[j]-dx-dy)+(pen?pen(j):0)+Math.random()*.45},
- add=j=>{if(mk[j]||D[j]<0||!ok(j))return;mk[j]=1;F.push(j);S.push(sc(j))};
+ add=j=>{if(mk[j]||D[j]<0||!ok(j))return;mk[j]=1;F.push(j);S.push(sc(j));
+  if(C)A.push(C[j]+Math.hypot(j%W-tx,(j/W|0)-ty)*.002+Math.random()*.001)};
  for(let j=0;j<N;j++)if(D[j]>=0&&ok(j)&&nb(j).some(m=>g[m]===q.s))add(j);
  return{F,add,
-  best(){let b=0;for(let i=1;i<S.length;i++)if(S[i]<S[b])b=i;return b},
+  best(){const K=C&&g[t]!==q.s?A:S;let b=0;for(let i=1;i<K.length;i++)if(K[i]<K[b])b=i;return b},
   /* tirage au hasard parmi les cases dont le score est à moins de sp du meilleur : un front large plutôt qu’un chemin d’un pixel */
   wide(sp){let m=Infinity;for(let i=0;i<S.length;i++)if(S[i]<m)m=S[i];const L=[];for(let i=0;i<S.length;i++)if(S[i]<=m+sp)L.push(i);return L[Math.random()*L.length|0]},
-  take(i){const j=F[i],l=F.length-1;F[i]=F[l];S[i]=S[l];F.pop();S.pop();return j}}}
+  take(i){const j=F[i],l=F.length-1;F[i]=F[l];S[i]=S[l];F.pop();S.pop();if(C){A[i]=A[l];A.pop()}return j}}}
 
-/* nombre de pixels à payer pour relier la base s au point (x,y) en terrain libre (Infinity si c’est impossible) */
+/* prix (en pixels) à payer pour relier la base s au point (x,y) en terrain libre, par le chemin le moins cher (Infinity si c’est impossible) ;
+   un pixel d’eau compte pour RIVX. out.wet reçoit le nombre de pixels d’eau de ce chemin. */
 /* (k = le terrain traversé : '.' = terrain libre ; l’identifiant d’une base ennemie pour estimer un chemin d’assaut dans son territoire) */
-function pathLen(d,s,x,y,k='.'){
+function pathLen(d,s,x,y,k='.',out){
  const g=d.g,t=y*W+x;if(g[t]!==k)return Infinity;
- const D=new Int16Array(N).fill(-1),Q=[t];D[t]=1;
- for(let h=0;h<Q.length;h++){const j=Q[h];
-  if(nb(j).some(m=>g[m]===s))return D[j];
-  for(const m of nb(j))if(D[m]<0&&g[m]===k){D[m]=D[j]+1;Q.push(m)}}
+ const w=j=>k==='.'&&TR[j]===2?RIVX:1,D=new Int16Array(N).fill(-1),E=new Int16Array(N),L=[],
+ put=(j,c,e)=>{D[j]=c;E[j]=e;(L[c]||(L[c]=[])).push(j)};
+ put(t,w(t),TR[t]===2?1:0);
+ for(let c=1;c<L.length;c++){const Q=L[c];if(!Q)continue;
+  for(const j of Q){if(D[j]!==c)continue;
+   if(nb(j).some(m=>g[m]===s)){if(out)out.wet=E[j];return c}
+   for(const m of nb(j))if(g[m]===k){const n=c+w(m);if(D[m]<0||n<D[m])put(m,n,E[j]+(TR[m]===2?1:0))}}}
  return Infinity}
+/* longueur réelle (en pixels) d’un chemin de prix pl comptant wet pixels d’eau */
+const pathPx=(pl,wet)=>pl-(wet|0)*(RIVX-1);
 
 /* ───── AGRANDISSEMENT : le territoire d’une base grandit tout autour, couche après couche ─────
    On calcule la distance (en cases, une diagonale compte 1,41) de chaque case libre au territoire de la base s, en ne
-   passant QUE par du terrain libre : un territoire voisin ou un bord bloque la croissance, on le contourne.
+   passant QUE par de la plaine libre : un territoire voisin, une montagne, une rivière ou un bord bloque la croissance, on le contourne.
    Une case libre à la distance d appartient à la couche max(1, ⌈d − ½⌉) : couche 1 = les 8 cases qui touchent le territoire.
    Retourne : cells = les cases libres atteignables, de la plus proche à la plus lointaine (un peu de hasard pour des
    bords naturels, jamais assez pour qu’une case passe avant celle dont elle dépend) ;
    cum[k] = nombre de cases libres comprises dans les k premières couches (cum[0]=0). */
 function ringPlan(g,s){
  const D=new Float64Array(N).fill(Infinity),h=[],
+ closed=j=>g[j]!==s&&(g[j]!=='.'||TR[j]===2),
  push=(d,j)=>{let i=h.length;h.push(0);while(i){const p=(i-1)>>1;if(h[p][0]<=d)break;h[i]=h[p];i=p}h[i]=[d,j]},
  pop=()=>{const t=h[0],l=h.pop();
   if(h.length){let i=0;for(;;){let c=2*i+1;if(c>=h.length)break;if(c+1<h.length&&h[c+1][0]<h[c][0])c++;if(h[c][0]>=l[0])break;h[i]=h[c];i=c}h[i]=l}
@@ -205,8 +321,8 @@ function ringPlan(g,s){
   const x=j%W,y=j/W|0;
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;
    const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;
-   const m=Y*W+X;if(g[m]!=='.')continue;
-   if(dx&&dy){const a=g[y*W+X],b=g[Y*W+x];if(a!=='.'&&a!==s)continue;if(b!=='.'&&b!==s)continue}   /* pas de passage en biais entre deux obstacles */
+   const m=Y*W+X;if(g[m]!=='.'||TR[m]===2)continue;
+   if(dx&&dy&&(closed(y*W+X)||closed(Y*W+x)))continue;   /* pas de passage en biais entre deux obstacles */
    const nd=d+(dx&&dy?1.4142:1);if(nd<D[m]){D[m]=nd;push(nd,m)}}}
  const cnt=[0];
  for(const j of out){const l=Math.max(1,Math.ceil(D[j]-.5));while(cnt.length<=l)cnt.push(0);cnt[l]++}
@@ -217,6 +333,8 @@ function ringPlan(g,s){
 function buildErr(d,o,x,y,n){
  const B=d.b,L=Object.values(B),cell=B[d.g[y*W+x]];
  if(!(n>=MIN))return'Minimum '+f(MIN)+'.';
+ if(TR[y*W+x]===1)return'Impossible de construire sur une montagne.';
+ if(TR[y*W+x]===2)return'Impossible de construire dans l’eau.';
  if(L.filter(b=>b.o===o).length>=MAX)return MAX+' bases maximum.';
  if(cell&&cell.o!==o)return'Zone ennemie : attaquez-la plutôt.';
  if(L.some(b=>Math.hypot(b.x-x,b.y-y)<DMIN))return'Trop près d’une autre base ('+DMIN+' cases minimum).';
@@ -228,10 +346,14 @@ function buildErr(d,o,x,y,n){
 /* une base démarre avec un petit disque dont la taille dépend de la mise ; ce disque est centré sur le pixel où la base a été posée */
 function build(d,o,c,x,y,n){
  const e=buildErr(d,o,x,y,n);if(e)return e;
- const id=IDS.split('').find(k=>!d.b[k]),g=d.g.split('');
+ const id=IDS.split('').find(k=>!d.b[k]),g=d.g.split(''),cu=d.cu.split('');
  d.b[id]={o,c,x,y,i:n,s:n,a:0,d:0};
- for(const j of dcells(d.b[id]))if(g[j]==='.'||(d.b[g[j]]||{}).o===o)g[j]=id;
- d.g=g.join('');return''}
+ /* le disque s’étend depuis le centre : une montagne l’arrête, aucun pixel ne naît isolé derrière elle */
+ const disc=new Set(dcells(d.b[id])),Q=[y*W+x];disc.delete(Q[0]);
+ for(let h=0;h<Q.length;h++){const j=Q[h];if(!(g[j]==='.'||(d.b[g[j]]||{}).o===o))continue;
+  g[j]=id;cu[j]='0';   // un pixel repris par la nouvelle base n’est plus en sursis
+  for(const m of nb(j))if(disc.delete(m))Q.push(m)}
+ d.g=g.join('');d.cu=cu.join('');return''}
 
 function upgrade(d,o,id,k,lvl){
  const b=d.b[id];if(!b||b.o!==o)return'Base introuvable.';
@@ -240,14 +362,14 @@ function upgrade(d,o,id,k,lvl){
  if((b[k]|0)!==lvl)return'Le niveau a déjà changé, réessayez.';
  b.s+=up(b,k);b[k]=lvl+1;return''}
 
-/* suppression d’une base : ordres annulés (force restituée), 100 % de l’argent investi rendu (valeur de la base : mise + améliorations + pixels payés),
+/* suppression d’une base : ordres annulés (force restituée), SCRAPREF (80 %) de sa valeur récupérable rendu (mise + pixels payés + part récupérable des améliorations),
    puis les pixels disparaissent cycle après cycle (la base, en démantèlement, ne peut plus être attaquée) */
 function scrap(d,o,id){
  const b=d.b[id];if(!b||b.o!==o)return'Base introuvable.';
  if(b.dm)return'Démantèlement déjà en cours.';
  if(d.att.some(q=>isA(q)&&q.t===id))return'Impossible : cette base est attaquée.';
  d.att=d.att.filter(q=>{if(q.s!==id)return true;d.e[o]=(d.e[o]||0)+Math.floor(q.f);return false});
- d.rf=d.rf||{};d.rf[o]=(d.rf[o]||0)+Math.floor(b.s||b.i||0);
+ d.rf=d.rf||{};d.rf[o]=(d.rf[o]||0)+Math.floor(worth(b)*SCRAPREF);
  b.dm=1;for(const k in d.pc)if(k.split('-').includes(id))delete d.pc[k];for(const k in d.lk)if(k.split('-').includes(id))delete d.lk[k];if(d.mn[o]===id)delete d.mn[o];return''}
 
 /* expansion sur le terrain libre : la base s choisie, le point (x,y) visé, n = force payée.
@@ -256,11 +378,12 @@ function expandErr(d,o,s,x,y,n){
  const b=d.b[s];
  if(!b||b.o!==o)return'Choisissez la base qui s’étend.';
  if(b.dm)return'Cette base est en cours de démantèlement.';
+ if(TR[y*W+x]===1)return'Montagne infranchissable : touchez un terrain libre.';
  if(d.g[y*W+x]!=='.')return'Touchez une zone grise libre.';
  if(d.att.filter(q=>q.o===o&&isE(q)).length>=MAXQ)return MAXQ+' expansions maximum en même temps.';
- const pl=pathLen(d,s,x,y);
- if(pl===Infinity)return'Point inaccessible depuis cette base : un territoire bloque le chemin.';
- if(!(n>=needG(b,pl)))return'Mise minimale pour ce point : '+f(needG(b,pl))+' (chemin de '+pl+' pixels).';
+ const o_={},pl=pathLen(d,s,x,y,'.',o_);
+ if(pl===Infinity)return'Point inaccessible depuis cette base : un territoire bloque le passage.';
+ if(!(n>=needG(b,pl)))return'Mise minimale pour ce point : '+f(needG(b,pl))+' (chemin de '+pathPx(pl,o_.wet)+' pixels'+(o_.wet?', dont '+o_.wet+' dans l’eau à ×'+RIVX:'')+').';
  return''}
 function expand(d,o,c,s,x,y,n){
  const e=expandErr(d,o,s,x,y,n);if(e)return e;
@@ -319,13 +442,13 @@ function autoAssault(d,o,c,s,t,n){
 /* Un assaut, pixel par pixel : à chaque cycle, la base attaquante tente de prendre, UNE case à la fois, la case
    ennemie du front la plus proche du point touché (chemin à travers le territoire visé, puis zone autour du point).
    Chaque tentative coûte de la force ; en cas d’échec la même case est retentée. Retourne false quand l’assaut est terminé. */
-function raid(d,g,q,rn){
+function raid(d,g,q,rn,cu){
  const B=d.b,v=B[q.t],a=B[q.s];if(!v||!a)return false;
  if(pact(d,q.s,q.t))return false;   // paix conclue entre ces deux bases : l’assaut s’arrête, la force restante est rendue
  const auto=q.k==='a',ok=j=>g[j]===q.t,pr=odds(a,v),
   /* assaut automatique : un front large (il s’élargit avec la somme engagée) qui évite les pixels renforcés tant qu’il a le choix */
   sp=auto?1+Math.min(3,Math.sqrt(q.m*pr/pcost(v))/8):0,
-  fr=front(g,q,ok,auto?(j=>rn[j]==='1'?5:0):null),
+  fr=front(g,q,ok,auto?(j=>(rn[j]==='1'?5:0)+(TR[j]===2?3:0)):null),
   c0=auto?pcost(v):tc(v,q.y*W+q.x,rn);
  if(!fr.F.length)return++q.z<3;
  q.z=0;
@@ -334,10 +457,10 @@ function raid(d,g,q,rn){
  while(u>0&&fr.F.length){
   const i=auto?fr.wide(sp):fr.best(),j=fr.F[i];
   if(!ok(j)||!nb(j).some(m=>g[m]===q.s)){fr.take(i);u--;continue}
-  const c=tc(v,j,rn),core=isCenter(v,j);
+  const c=tc(v,j,rn)*(TR[j]!==2&&fromWater(g,j,q.s)?RIVD:1),core=isCenter(v,j);   // attaquer depuis l’eau coûte aussi RIVD fois plus
   if(q.f<c)return false;
   u-=core?CSLOW:1;q.f-=c;
-  if(Math.random()<pr){g[j]=q.s;rn[j]='0';fr.take(i);for(const m of nb(j))fr.add(m);   // un pixel conquis perd son renforcement
+  if(Math.random()<pr){g[j]=q.s;rn[j]='0';cu[j]='0';fr.take(i);for(const m of nb(j))fr.add(m);   // un pixel conquis perd son renforcement
    if(core)return false}}      // centre pris = base tombée (voir sim) : l’assaut s’arrête et la force restante est rendue
  return++q.n<LIFE&&q.f>=1}
 
@@ -346,7 +469,7 @@ function raid(d,g,q,rn){
    La vitesse dépend de la mise de la base. */
 function spread(d,g,q){
  const b=d.b[q.s];if(!b||b.dm)return false;
- const e=ec(b),ok=j=>g[j]==='.',fr=front(g,q,ok);
+ const e=ec(b),ok=j=>g[j]==='.',fr=front(g,q,ok,j=>TR[j]===2?2.5:0,true);
  if(!fr.F.length)return++q.z<3;
  q.z=0;
  let n=Math.round((10+Math.min(30,Math.floor(q.f/e/50)))*gw(b));
@@ -354,7 +477,8 @@ function spread(d,g,q){
   if(q.f<e)return false;
   const j=fr.take(fr.best());
   if(!ok(j))continue;
-  q.f-=e;b.s+=e;g[j]=q.s;
+  const c=TR[j]===2?e*RIVX:e;if(q.f<c)return false;   // l’eau coûte plus cher ; seul le prix d’un pixel entre dans la valeur de la base
+  q.f-=c;b.s+=e;g[j]=q.s;
   for(const m of nb(j))fr.add(m)}
  return++q.n<LIFE&&q.f>=e}
 
@@ -372,27 +496,59 @@ function swell(d,g,q){
   q.f-=e;b.s+=e;g[j]=q.s}
  return++q.n<LIFE&&q.f>=e}
 
+/* PIXELS COUPÉS : un pixel doit rester relié (par des pixels de la même base, de case voisine en case voisine) au centre de sa base.
+   Une zone séparée du centre n’est plus tuée aussitôt : elle a CUTC cycles (CUTS = 30 s) pour être raccordée. cu : une chaîne de N caractères,
+   comme d.g ; « 0 » = pixel relié (aucun sursis), sinon le caractère de code 48 + r donne le nombre r de cycles restants. Le compte à rebours est celui de
+   la ZONE (ensemble de pixels voisins d’une même base, tous coupés du centre), pas du pixel : on retient le plus petit r de la zone, si bien que des pixels
+   ajoutés à une zone en sursis ne rallongent jamais son délai, et que deux zones qui se rejoignent gardent le délai le plus court.
+   Une zone qui retrouve le centre (expansion, reprise d’un pixel, nouvelle base posée dessus) est sauvée : son sursis s’efface. Une zone dont le délai est écoulé meurt :
+   ses pixels redeviennent terrain libre et ne sont PAS remboursés ; la valeur de la base baisse du prix payé pour eux (comme pour un retrait),
+   dans la limite des pixels payés qu’elle compte encore. Les bases en démantèlement sont ignorées.
+   Retourne le nombre de pixels morts par joueur. */
+function cutOff(g,B,cu){
+ const seen=new Uint8Array(N),dead={},lost={};
+ for(const id in B){const b=B[id];if(b.dm)continue;const c=b.y*W+b.x;if(g[c]!==id||seen[c])continue;
+  seen[c]=1;const Q=[c];
+  for(let h=0;h<Q.length;h++)for(const m of nb(Q[h]))if(!seen[m]&&g[m]===id){seen[m]=1;Q.push(m)}}
+ /* pixels reliés ou terrain libre : aucun sursis */
+ for(let j=0;j<N;j++)if(g[j]==='.'||seen[j])cu[j]='0';
+ /* pixels séparés d’un centre tenu : on les regroupe par zone (même base, cases voisines) */
+ const zone=new Uint8Array(N),qual=j=>{const id=g[j];if(id==='.'||seen[j])return false;const b=B[id];return!!b&&!b.dm&&g[b.y*W+b.x]===id};   // pas de centre tenu : on ne touche à rien
+ for(let j=0;j<N;j++){
+  if(zone[j]||!qual(j)){if(!qual(j))cu[j]='0';continue}
+  const id=g[j],Q=[j];zone[j]=1;let r=Infinity;
+  for(let h=0;h<Q.length;h++){const k=Q[h];if(cu[k]!=='0')r=Math.min(r,cu[k].charCodeAt(0)-48);
+   for(const m of nb(k))if(!zone[m]&&g[m]===id&&qual(m)){zone[m]=1;Q.push(m)}}
+  /* zone nouvellement coupée : délai complet ; zone déjà en sursis : un cycle de moins */
+  r=r===Infinity?CUTC:r-1;
+  if(r>0){const ch=String.fromCharCode(48+r);for(const k of Q)cu[k]=ch}
+  else for(const k of Q){g[k]='.';cu[k]='0';dead[id]=(dead[id]|0)+1}}
+ for(const id in dead){const b=B[id],m=Math.min(dead[id],paidPx(b));b.s-=m*ec(b);lost[b.o]=(lost[b.o]|0)+dead[id]}
+ return lost}
+
 function sim(d){
- const g=d.g.split(''),rn=d.rn.split(''),B=d.b;
+ const g=d.g.split(''),rn=d.rn.split(''),cu=d.cu.split(''),B=d.b;
  /* ordres en cours (assauts et expansions), dans un ordre aléatoire pour ne favoriser personne ; la force restante est restituée */
  const run=[];
- for(const q of d.att.sort(()=>Math.random()-.5)){if(q.k==='g'?spread(d,g,q):q.k==='r'?swell(d,g,q):raid(d,g,q,rn))run.push(q);else d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f)}
+ for(const q of d.att.sort(()=>Math.random()-.5)){if(q.k==='g'?spread(d,g,q):q.k==='r'?swell(d,g,q):raid(d,g,q,rn,cu))run.push(q);else d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f)}
  d.att=run;
  /* démantèlement : les pixels les plus éloignés du centre disparaissent d’abord */
  for(const id in B){const b=B[id];if(!b.dm)continue;
   const T=[];for(let j=0;j<N;j++)if(g[j]===id)T.push([Math.hypot(j%W-b.x,(j/W|0)-b.y)+Math.random()*2.5,j]);
   T.sort((p,q)=>q[0]-p[0]);
   const k=Math.ceil(T.length/(DMT+1-b.dm));   // quatre cycles, un quart des pixels à chaque fois
-  for(let i=0;i<k&&i<T.length;i++)g[T[i][1]]='.';
+  for(let i=0;i<k&&i<T.length;i++){g[T[i][1]]='.';cu[T[i][1]]='0'}
   if(k>=T.length)delete B[id];else b.dm++}
  /* base détruite si un pixel ennemi occupe son centre exact : l’ennemi gagne la moitié de sa valeur */
  for(const id in B){const b=B[id];if(b.dm)continue;const v=conq(B,g,b);
-  if(v){d.w[v.o]=(d.w[v.o]||0)+Math.floor(b.s/2);const lps=linksOf(d,id);let cnt=0;delete B[id];
-   for(let j=0;j<N;j++)if(g[j]===id){g[j]='.';cnt++}
+  if(v){d.w[v.o]=(d.w[v.o]||0)+Math.floor(worth(b)/2);const lps=linksOf(d,id);let cnt=0;delete B[id];
+   for(let j=0;j<N;j++)if(g[j]===id){g[j]='.';cu[j]='0';cnt++}
    /* liens : chacune des bases reliées (3 au plus) reçoit le quart du territoire que la base tombée tenait encore, en pixels libres autour du sien */
    for(const lp of lps){const L2=B[lp];if(L2&&!L2.dm&&L2.o===b.o){const PL=ringPlan(g,lp),q4=Math.min(PL.cells.length,Math.floor(cnt/4));for(let i=0;i<q4;i++)g[PL.cells[i]]=lp}}
    d.att=d.att.filter(q=>{if(q.t!==id&&q.s!==id)return true;d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f);return false})}
  }
+ const lost=cutOff(g,B,cu);for(const o in lost)d.ct[o]=(d.ct[o]|0)+lost[o];   // zones coupées de leur centre dont le délai (CUTS) est écoulé : mortes, sans remboursement
+ d.cu=cu.join('');
  d.g=g.join('');
  /* pixels renforcés : un pixel redevenu libre (base tombée, démantèlement…) perd son renforcement ; un pixel conquis l’a déjà perdu (voir raid) */
  for(let j=rn.indexOf('1');j>=0;j=rn.indexOf('1',j+1))if(g[j]==='.')rn[j]='0';
@@ -472,6 +628,10 @@ function linkSet(d,o,a,b,op,n){
    chez l’ennemi pour les « revendre » au prix de la base attaquante serait une machine à argent. La valeur de la base baisse du prix payé pour ces pixels
    (la moitié non remboursée est perdue) : elle ne sera donc pas remboursée une seconde fois à la suppression de la base. */
 const upSpent=b=>{let t=0;for(const k of['a','d'])for(let l=0;l<(b[k]|0);l++)t+=up({i:b.i,[k]:l},k);return t},
+/* valeur récupérable : la valeur de la base (b.s : mise + améliorations + pixels payés) moins la part définitivement dépensée des niveaux.
+   C’est elle que la suppression rembourse (× SCRAPREF) et dont l’ennemi gagne la moitié ; b.s, elle, continue de fixer le prix du centre. */
+sunk=b=>UPS*upSpent(b),
+worth=b=>Math.max(0,Math.floor((b.s||b.i||0)-sunk(b))),
 paidPx=b=>Math.max(0,Math.round(((b.s||b.i)-b.i-upSpent(b))/ec(b))),            // pixels payés encore comptés dans la valeur de la base
 trimRefund=(b,k)=>{const m=Math.min(k,paidPx(b));return{m,gain:Math.floor(m*ec(b)*RMREF)}};   // k pixels retirés : m remboursés (50 % du prix)
 function trim(d,o,id,list,out){
@@ -481,11 +641,11 @@ function trim(d,o,id,list,out){
  if(d.att.some(q=>isA(q)&&q.t===id))return'Impossible : cette base est attaquée.';
  if(!Array.isArray(list))return'Sélectionnez au moins un pixel.';
  /* seuls comptent les pixels que la base tient toujours (l’ennemi a pu en prendre depuis la sélection) ; jamais le centre */
- const set=[...new Set(list)].filter(j=>Number.isInteger(j)&&j>=0&&j<N&&d.g[j]===id&&!isCenter(b,j));
- if(!set.length)return'Aucun de ces pixels ne peut être retiré (le centre reste, et la base doit encore les tenir).';
+ const set=[...new Set(list)].filter(j=>Number.isInteger(j)&&j>=0&&j<N&&d.g[j]===id&&!isCenter(b,j)&&d.cu[j]==='0');   // pas de pixel en sursis : retirer une zone coupée serait un remboursement que la mort ne donne pas
+ if(!set.length)return'Aucun de ces pixels ne peut être retiré (le centre reste, la base doit encore les tenir, et une zone coupée de sa base ne se retire pas).';
  const{m,gain}=trimRefund(b,set.length),g=d.g.split(''),rn=d.rn.split('');
  for(const j of set){g[j]='.';rn[j]='0'}
- d.g=g.join('');d.rn=rn.join('');b.s-=m*ec(b);
+ d.g=g.join('');d.rn=rn.join('');   // d.cu n’a rien à effacer : les pixels retirés étaient reliés (cu = « 0 »)b.s-=m*ec(b);
  d.rf=d.rf||{};if(gain)d.rf[o]=(d.rf[o]||0)+gain;
  if(out){out.k=set.length;out.m=m;out.gain=gain}
  return''}
@@ -685,6 +845,19 @@ let pre='',pret=0;const preset=s=>{pre=s;clearTimeout(pret);pret=setTimeout(()=>
 const ringView=s=>{if(rc.g!==G.g)rc={g:G.g,m:{}};return rc.m[s]||(rc.m[s]=ringPlan(G.g,s))};
 /* apparition des pixels un par un (côté écran) : date d’apparition de chaque case, et ce qu’on y voyait avant */
 const PD=380;let pt=new Float64Array(N),po=new Array(N).fill('.'),ani=0,aniEnd=0;
+/* zones coupées de leur base (sursis de CUTS secondes) : orph = il y en a (l’écran reste animé), snapAt = instant du dernier cycle de calcul reçu (compte à rebours fluide) */
+let orph=0,snapAt=0,oz={cu:null,g:null,L:[]};
+const orphZones=()=>{
+ if(oz.cu===G.cu&&oz.g===G.g)return oz.L;
+ const L=[],cu=G.cu,g=G.g,seen=new Uint8Array(N);
+ for(let j=0;j<N;j++){if(seen[j]||cu[j]==='0'||g[j]==='.')continue;
+  const id=g[j],Q=[j];seen[j]=1;let r=Infinity,sx=0,sy=0;
+  for(let h=0;h<Q.length;h++){const k=Q[h];sx+=k%W;sy+=k/W|0;r=Math.min(r,cu.charCodeAt(k)-48);
+   for(const m of nb(k))if(!seen[m]&&g[m]===id&&cu[m]!=='0'){seen[m]=1;Q.push(m)}}
+  sx/=Q.length;sy/=Q.length;let lab=Q[0],bd=Infinity;   // libellé : la case de la zone la plus proche de son centre de gravité
+  for(const k of Q){const dd=Math.hypot(k%W-sx,(k/W|0)-sy);if(dd<bd){bd=dd;lab=k}}
+  L.push({id,cells:Q,r,lab})}
+ oz={cu:G.cu,g:G.g,L};return L};
 
 const ready=()=>{try{return!!(DB&&ME&&!firstSnap&&!RO)}catch(e){return false}};
 const ref=()=>DB.doc('empire/partie');
@@ -693,7 +866,7 @@ const msg=(t,k)=>{const e=$('#toast');e.textContent=t||'';e.className=t?'on '+(k
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 const pay=n=>{S.bal-=n;S.max=Math.max(S.max,S.bal);save();render()};
 /* Toute modification passe par une transaction : aucun conflit entre les deux joueurs */
-const tx=fn=>DB.runTransaction(async t=>{const s=await t.get(ref()),d=norm(s.exists?s.data():fresh()),r=fn(d);if(r===false)return false;t.set(ref(),d);return r??true});
+const tx=fn=>DB.runTransaction(async t=>{const s=await t.get(ref()),d=norm(s.exists?s.data():fresh()),r=fn(d);if(r===false)return false;t.set(ref(),pack(d));return r??true});
 const fail=e=>{msg(e&&e.code=='permission-denied'?'Accès refusé : ajoutez la règle Firebase « empire ».':'Connexion impossible, réessayez.','err');return false};
 
 /* Un seul appareil calcule à la fois ; un autre prend le relais après 7 s de silence */
@@ -728,6 +901,13 @@ function listen(){
   if(!first&&(d.rs|0)>(old.rs|0)&&!isOwner()){msg('Le propriétaire a réinitialisé la partie : la carte est vierge, vos bases vous sont remboursées.','ok');preset('Le propriétaire a réinitialisé la partie · ')}
   const f0=first;first=0;
   const me=ME_();
+  if(d.n!==old.n)snapAt=performance.now();
+  orph=/[^0]/.test(d.cu)?1:0;
+  /* zone qui vient d’être coupée de sa base (délai complet) : son propriétaire est prévenu */
+  if(!f0&&me&&d.n!==old.n){const F=String.fromCharCode(48+CUTC);let fz=0;
+   for(let i=0;i<N;i++)if(d.cu[i]===F&&(d.b[d.g[i]]||{}).o===me)fz++;
+   if(fz)msg('⏳ Zone coupée de sa base : '+f(fz)+' pixel'+(fz>1?'s':'')+'. Raccordez-la en '+CUTS+' s (expansion, ou reprise du passage à l’ennemi), sinon elle disparaît.','err')}
+  if(!f0&&me&&((d.ct||{})[me]|0)>((old.ct||{})[me]|0))msg('Pixels coupés de leur base : '+f(d.ct[me]-((old.ct||{})[me]|0))+' pixel'+(d.ct[me]-((old.ct||{})[me]|0)>1?'s':'')+' perdu'+(d.ct[me]-((old.ct||{})[me]|0)>1?'s':'')+', sans remboursement.','err');
   if(!f0&&me)for(const k in d.pc){const p=d.pc[k],o_=(old.pc||{})[k],x=d.b[p.f];if(!x)continue;
    if(!p.ok&&!o_&&x.o!==me)msg('🕊 '+nom(x,p.f)+' vous propose la paix : voir « Accords de paix » dans le menu.','ok');
    else if(p.ok&&o_&&!o_.ok&&x.o===me)msg('🕊 Paix conclue : ces deux bases ne peuvent plus s’attaquer.','ok')}
@@ -748,7 +928,7 @@ function hud(){
  dirty=1;if(tgt)rsAsk=0;
  const B=G.b,me=ME_(),m=mine(),e=1-m,cn=[0,0],pxc={};
  for(const k of G.g){const b=B[k];if(b){cn[b.c]++;pxc[k]=(pxc[k]|0)+1}}
- const L=Object.values(B),nm=L.filter(b=>b.o===me).length,ne=L.length-nm,pm=cn[m]*100/N,pe=cn[e]*100/N;
+ const L=Object.values(B),nm=L.filter(b=>b.o===me).length,ne=L.length-nm,pm=cn[m]*100/LAND,pe=cn[e]*100/LAND;
  put($('#sc'),`<div class="sb"><i style="width:${pm}%;background:${PAL[m].m};box-shadow:0 0 12px ${PAL[m].m}"></i><s></s><i style="width:${pe}%;background:${PAL[e].m}"></i></div>
   <div class="sl"><span><b style="color:${PAL[m].l}">${x1(pm)} %</b><small>Vous · ${nm}/${MAX} bases</small></span>
   <span><small>Adversaire · ${ne} base${ne>1?'s':''}</small><b style="color:${PAL[e].l}">${x1(pe)} %</b></span></div>`);
@@ -769,7 +949,7 @@ function hud(){
   ||((k==='trim'||k==='fort'||k==='auto')&&!alive(tgt.src))
   ||(k==='rel'&&!(alive(tgt.a)&&B[tgt.b]&&B[tgt.b].o!==me&&!B[tgt.b].dm&&touching(G,me,tgt.a).includes(tgt.b))))tgt=null}
  /* retrait de pixels : un pixel que la base n’a plus (pris par l’ennemi, par exemple) sort de la sélection */
- if(tgt&&(tgt.k==='trim'||tgt.k==='fort'))for(const j of[...tgt.sel])if(G.g[j]!==tgt.src||(tgt.k==='fort'&&G.rn[j]==='1'))tgt.sel.delete(j);
+ if(tgt&&(tgt.k==='trim'||tgt.k==='fort'))for(const j of[...tgt.sel])if(G.g[j]!==tgt.src||(tgt.k==='fort'&&G.rn[j]==='1')||(tgt.k==='trim'&&G.cu[j]!=='0'))tgt.sel.delete(j);
  /* assaut automatique : la cible choisie doit toujours toucher la base qui attaque */
  if(tgt&&tgt.k==='auto'&&tgt.dst&&!touching(G,me,tgt.src).includes(tgt.dst))tgt.dst=null;
  const ownIds=Object.keys(B).filter(alive).sort(),n=amt(),k=tgt?tgt.k:'',
@@ -788,9 +968,9 @@ function hud(){
    return`<div class="row"><div class="rh"><span style="color:${col}">${ico} ${name}</span><b>Niv. ${lv_}<small>/${LVL}</small></b><em>×${x1(cur)}${mx?'':' puis ×'+x1(mul(lv_+1))}</em></div>${pips(lv_,col)}
    <button class="up" data-a="${key}"${mx||dying||S.bal<p?' disabled':''}>${mx?'Niveau max':'Améliorer<br>'+f(p)}</button></div>`};
   const del=dying?`<div class="warn">Démantèlement en cours : les pixels disparaissent…</div>`
-   :tgt.del?`<div class="warn">Supprimer définitivement cette base ? Vous récupérez <b>100 %</b> de l’argent investi : <b>${f(b.s)}</b> (mise, améliorations et pixels payés). Ses pixels disparaîtront et ses ordres en cours seront annulés (force restituée).</div>
+   :tgt.del?`<div class="warn">Supprimer définitivement cette base ? Vous récupérez <b>${Math.round(SCRAPREF*100)} %</b> de la valeur de la base : <b>${f(worth(b)*SCRAPREF)}</b> (mise, pixels payés et ${Math.round((1-UPS)*100)} % du prix des améliorations). Ses pixels disparaîtront et ses ordres en cours seront annulés (force restituée).</div>
     <div class="two"><button class="dng" data-a="del2">Oui, supprimer</button><button data-a="del0">Annuler</button></div>`
-   :`<button class="dng" data-a="del1"${hit?' disabled':''}>${I.bin} Supprimer cette base · récupérer ${f(b.s)}</button>${hit?'<small>Impossible tant que la base est attaquée.</small>':''}`;
+   :`<button class="dng" data-a="del1"${hit?' disabled':''}>${I.bin} Supprimer cette base · récupérer ${f(worth(b)*SCRAPREF)}</button>${hit?'<small>Impossible tant que la base est attaquée.</small>':''}`;
   head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>${nom(b,tgt.id)}<small>${f(b.s)} investis · ${f(pxc[tgt.id]|0)} px de territoire</small></h3>${xb}</div>`;
   body=`<div class="tiles">
     <button class="tile exp" data-a="go" data-v="grow"${dying?' disabled':''}><span class="tic">${I.exp}</span><b>Étendre</b><small>Choisir une zone sur la carte, sans limite de portée</small></button>
@@ -824,16 +1004,17 @@ function hud(){
    ${ownIds.length>1?`<div class="sec"><span class="lab">Base ${atk?'qui attaque':'qui s’étend'}</span><div class="picks">${ownIds.map(id=>pickb(id,tgt.id===id,'src',lvl(B[id]))).join('')}</div></div>`:''}`;
   hint=atk?'Touchez la zone ennemie à attaquer':'Touchez la carte où vous voulez vous étendre';
  }else if(k==='grow'){
-  const b=B[tgt.src],pl=pathLen(G,tgt.src,tgt.x,tgt.y),e_=ec(b),need=pl<Infinity?needG(b,pl):0,
+  const b=B[tgt.src],o_={},pl=pathLen(G,tgt.src,tgt.x,tgt.y,'.',o_),e_=ec(b),need=pl<Infinity?needG(b,pl):0,
    err=expandErr(G,me,tgt.src,tgt.x,tgt.y,n)||(n>S.bal?'Solde insuffisant.':''),
    zone=pl<Infinity?Math.max(0,Math.floor(n/e_)-pl):0,dist=Math.round(Math.hypot(b.x-tgt.x,b.y-tgt.y));
   tgt.pl=pl;tgt.zone=zone;
   const fix=err.startsWith('Mise minimale')?`<button class="lnk" data-a="setv" data-v="${need}">Utiliser ${f(need)}</button>`:'';
   head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>Étendre le territoire<small>depuis ${nom(b,tgt.src)}</small></h3>${xb}</div>`;
   body=`${steps(['Base','Zone','Montant'],2)}
-   <div class="kv"><div><small>Distance</small><b>${dist} cases</b></div><div><small>Chemin</small><b>${pl<Infinity?pl+' px':'—'}</b></div><div><small>Zone obtenue</small><b>≈ ${f(zone)} px</b></div></div>
-   ${ownIds.length>1?`<div class="sec"><span class="lab">Base qui s’étend</span><div class="picks">${ownIds.map(id=>{const p=pathLen(G,id,tgt.x,tgt.y);
-     return pickb(id,tgt.src===id,'src',p<Infinity?'chemin '+p+' px':'bloqué',p===Infinity)}).join('')}</div></div>`:''}
+   <div class="kv"><div><small>Distance</small><b>${dist} cases</b></div><div><small>Chemin</small><b>${pl<Infinity?pathPx(pl,o_.wet)+' px':'—'}</b></div><div><small>Zone obtenue</small><b>≈ ${f(zone)} px</b></div></div>
+   ${ownIds.length>1?`<div class="sec"><span class="lab">Base qui s’étend</span><div class="picks">${ownIds.map(id=>{const w_={},p=pathLen(G,id,tgt.x,tgt.y,'.',w_);
+     return pickb(id,tgt.src===id,'src',p<Infinity?'chemin '+pathPx(p,w_.wet)+' px'+(w_.wet?' · eau':''):'bloqué',p===Infinity)}).join('')}</div></div>`:''}
+   ${pl<Infinity&&o_.wet?`<div class="note">≈ Le chemin traverse l’eau : <b>${o_.wet} pixel${o_.wet>1?'s':''} d’eau à ×${RIVX}</b> (surcoût non remboursé).</div>`:''}
    <small>Le territoire avance <b>un pixel à la fois</b> depuis la base jusqu’au point choisi, puis remplit la zone autour de lui (rayon ≈ ${x1(Math.sqrt(zone/Math.PI))} cases). Chaque pixel coûte <b>${f(e_)}</b> ; ce qui n’est pas utilisé vous est rendu.</small>`;
   am={lab:'Montant à investir',chips:pl<Infinity?chipsHTML([...[10,25,60,150].map(z=>['≈ '+z+' px',Math.ceil((pl+z)*e_)]),['Max','max']]):chipsHTML([['Max','max']])};
   cta=`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go" data-a="exp"${err?' disabled':''}>Étendre pour ${f(n)}</button>`;
@@ -848,7 +1029,7 @@ function hud(){
   body=`${steps(['Base','Montant'],1)}
    <div class="kv"><div><small>Couches</small><b>≈ ${x1(lay)}</b></div><div><small>Pixels gagnés</small><b>≈ ${f(px)}</b></div><div><small>1ʳᵉ couche</small><b>${has?f(mn):'—'}</b></div></div>
    ${ownIds.length>1?`<div class="sec"><span class="lab">Base qui s’agrandit</span><div class="picks">${ownIds.map(id=>pickb(id,tgt.src===id,'src',ringInfo(id),!ringView(id).cells.length)).join('')}</div></div>`:''}
-   <small>Le territoire grandit <b>tout autour</b> de la base, une <b>couche</b> (1 case d’épaisseur) après l’autre, pixel par pixel. Chaque pixel coûte <b>${f(e_)}</b>, comme une expansion. Une couche touche tout le pourtour : elle coûte donc ${has?'<b>'+f(P.cum[1])+' px</b> aujourd’hui':'autant de pixels que le pourtour'} et <b>plus le territoire est grand, plus chaque couche coûte cher</b> (la suivante : ${P.cum[2]?f(P.cum[2]-P.cum[1])+' px':'—'}). Les territoires voisins sont contournés ; ce qui n’est pas utilisé vous est rendu.</small>`;
+   <small>Le territoire grandit <b>tout autour</b> de la base, une <b>couche</b> (1 case d’épaisseur) après l’autre, pixel par pixel. Chaque pixel coûte <b>${f(e_)}</b>, comme une expansion. Une couche touche tout le pourtour : elle coûte donc ${has?'<b>'+f(P.cum[1])+' px</b> aujourd’hui':'autant de pixels que le pourtour'} et <b>plus le territoire est grand, plus chaque couche coûte cher</b> (la suivante : ${P.cum[2]?f(P.cum[2]-P.cum[1])+' px':'—'}). Les territoires voisins, les montagnes et l’eau sont contournés ; ce qui n’est pas utilisé vous est rendu.</small>`;
   am={lab:'Montant à investir',chips:has?chipsHTML([...[1,2,3,5,10].filter(z=>z<P.cum.length).map(z=>['+'+z+' couche'+(z>1?'s':''),Math.ceil(P.cum[z]*e_)]),['Max','max']]):chipsHTML([['Max','max']])};
   cta=`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go" data-a="rng"${err?' disabled':''}>Agrandir pour ${f(n)}</button>`;
   hint='Agrandissement autour de la base · réglez le montant';
@@ -866,10 +1047,11 @@ function hud(){
   head=`<div class="ch"><i class="dot" style="background:${PAL[v.c].m}"></i><h3>Zone ennemie<small>${nom(v,tgt.id)}</small></h3>${xb}</div>`;
   body=`${steps(['Base','Cible','Force'],a?2:0)}
    ${G.rn[j]==='1'?'<div class="note">🛡 Ce pixel est <b>renforcé</b> : chaque tentative coûte ×'+RFX+'.</div>':''}
+   ${TR[j]===2?'<div class="note">≈ Ce pixel est <b>dans l’eau</b> : chaque tentative coûte ×'+RIVD+'.</div>':a&&G.g.split('').every((ch,i)=>ch!==tgt.src||TR[i]===2||!nb(i).some(m=>G.g[m]===tgt.id))?'<div class="note">≈ Votre base ne touche cette cible que <b>depuis l’eau</b> : la traversée coûte ×'+RIVD+'.</div>':''}
    ${ids.length?`<div class="sec"><span class="lab">Base qui attaque</span><div class="picks">${ids.map(id=>pickb(id,tgt.src===id,'src','Att. ×'+x1(ATK(B[id]))+' · '+Math.round(odds(B[id],v)*100)+' %')).join('')}</div></div>`:''}
    ${a?`<div class="vs"><div><small>Force de votre base</small><b style="color:${ATKC}">×${x1(ATK(a)*pw(a))}</b></div><div><small>Force de la cible</small><b style="color:${DEFC}">×${x1(DEF(v)*pw(v))}</b></div></div>
    <div><div class="mh"><small>Chance de capture par pixel</small><b>${Math.round(pr*100)} %</b></div><div class="meter"><i style="width:${pr*100}%"></i></div></div>
-   ${ctr?`<small>Vous visez le <b>centre</b> de la base : s’il est pris, elle tombe et vous gagnez <b>${f(v.s/2)}</b>. Chaque tentative sur le centre coûte <b>${f(cst)}</b>${isFinite(pl)&&pl>1?', après un chemin de '+(pl-1)+' pixel'+(pl>2?'s':'')+' à ouvrir':''}. Coût moyen estimé : <b>≈ ${f(hp)}</b>${hp>n?' (supérieur à votre mise)':''}.</small>`
+   ${ctr?`<small>Vous visez le <b>centre</b> de la base : s’il est pris, elle tombe et vous gagnez <b>${f(worth(v)/2)}</b>. Chaque tentative sur le centre coûte <b>${f(cst)}</b>${isFinite(pl)&&pl>1?', après un chemin de '+(pl-1)+' pixel'+(pl>2?'s':'')+' à ouvrir':''}. Coût moyen estimé : <b>≈ ${f(hp)}</b>${hp>n?' (supérieur à votre mise)':''}.</small>`
     :`<small>Avec ${f(n)} : environ <b>${f(n*pr/cst)} pixels</b> conquis, un par un, en partant de votre front vers le point touché. Ce n’est <b>pas le centre</b> de la base : prendre ses pixels ne la fait pas tomber. Pour la détruire, visez son centre exact (touchez son emblème). Le centre coûte ${x1(tc(v,v.y*W+v.x)/pcost(v))} fois plus qu’un pixel ordinaire et se prend ${CSLOW} fois plus lentement.</small>`}`:''}`;
   am=ids.length?{lab:'Force de l’assaut',chips:moneyChips()}:null;
   cta=`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go atk" data-a="atk"${a&&!err?'':' disabled'}>${a?'Lancer l’assaut pour '+f(n):'Choisissez la base qui attaque'}</button>`;
@@ -889,7 +1071,7 @@ function hud(){
    ${v?`<div class="vs"><div><small>Force de votre base</small><b style="color:${ATKC}">×${x1(ATK(a)*pw(a))}</b></div><div><small>Force de la cible</small><b style="color:${DEFC}">×${x1(DEF(v)*pw(v))}</b></div></div>
    <div><div class="mh"><small>Chance de capture par pixel</small><b>${Math.round(pr*100)} %</b></div><div class="meter"><i style="width:${pr*100}%"></i></div></div>
    <div class="kv"><div><small>Pixels conquis</small><b>≈ ${f(px)}</b></div><div><small>Prix / tentative</small><b>${f(pc)}</b></div><div><small>Force minimale</small><b>${f(mn)}</b></div></div>
-   <small>Le front s’enfonce <b>automatiquement</b> vers le <b>centre</b> de ${nom(v,tgt.dst)}, pixel par pixel : plus la somme est grande, plus il est large et rapide. Il contourne les pixels renforcés quand il le peut. Si le centre est pris, la base tombe et vous gagnez <b>${f(v.s/2)}</b>. Chaque tentative coûte <b>${f(pc)}</b>, réussie ou non ; quand la force est épuisée l’assaut s’arrête et le reste vous est rendu.</small>`:''}`;
+   <small>Le front s’enfonce <b>automatiquement</b> vers le <b>centre</b> de ${nom(v,tgt.dst)}, pixel par pixel : plus la somme est grande, plus il est large et rapide. Il contourne les pixels renforcés quand il le peut. Si le centre est pris, la base tombe et vous gagnez <b>${f(worth(v)/2)}</b>. Chaque tentative coûte <b>${f(pc)}</b>, réussie ou non ; quand la force est épuisée l’assaut s’arrête et le reste vous est rendu.</small>`:''}`;
   am=v?{lab:'Force de l’assaut',chips:chipsHTML([...[10,25,60,150,400].map(z=>['≈ '+z+' px',Math.max(mn,Math.ceil(z*pc/Math.max(.05,pr)))]),['Max','max']])}:null;
   cta=v?`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go atk" data-a="autogo"${err?' disabled':''}>Lancer l’assaut automatique pour ${f(n)}</button>`:'';
   hint=v?'Cible choisie · réglez le montant':'Touchez la base ennemie à attaquer';
@@ -1018,7 +1200,7 @@ const openAuto=(s,t)=>{const foes=touching(G,ME_(),s);if(!t&&foes.length===1)t=f
 /* ───── Zoom (uniquement la carte) ─────
    ZM : facteur de zoom (1 = carte entière) et point de la carte (cx,cy) placé au centre de l’écran.
    Molette, pincement à deux doigts ou boutons + / − ; on glisse pour déplacer la vue. Le menu n’est jamais zoomé. */
-const ZMAX=6,
+const ZMAX=12,
 clampView=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
  const s=Math.min(w/W,h/H)*ZM.z,hx=w/2/s,hy=h/2/s;
  ZM.cx=W*s<=w+.5?W/2:Math.max(hx,Math.min(W-hx,ZM.cx));
@@ -1056,7 +1238,8 @@ function trimTap(x,y){
  const j=y*W+x;
  if(G.g[j]!==id)return msg('Touchez un pixel de la base choisie (elle est surlignée).');
  if(isCenter(b,j))return msg('Le centre de la base ne peut pas être retiré.','err');
- const cells=brushCells(x,y,tgt.brush|0).filter(q=>G.g[q]===id&&!isCenter(b,q)),on=tgt.sel.has(j);
+ if(G.cu[j]!=='0')return msg('Cette zone est coupée de sa base : elle ne se retire pas (raccordez-la, sinon elle disparaît d’elle-même).','err');
+ const cells=brushCells(x,y,tgt.brush|0).filter(q=>G.g[q]===id&&!isCenter(b,q)&&G.cu[q]==='0'),on=tgt.sel.has(j);
  for(const q of cells){if(on)tgt.sel.delete(q);else tgt.sel.add(q)}
  hud()}
 /* renforcement : un toucher ajoute (ou retire) à la sélection les pixels de la base sous le pinceau ; le centre et les pixels déjà renforcés sont ignorés */
@@ -1138,6 +1321,9 @@ cv.onclick=ev=>{
   else tgt={k:'foe',id:cid,x:X,y:Y,src:k==='own'?tgt.id:k==='foe'?tgt.src:null};
   if(tgt.k==='foe'&&k!=='foe'){const v=B[cid];$('#am').value=Math.max(amt(),minF(v,Y*W+X))}
  }else{
+  const tr=TR[y*W+x];
+  if(tr===1&&(k==='grow'||(k==='aim'&&tgt.act==='grow')))return msg('⛰ Montagne infranchissable : contournez-la ou passez par un col.','err');
+  if(tr&&(!k||k==='own'))return msg(tr===1?'⛰ Montagne : infranchissable, pour vous comme pour l’adversaire.':'≈ Eau : s’y étendre coûte ×'+RIVX+', attaquer à travers ×'+RIVD+'.');
   if(k==='aim'&&tgt.act==='grow'){const src=tgt.id;tgt={k:'grow',src,x,y};defGrow(src,x,y)}   /* première zone choisie */
   else if(k==='grow'){tgt.x=x;tgt.y=y}                                                     /* zone déplacée */
   else if(k==='aim')return msg('Touchez une zone ennemie à attaquer.','err');
@@ -1232,7 +1418,7 @@ const onAct=ev=>{
   if(!ready())return msg('Connectez-vous pour jouer.','err');
   preset('Base supprimée · ');   /* le message de remboursement qui suit commence par celui-ci */
   return tx(d=>{const er=scrap(d,me,bid);if(er){msg(er,'err');return false}})
-   .then(r=>{if(r){tgt=null;msg('Base supprimée : 100 % de l’argent investi vous est rendu, les pixels disparaissent.','ok');hud()}else pre=''})
+   .then(r=>{if(r){tgt=null;msg('Base supprimée : '+Math.round(SCRAPREF*100)+' % de sa valeur vous est rendu, les pixels disparaissent.','ok');hud()}else pre=''})
    .catch(e=>{pre='';return fail(e)})}
  if(a==='a'||a==='d'){
   const bid=tgt.id,b=G.b[bid];if(!b)return;const lvl=b[a]|0;
@@ -1262,7 +1448,7 @@ const helpHTML=()=>{
  const tot=Array.from({length:LVL-1},(_,i)=>UP0*UPG**i).reduce((a,b)=>a+b,0);
  return`
 <h3>Le principe</h3>
-<p>Deux joueurs (bleu et rouge) se disputent une carte de ${W} × ${H} pixels. Vous dépensez votre <b>solde</b> pour poser des bases, agrandir votre territoire, améliorer vos bases et conquérir celles de l’adversaire. La barre du haut donne la part de la carte tenue par chacun ; votre couleur est celle du pourcentage de gauche. Tout est en temps réel et chaque action est visible par les deux joueurs.</p>
+<p>Deux joueurs (bleu et rouge) se disputent une carte de ${W} × ${H} pixels. Vous dépensez votre <b>solde</b> pour poser des bases, agrandir votre territoire, améliorer vos bases et conquérir celles de l’adversaire. La barre du haut donne la part des terres (hors montagnes) tenue par chacun ; votre couleur est celle du pourcentage de gauche. Tout est en temps réel et chaque action est visible par les deux joueurs.</p>
 <p>Tout est payé <b>d’avance</b>. L’argent d’une attaque ou d’une expansion devient de la « force » : ce qui n’est pas utilisé vous est <b>restitué</b> automatiquement (message « Force restituée »).</p>
 
 <h3>Tout dépend de l’argent investi dans chaque base</h3>
@@ -1278,6 +1464,7 @@ const helpHTML=()=>{
 <h3>Lire la carte</h3>
 <ul>
 <li><b>Gris</b> : terrain libre. <b>Bleu / rouge</b> : territoires des joueurs.</li>
+<li><b>Reliefs ombrés</b> (neige, ocre, violet, collines vertes) : montagnes. <b>Turquoise</b> : eau. <b>Petites pierres claires</b> : gués (voir « Le relief »).</li>
 <li><b>Zoom</b> : molette, pincement à deux doigts ou boutons + / − en bas à droite de la carte ; glissez pour déplacer la vue, ⤢ pour revoir toute la carte. Seule la carte zoome, pas le menu.</li>
 <li><b>Trait clair de 2 px</b> : bord d’un territoire. <b>Trait bicolore épais</b> : front entre les deux camps, coupé en deux moitiés qui montrent le niveau de colère de chaque base (voir « 10. Niveaux de colère »). <b>Trait jaune</b> : limite entre deux de vos bases.</li>
 <li><b>Pastille ronde sur une frontière</b> : la moitié tournée vers votre base montre votre colère, l’autre celle de l’adversaire. Touchez-la pour régler la vôtre.</li>
@@ -1298,6 +1485,18 @@ const helpHTML=()=>{
 <li>Touchez la <b>pastille d’une frontière</b>, ou une ligne de « Relations aux frontières », pour régler votre niveau de colère envers une base voisine.</li>
 <li>Le champ <b>Montant</b> fixe la somme engagée. Les puces la remplissent d’un coup, <b>Max</b> utilise tout votre solde.</li>
 <li>Les pastilles en haut du menu listent vos ordres en cours ; le ✕ d’une pastille <b>rappelle</b> l’ordre et vous rend la force restante. Une pastille rouge signale une de vos bases attaquée.</li>
+</ul>
+
+<h3>Le relief : montagnes et eau</h3>
+<p>Le relief est le même pour les deux joueurs et ne change jamais.</p>
+<ul>
+<li><b>Montagnes</b> : quel que soit leur aspect, elles sont infranchissables. Impossible d’y construire, de s’y étendre ou de les prendre.</li>
+<li><b>Formes</b> : une grande chaîne enneigée, un <b>cirque</b> ocre qui n’a que deux entrées (une forteresse naturelle), un croissant et une chaîne fourchue de roche sombre, un plateau, des <b>collines</b> entre lesquelles on se faufile et quelques pics isolés.</li>
+<li><b>Cols</b> : d’étroits passages à travers les chaînes. Celui qui tient un col bloque la route à l’autre.</li>
+<li><b>Eau</b> (le fleuve, son affluent, le lac et sa rivière) : on peut la traverser, mais elle <b>protège</b>. S’étendre sur un pixel d’eau coûte <b>×${RIVX}</b> (le surcoût n’est pas remboursé et n’entre pas dans la valeur de la base). Prendre un pixel ennemi <b>dans l’eau</b>, ou attaquer <b>depuis l’eau</b>, coûte <b>×${RIVD}</b>.</li>
+<li><b>Gués</b> (petites pierres) : on y passe au prix normal. Au milieu du lac, une <b>île</b> reliée par une seule chaussée.</li>
+<li>« Étendre » choisit le chemin le moins cher : il contourne les montagnes et passe par un gué quand le détour vaut la peine. « Agrandir » ne franchit ni les montagnes ni l’eau.</li>
+<li>Aucune base ne peut être posée sur une montagne ou dans l’eau.</li>
 </ul>
 
 <h3>1. Poser une base</h3>
@@ -1328,7 +1527,7 @@ const helpHTML=()=>{
 <li><b>Prix</b> = nombre de pixels ajoutés × coût/pixel de la base. Il dépend donc de deux choses : la <b>taille du territoire</b> (plus il est grand, plus son pourtour est long, donc plus chaque couche contient de pixels : environ 2 × √(π × surface), soit ≈ ${Math.round(2*Math.sqrt(Math.PI*50))} px de pourtour pour un territoire de 50 px, ≈ ${Math.round(2*Math.sqrt(Math.PI*400))} px pour 400 px, ≈ ${Math.round(2*Math.sqrt(Math.PI*3000))} px pour 3 000 px) et l’<b>argent investi dans la base</b> (le coût/pixel vaut 1/${QPX} de la mise : une base dix fois plus investie paie chaque pixel dix fois plus cher).</li>
 <li>Les couches successives coûtent de plus en plus : chacune est plus longue que la précédente. Le menu affiche le prix de la 1ʳᵉ couche, le nombre de couches et de pixels que votre montant permet. Les puces proposent +1, +2, +3, +5 et +10 couches ; la dernière couche peut rester partielle.</li>
 <li>La mise minimale est une couche complète. Les pixels avancent un par un, du pourtour du territoire vers l’extérieur, <b>${RGS} fois plus vite</b> qu’une expansion ciblée (le front est plus large).</li>
-<li>La croissance <b>contourne</b> les territoires ennemis, vos autres bases et les bords de la carte, sans jamais les traverser ni les prendre. Elle s’arrête s’il n’y a plus de place ; le reste de la force est rendu.</li>
+<li>La croissance <b>contourne</b> les montagnes, l’eau, les territoires ennemis, vos autres bases et les bords de la carte, sans jamais les traverser ni les prendre. Elle s’arrête s’il n’y a plus de place ; le reste de la force est rendu.</li>
 <li>Comme pour l’expansion ciblée, les pixels payés s’ajoutent à la <b>valeur</b> de la base. Le centre, lui, reste le seul point faible : agrandir ne protège pas la base, il la rend seulement plus chère à détruire.</li>
 <li>Les agrandissements comptent dans la limite de ${MAXQ} expansions simultanées (avec les expansions ciblées).</li>
 </ul>
@@ -1342,7 +1541,7 @@ const helpHTML=()=>{
 <li>L’assaut avance <b>un pixel à la fois</b> et <b>uniquement vers le point touché</b> : un chemin à travers le territoire ennemi, puis la zone autour du point. Visez donc l’endroit à conquérir. Pour <b>détruire</b> une base, visez son <b>centre exact</b> : touchez son emblème (ou « Viser le centre »).</li>
 <li>Chaque tentative consomme de la force, que l’on réussisse ou non (en cas d’échec la même case est retentée). Un pixel ordinaire coûte ${KP} fois le coût/pixel de la base visée. Le <b>centre</b> de la base coûte beaucoup plus (le menu l’indique) : ${Math.round(TCOR*100)} % de la valeur de la base par tentative, et il se prend ${CSLOW} fois plus lentement.</li>
 <li>Une tentative réussit avec la probabilité <b>r / (1 + r)</b>, où <b>r = (attaque × puissance de la base attaquante) ÷ (défense × puissance de la base visée)</b>. À forces égales, c’est une chance sur deux.</li>
-<li>Faire tomber une base à chances égales coûte environ ${x1(2*TCOR)} fois sa valeur et ne rapporte que la moitié : un assaut n’est rentable qu’au-delà de ${Math.round(2*TCOR*100)} % de chances par pixel, grâce à vos niveaux ou à votre puissance. Les mêmes proportions valent de 1 000 à plusieurs milliards.</li>
+<li>Faire tomber une base à chances égales coûte environ ${x1(2*TCOR)} fois sa valeur et ne rapporte que la moitié : un assaut n’est rentable qu’à partir de ${Math.round(2*TCOR*100)} % de chances par pixel (un peu plus si la cible a acheté des niveaux), grâce à vos niveaux ou à votre puissance. Les mêmes proportions valent de 1 000 à plusieurs milliards.</li>
 <li>Les pixels capturés deviennent des pixels de la base attaquante. L’assaut s’arrête dès que le centre est pris (la base tombe).</li>
 <li>${MAXQ} assauts maximum en même temps. Le reste de la force est rendu à la fin ou au rappel de l’assaut.</li>
 </ul>
@@ -1353,20 +1552,21 @@ const helpHTML=()=>{
 <ul>
 <li>Monter une piste au niveau ${LVL} coûte <b>${x1(tot*100)} %</b> de la mise (attaque) ou ${x1(tot*UDEF*100)} % (défense). Les premiers niveaux sont très rentables ; au-delà du niveau 7, la même somme investie dans une base plus grosse rapporterait davantage : les derniers niveaux sont réservés aux bases de première ligne.</li>
 <li>Attaque et défense de niveaux égaux s’annulent : ce sont la mise et les niveaux relatifs qui font la différence. À niveaux égaux, une base dix fois plus investie gagne ${Math.round(100*10**.3/(1+10**.3))} % des tentatives.</li>
-<li>Chaque amélioration augmente la <b>valeur</b> de la base (mise + améliorations + pixels payés), donc ce que l’ennemi gagne s’il la détruit.</li>
+<li>Chaque amélioration augmente la <b>valeur</b> de la base : le centre devient plus cher à prendre. Mais ${Math.round(UPS*100)} % du prix d’un niveau est une <b>dépense définitive</b> : elle n’est jamais rendue à la suppression et l’ennemi ne la touche pas s’il détruit la base. Seuls ${Math.round((1-UPS)*100)} % s’ajoutent à la valeur récupérable. Attaque et défense sont donc de vraies dépenses, pas un simple dépôt.</li>
 </ul>
 
 <h3>7. La chute d’une base</h3>
-<p>Une base tombe quand un pixel ennemi s’empare de son <b>centre exact</b> : le pixel où elle a été posée. Tenir son disque de départ, ou une grande partie de son territoire, ne suffit pas : tant que le centre résiste, la base tient. Elle disparaît alors avec son territoire restant et l’attaquant gagne <b>la moitié de sa valeur</b> : mise, améliorations et pixels payés. Les ordres qui la concernaient sont annulés et leur force est rendue.</p>
+<p>Une base tombe quand un pixel ennemi s’empare de son <b>centre exact</b> : le pixel où elle a été posée. Tenir son disque de départ, ou une grande partie de son territoire, ne suffit pas : tant que le centre résiste, la base tient. Elle disparaît alors avec son territoire restant et l’attaquant gagne <b>la moitié de sa valeur récupérable</b> : mise, pixels payés et ${Math.round((1-UPS)*100)} % du prix des améliorations. Les ordres qui la concernaient sont annulés et leur force est rendue.</p>
 <ul>
 <li>Pour atteindre le centre, un assaut ouvre d’abord un chemin à travers le territoire de la base (pixels ordinaires), puis tente de prendre le centre lui-même. Touchez l’emblème de la base (ou « Viser le centre ») pour que l’assaut y file directement.</li>
 <li>Le centre est le seul pixel « fort » de la base : chaque tentative coûte ${Math.round(TCOR*100)} % de sa valeur et demande ${CSLOW} fois plus d’effort. La force minimale d’un assaut sur un centre est de ${CMIN} tentatives.</li>
+<li><b>Pixels coupés de leur base</b> : chaque pixel doit rester relié au centre de sa base par des pixels de cette même base, case voisine après case voisine. Si un assaut (ou un retrait) coupe un morceau de territoire du centre, la zone séparée ne meurt pas aussitôt : elle <b>clignote</b> et affiche un <b>compte à rebours de ${CUTS} secondes</b>. Pendant ce délai, vous pouvez la <b>raccorder</b> au reste de la base (une expansion ou un agrandissement qui comble le passage, la reprise à l’ennemi d’un pixel du passage, ou une nouvelle base posée sur la zone). Une zone raccordée à temps est sauvée. Sinon, <b>tous ses pixels meurent</b> : ils redeviennent terrain libre, <b>sans aucun remboursement</b>, et la valeur de la base baisse du prix payé pour eux. Le délai court pour la zone entière (y ajouter des pixels ne le prolonge pas) et ne s’écoule que lorsque le jeu tourne. Pendant le délai, la zone reste un territoire ordinaire : l’ennemi peut l’attaquer, et elle ne peut pas être retirée (pas de remboursement). Un territoire étiré (un long chemin d’expansion, par exemple) se coupe donc en un seul pixel. Le propriétaire est prévenu par un message au moment de la coupure, puis à la mort de la zone.</li>
 </ul>
 
 <h3>8. Supprimer une base</h3>
 <p>Dans le menu d’une de vos bases, « Supprimer cette base » (avec confirmation) lance un <b>démantèlement</b> : les pixels disparaissent progressivement, de l’extérieur vers le centre, puis la base s’efface. Le terrain redevient libre.</p>
 <ul>
-<li><b>Remboursement intégral (100 %)</b> de l’argent investi dans la base : mise, améliorations et pixels payés, c’est-à-dire la « valeur » de la base (le chiffre « investis » de son menu). La somme est créditée tout de suite.</li>
+<li><b>Remboursement de ${Math.round(SCRAPREF*100)} %</b> de la valeur récupérable de la base : mise, pixels payés et ${Math.round((1-UPS)*100)} % du prix des améliorations (les ${Math.round(UPS*100)} % restants sont une dépense définitive). Le montant exact est écrit sur le bouton « Supprimer ». La somme est créditée tout de suite.</li>
 <li>Les assauts et expansions lancés depuis cette base sont annulés et leur force vous est rendue.</li>
 <li>Impossible tant que la base est attaquée. Une base en démantèlement ne peut plus ni agir ni être attaquée.</li>
 <li>Cela libère un emplacement (limite de ${MAX} bases) et de la place pour reconstruire ailleurs.</li>
@@ -1422,6 +1622,7 @@ const helpHTML=()=>{
 <li>Le <b>centre</b> de la base ne peut jamais être retiré.</li>
 <li><b>Remboursement : 50 %</b> du prix payé. Le prix d’un pixel est le « coût/pixel » de la base ; retirer un pixel <b>payé</b> en rend la moitié. Sont « payés » les pixels obtenus par expansion ou agrandissement et encore comptés dans la valeur de la base (le menu de la base en donne le nombre). Les autres pixels (disque de départ, pixels conquis, pixels offerts par un lien) se retirent sans remboursement.</li>
 <li>La valeur de la base baisse du prix payé pour ces pixels : ils ne seront pas remboursés une seconde fois à la suppression de la base.</li>
+<li>Attention : les pixels qui se retrouvent <b>coupés du centre</b> par ce retrait meurent sans remboursement (voir « La chute d’une base »).</li>
 <li>Impossible tant que la base est attaquée ou en démantèlement.</li>
 </ul>
 
@@ -1432,7 +1633,7 @@ const helpHTML=()=>{
 <li>L’ordre avance <b>tout seul</b>, pixel par pixel, comme un assaut ordinaire : mêmes probabilités (<b>r / (1 + r)</b>), mêmes prix de tentative, même limite de ${MAXQ} assauts simultanés, même rappel possible (✕ de la pastille « Auto »). Seul le choix de la direction est automatique.</li>
 <li>Le front est <b>large de quelques pixels</b> et s’enfonce vers le <b>centre</b> de la base visée ; plus la somme engagée est grande, plus il est large. Il <b>contourne les pixels renforcés</b> tant qu’il a le choix.</li>
 <li>Force minimale : ${FMIN} tentatives sur un pixel ordinaire de la cible (et au moins ${f(MIN)}).</li>
-<li>Si le front atteint le centre et que la force permet de le tenter (${Math.round(TCOR*100)} % de la valeur de la base par tentative), la base peut tomber : vous touchez la moitié de sa valeur. Sinon l’assaut continue sur les pixels voisins puis s’arrête quand la force est épuisée : <b>le reste vous est rendu</b>.</li>
+<li>Si le front atteint le centre et que la force permet de le tenter (${Math.round(TCOR*100)} % de la valeur de la base par tentative), la base peut tomber : vous touchez la moitié de sa valeur récupérable. Sinon l’assaut continue sur les pixels voisins puis s’arrête quand la force est épuisée : <b>le reste vous est rendu</b>.</li>
 <li>L’assaut s’arrête aussi si la cible n’est plus accessible ou si une <b>paix</b> est conclue entre les deux bases. Pour viser une zone précise, utilisez toujours « Attaquer ».</li>
 </ul>
 
@@ -1527,6 +1728,42 @@ function emblem(b,o){
  c.restore();
 }
 
+/* le relief ne change jamais : il est dessiné une seule fois hors écran (TP pixels d’image par case), puis étiré sur la carte.
+   relief : montagnes ombrées et rivières ; ripple : les reflets de l’eau, redessinés par-dessus les territoires pour qu’un pixel tenu dans l’eau reste reconnaissable */
+const TP=5;
+let TL=null;
+function terrainLayers(){
+ if(TL)return TL;
+ const mk=()=>{const e=document.createElement('canvas');e.width=W*TP;e.height=H*TP;return e},relief_=mk(),ripple=mk(),a=relief_.getContext('2d'),r=ripple.getContext('2d'),
+ /* hauteur d’une montagne (ou profondeur de l’eau) : distance, en cases, au bord */
+ hh=new Uint8Array(N),Q=[];
+ for(let j=0;j<N;j++)if(TR[j]&&nb(j).some(m=>TR[m]!==TR[j])){hh[j]=1;Q.push(j)}
+ for(let i=0;i<Q.length;i++)for(const m of nb(Q[i]))if(TR[m]===TR[Q[i]]&&!hh[m]){hh[m]=Math.min(7,hh[Q[i]]+1);Q.push(m)}
+ const at=(x,y)=>x<0||y<0||x>=W||y>=H||TR[y*W+x]!==1?0:hh[y*W+x],
+ mix=(p,q,k)=>'rgb('+p.map((v,i)=>Math.round(v+(q[i]-v)*Math.max(0,Math.min(1,k)))).join(',')+')',
+ /* [teinte, face éclairée, face à l’ombre] */
+ ROCK={1:[[128,134,156],[210,216,234],[62,66,92]],2:[[146,110,76],[212,176,124],[86,58,48]],
+       3:[[76,108,72],[146,174,108],[38,60,48]],4:[[98,80,114],[164,142,180],[46,36,62]]};
+ for(let j=0;j<N;j++){const t=TR[j],k=KIND[j];if(!t&&k!==5)continue;
+  const x=j%W,y=j/W|0,X=x*TP,Y=y*TP,n=((x*73856093^y*19349663)>>>3&15)/15;
+  if(!t){   /* gué : des pierres affleurent */
+   if((x+y)%2===0){a.fillStyle='rgba(214,198,158,'+(.55+.3*n).toFixed(2)+')';a.fillRect(X+1,Y+1,3,3)}}
+  else if(t===1){
+   /* lumière venant du haut à gauche : les pentes qui lui font face sont claires, les autres sombres */
+   const[base,sun,dark]=ROCK[k]||ROCK[1],cap=k===2?3:7,   // la roche ocre forme des plateaux : sommet aplati
+   lit=(Math.min(cap,at(x+1,y+1))-Math.min(cap,at(x-1,y-1)))*.2+Math.min(cap,hh[j])*.06+(n-.5)*(k===3?.45:.24);
+   a.fillStyle=lit>=0?mix(base,sun,lit*1.15):mix(base,dark,-lit*1.5);a.fillRect(X,Y,TP,TP);
+   if(k===1&&hh[j]>=4&&n>.25){a.fillStyle='rgba(240,244,255,'+(.4+.13*(hh[j]-4)).toFixed(2)+')';a.fillRect(X,Y,TP,TP)}   /* neige */
+   if(k===2&&y%4===0){a.fillStyle='rgba(70,40,30,.28)';a.fillRect(X,Y,TP,2)}                                             /* strates */
+   if(k===3&&n>.55){a.fillStyle='rgba(30,58,40,.75)';a.fillRect(X+1,Y+1,3,3)}                                            /* arbres */
+   /* ombre portée sur la plaine, au pied de la montagne */
+   if(x<W-1&&y<H-1&&TR[j+W+1]!==1){a.fillStyle='rgba(2,4,12,.45)';a.fillRect(X+TP,Y+TP,TP,TP)}}
+  else{
+   const d=hh[j];
+   a.fillStyle=d<=1?mix([30,112,128],[40,130,144],n):d<5?mix([42,154,166],[30,112,140],(d-2)/3+n*.15):mix([24,94,128],[20,84,118],n);a.fillRect(X,Y,TP,TP);
+   if((x+2*y)%5<2){r.fillStyle='rgba(188,255,244,.8)';r.fillRect(X,Y+TP-2,TP,1)}}}
+ return TL={relief:relief_,ripple}}
+
 function draw(){
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
  const dp=window.devicePixelRatio||1;
@@ -1556,6 +1793,7 @@ function draw(){
  /* terrain et territoires : couleurs fixes */
  c.save();rr(ox,oy,W*s,H*s,Math.min(16,s*2.5));c.clip();
  const bg=c.createLinearGradient(0,oy,0,oy+H*s);bg.addColorStop(0,'#252f4d');bg.addColorStop(1,'#161d33');c.fillStyle=bg;c.fillRect(ox,oy,W*s,H*s);
+ const LY=terrainLayers();c.imageSmoothingEnabled=s*dp<TP;c.drawImage(LY.relief,ox,oy,W*s,H*s);
  if(s>=4){c.strokeStyle='rgba(255,255,255,.04)';c.lineWidth=1;c.beginPath();
   for(let x=1;x<W;x++){c.moveTo(X(x),oy);c.lineTo(X(x),oy+H*s)}for(let y=1;y<H;y++){c.moveTo(ox,Y(y));c.lineTo(ox+W*s,Y(y))}c.stroke()}
  const gp=s>7?1:s>3.5?.5:0;let last=-1;
@@ -1567,12 +1805,20 @@ function draw(){
    c.fillStyle=k<.55?PAL[b.c].l:PAL[b.c].f;c.fillRect(x+s/2-z/2,y+s/2-z/2,z,z);last=-1;continue}
   if(b.c!==last){c.fillStyle=PAL[b.c].f;last=b.c}
   c.fillRect(x+gp/2,y+gp/2,s-gp,s-gp)}
+ /* les reflets de l’eau restent visibles par-dessus les territoires */
+ c.globalAlpha=.55;c.drawImage(LY.ripple,ox,oy,W*s,H*s);c.globalAlpha=1;
  /* pixels renforcés : la case est éclaircie et marquée d’un point blanc au centre (visible des deux camps) */
  {const R_=G.rn;if(R_&&R_.indexOf('1')>=0){const dz=Math.max(1.6,(s-gp)*.46);
   c.fillStyle='rgba(255,255,255,.34)';
   for(let i=R_.indexOf('1');i>=0;i=R_.indexOf('1',i+1)){if(B[g[i]])c.fillRect(X(i%W)+gp/2,Y(i/W|0)+gp/2,s-gp,s-gp)}
   c.fillStyle='rgba(255,255,255,.95)';
   for(let i=R_.indexOf('1');i>=0;i=R_.indexOf('1',i+1)){if(B[g[i]])c.fillRect(X(i%W)+s/2-dz/2,Y(i/W|0)+s/2-dz/2,dz,dz)}}}
+ /* zones coupées de leur base : assombries et clignotantes, elles disparaissent à la fin du compte à rebours */
+ const OZ=orph?orphZones():[];
+ if(OZ.length){const pu=.5+.5*Math.sin(now/280);
+  for(const z of OZ){if(!B[z.id])continue;
+   c.fillStyle='rgba(6,10,22,.5)';for(const k of z.cells)c.fillRect(X(k%W)+gp/2,Y(k/W|0)+gp/2,s-gp,s-gp);
+   c.fillStyle='rgba(255,'+(110+Math.round(70*pu))+',40,'+(.1+.22*pu).toFixed(2)+')';for(const k of z.cells)c.fillRect(X(k%W)+gp/2,Y(k/W|0)+gp/2,s-gp,s-gp)}}
  if(hl){c.fillStyle='rgba(255,255,255,.2)';for(let i=0;i<N;i++)if(g[i]===hl)c.fillRect(X(i%W)+gp/2,Y(i/W|0)+gp/2,s-gp,s-gp)}
  /* aperçu d’un agrandissement : les cases libres que le montant saisi permet de prendre, tout autour de la base */
  if(tgt&&tgt.k==='ring'&&tgt.prev&&tgt.prev.length){c.globalAlpha=.42;c.fillStyle=PAL[m].l;
@@ -1704,11 +1950,17 @@ function draw(){
   c.beginPath();c.arc(x,y,r,th-Math.PI/2,th+Math.PI/2);c.closePath();c.fillStyle=ANG[RL(q.e,q.m)].c;c.fill();
   c.beginPath();c.arc(x,y,r,0,TAU);c.lineWidth=on?2.4:1.2;c.strokeStyle=on?'#fff':'rgba(255,255,255,.75)';c.stroke()}
  for(const id in B)emblem(B[id],{sel:sel.has(id),cand:cand.has(id),dying:!!B[id].dm,main:(G.mn||{})[B[id].o]===id});
+ /* compte à rebours de chaque zone coupée (visible des deux camps) */
+ if(OZ.length&&s>=2.2){const fs=Math.max(9,Math.min(15,s*1.6));c.font=`700 ${fs}px system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';
+  for(const z of OZ){if(!B[z.id])continue;
+   const sec=Math.max(0,Math.ceil((z.r*TICK-(now-snapAt))/1000)),t='⏳ '+sec+' s',x=X(z.lab%W+.5),y=Y((z.lab/W|0)+.5),tw=c.measureText(t).width+10;
+   rr(x-tw/2,y-fs*.8,tw,fs*1.6,fs*.5);c.fillStyle='rgba(6,10,22,.82)';c.fill();
+   c.fillStyle=sec<=8?'#ff8a8a':'#ffd972';c.fillText(t,x,y+.5)}}
 }
 /* boucle d’affichage : ne dessine que lorsque quelque chose a changé ou s’anime */
 const raf=window.requestAnimationFrame?cb=>window.requestAnimationFrame(cb):cb=>setTimeout(()=>cb(performance.now()),33);
 let ld=0;
-const loop=t=>{raf(loop);if(!box.classList.contains('on')||!(dirty||ani||gh.length)||t-ld<30)return;ld=t;dirty=0;draw()};
+const loop=t=>{raf(loop);if(!box.classList.contains('on')||!(dirty||ani||gh.length||(orph&&t-ld>=110))||t-ld<30)return;ld=t;dirty=0;draw()};
 raf(loop);
 if(window.ResizeObserver)new ResizeObserver(()=>dirty=1).observe(cv);
 
