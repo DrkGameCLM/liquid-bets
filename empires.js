@@ -85,13 +85,13 @@ SCRAPREF=.8, // une base supprimée rend SCRAPREF (80 %) de sa valeur récupéra
 LIFE=960,    // durée maximale d’un ordre, en cycles de calcul
 VASS=3,      // assaut : tentatives de base par cycle (plus petit = combats plus longs)
 VASB=7,      // assaut : bonus maximal de tentatives pour une grosse somme engagée
-ASLOW=2.5,   // les assauts (ciblés et automatiques) sont ASLOW fois plus lents : à augmenter pour des combats encore plus longs
+ASLOW=2.5,   // tout ce qui avance pixel par pixel (assauts, expansions, agrandissements, démantèlement) est ASLOW fois plus lent
 VEXP=5,      // expansion et agrandissement : pixels de base par cycle
 VEXB=9,      // expansion et agrandissement : bonus maximal pour une grosse somme
 TICK=1500,   // durée d’un cycle de calcul (ms) : c’est le réglage global de la vitesse des pixels
 CUTS=30,     // délai (secondes de jeu) pour raccorder une zone coupée de son centre avant que ses pixels ne meurent
 CUTC=Math.max(1,Math.round(CUTS*1000/TICK)),   // ce délai en cycles de calcul (30 s ÷ 1,5 s = 20) : compté en cycles, donc suspendu tant que personne n’est connecté
-DMT=4,       // un démantèlement dure DMT cycles
+DMT=Math.round(4*ASLOW),   // un démantèlement dure DMT cycles
 RMAXL=60,    // épaisseur maximale (en couches) prise en compte par un agrandissement
 BRKS=60,     // préavis de rupture d’une paix (secondes de jeu)
 BRKC=Math.round(BRKS*1000/TICK),
@@ -496,15 +496,15 @@ function spread(d,g,q){
  const e=ec(b),ok=j=>g[j]==='.',fr=front(g,q,ok,j=>TR[j]===2?2.5:0,true);
  if(!fr.F.length)return++q.z<3;
  q.z=0;
- let n=Math.round((VEXP+Math.min(VEXB,Math.floor(q.f/e/150)))*gw(b));
- while(n-->0&&fr.F.length){
+ q.w=(q.w||0)+Math.round((VEXP+Math.min(VEXB,Math.floor(q.f/e/150)))*gw(b))/ASLOW;
+ while(q.w>=1&&fr.F.length){q.w--;
   if(q.f<e)return false;
   const j=fr.take(fr.best());
   if(!ok(j))continue;
   const c=TR[j]===2?e*RIVX:e;if(q.f<c)return false;   // l’eau coûte plus cher ; seul le prix d’un pixel entre dans la valeur de la base
   q.f-=c;b.s+=e;g[j]=q.s;
   for(const m of nb(j))fr.add(m)}
- return++q.n<LIFE&&q.f>=e}
+ return++q.n<LIFE*ASLOW&&q.f>=e}
 
 /* Un agrandissement, pixel par pixel : à chaque cycle, la base prend les cases libres les plus proches de son territoire,
    donc couche après couche et tout autour. Mêmes prix que l’expansion ciblée (chaque pixel s’ajoute à la valeur de la base),
@@ -514,11 +514,11 @@ function swell(d,g,q){
  const b=d.b[q.s];if(!b||b.dm)return false;
  const e=ec(b),P=ringPlan(g,q.s);
  if(!P.cells.length)return false;
- let n=Math.round((VEXP+Math.min(VEXB,Math.floor(q.f/e/150)))*gw(b)*RGS);
+ q.w=(q.w||0)+Math.round((VEXP+Math.min(VEXB,Math.floor(q.f/e/150)))*gw(b)*RGS)/ASLOW;
  for(const j of P.cells){
-  if(n--<=0||q.f<e)break;
-  q.f-=e;b.s+=e;g[j]=q.s}
- return++q.n<LIFE&&q.f>=e}
+  if(q.w<1||q.f<e)break;
+  q.w--;q.f-=e;b.s+=e;g[j]=q.s}
+ return++q.n<LIFE*ASLOW&&q.f>=e}
 
 /* PIXELS COUPÉS : un pixel doit rester relié (par des pixels de la même base, de case voisine en case voisine) au centre de sa base.
    Une zone séparée du centre n’est plus tuée aussitôt : elle a CUTC cycles (CUTS = 30 s) pour être raccordée. cu : une chaîne de N caractères,
@@ -1636,7 +1636,7 @@ const helpHTML=()=>{
 <li>La mise minimale est celle qui permet d’atteindre le point plus une petite zone. Les puces proposent des zones de 10, 25, 60 ou 150 pixels. Plus vous investissez, plus la zone autour du point est grande.</li>
 <li>Plusieurs bases peuvent atteindre le même point : le menu indique la longueur du chemin de chacune, choisissez la plus proche. Une base dont le chemin est bloqué est grisée.</li>
 <li>Le chemin contourne les territoires ennemis et les autres obstacles, mais ne les traverse jamais.</li>
-<li>${MAXQ} expansions maximum en même temps (agrandissements compris). Un ordre s’arrête quand la force est épuisée, quand il n’y a plus de place, ou au bout de ${Math.round(LIFE*TICK/60000)} minutes environ ; le reste est rendu. Une base plus rapide avance plus vite.</li>
+<li>${MAXQ} expansions maximum en même temps (agrandissements compris). Un ordre s’arrête quand la force est épuisée, quand il n’y a plus de place, ou au bout de ${Math.round(LIFE*ASLOW*TICK/60000)} minutes environ ; le reste est rendu. Une base plus rapide avance plus vite.</li>
 </ul>
 
 <h3>3. Agrandir tout autour d’une base</h3>
