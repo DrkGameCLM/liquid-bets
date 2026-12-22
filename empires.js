@@ -353,7 +353,7 @@ function build(d,o,c,x,y,n){
  for(let h=0;h<Q.length;h++){const j=Q[h];if(!(g[j]==='.'||(d.b[g[j]]||{}).o===o))continue;
   g[j]=id;cu[j]='0';   // un pixel repris par la nouvelle base n’est plus en sursis
   for(const m of nb(j))if(disc.delete(m))Q.push(m)}
- d.g=g.join('');d.cu=cu.join('');return''}
+ d.g=g.join('');d.cu=cu.join('');d.maj=1;return''}
 
 function upgrade(d,o,id,k,lvl){
  const b=d.b[id];if(!b||b.o!==o)return'Base introuvable.';
@@ -559,7 +559,10 @@ function sim(d){
  for(const k in d.pc){const[x,y]=k.split('-'),a=B[x],v=B[y];if(!a||!v||a.dm||v.dm||a.o===v.o)delete d.pc[k]}
  for(const k in d.lk){const[x,y]=k.split('-'),a=B[x],v=B[y];if(!a||!v||a.dm||v.dm||a.o!==v.o)delete d.lk[k]}
  for(const o in d.mn){const b=B[d.mn[o]];if(!b||b.dm||b.o!==o)delete d.mn[o]}
+ d.maj=0;
 }
+/* y a-t-il quelque chose à calculer ? ordres, démantèlement, zone coupée en sursis, ou carte modifiée à vérifier (maj) */
+const aCalculer=d=>!!(d.att.length||d.maj||/[^0]/.test(d.cu)||Object.values(d.b).some(b=>b.dm));
 
 /* paires « a-b » de bases ennemies dont les territoires se touchent (dans les deux sens) */
 function adjacent(g,B){const S=new Set();
@@ -645,10 +648,11 @@ function trim(d,o,id,list,out){
  if(!set.length)return'Aucun de ces pixels ne peut être retiré (le centre reste, la base doit encore les tenir, et une zone coupée de sa base ne se retire pas).';
  const{m,gain}=trimRefund(b,set.length),g=d.g.split(''),rn=d.rn.split('');
  for(const j of set){g[j]='.';rn[j]='0'}
- d.g=g.join('');d.rn=rn.join('');   // d.cu n’a rien à effacer : les pixels retirés étaient reliés (cu = « 0 »)b.s-=m*ec(b);
+ d.g=g.join('');d.rn=rn.join('');   // d.cu n’a rien à effacer : les pixels retirés étaient reliés (cu = « 0 »)
+ b.s-=m*ec(b);
  d.rf=d.rf||{};if(gain)d.rf[o]=(d.rf[o]||0)+gain;
  if(out){out.k=set.length;out.m=m;out.gain=gain}
- return''}
+ d.maj=1;return''}
 /* ───── PIXELS RENFORCÉS ─────
    d.rn : une chaîne de N caractères (« 1 » = pixel renforcé), comme d.g. Une tentative ennemie contre un pixel renforcé coûte RFX fois plus (voir tc).
    Renforcer coûte RFC × le prix d’un pixel de la base, par pixel ; cet argent n’entre ni dans la valeur de la base ni dans un remboursement.
@@ -866,13 +870,22 @@ const msg=(t,k)=>{const e=$('#toast');e.textContent=t||'';e.className=t?'on '+(k
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 const pay=n=>{S.bal-=n;S.max=Math.max(S.max,S.bal);save();render()};
 /* Toute modification passe par une transaction : aucun conflit entre les deux joueurs */
-const tx=fn=>DB.runTransaction(async t=>{const s=await t.get(ref()),d=norm(s.exists?s.data():fresh()),r=fn(d);if(r===false)return false;t.set(ref(),pack(d));return r??true});
+/* une page restée sur une ancienne version du jeu ne doit plus rien écrire : elle effacerait la partie */
+let vieux=0;
+const perime=s=>{if(!(s.exists&&s.data().v>VER))return false;vieux=1;msg('Le jeu a été mis à jour : rechargez la page.','err');return true};
+const tx=fn=>DB.runTransaction(async t=>{const s=await t.get(ref());
+ if(perime(s))return false;
+ const d=norm(s.exists?s.data():fresh()),dort=!aCalculer(d),r=fn(d);
+ if(r===false)return false;
+ if(dort&&aCalculer(d))d.h=DEVID;   // l’appareil qui relance la partie fait les calculs
+ t.set(ref(),pack(d));return r??true});
 const fail=e=>{msg(e&&e.code=='permission-denied'?'Accès refusé : ajoutez la règle Firebase « empire ».':'Connexion impossible, réessayez.','err');return false};
 
 /* Un seul appareil calcule à la fois ; un autre prend le relais après 7 s de silence */
 setInterval(()=>{
- if(!sub||!ready()||!(G.h===DEVID||Date.now()-seen>7000))return;
- if(!Object.keys(G.b).length)return;
+ if(vieux||!sub||!ready())return;
+ if(!aCalculer(G)){encaisser();if(box.classList.contains('on'))hud();return}   // rien ne bouge : aucune écriture
+ if(!(G.h===DEVID||Date.now()-seen>7000)||!Object.keys(G.b).length)return;
  tx(d=>{if(d.h!==DEVID&&d.n!==G.n)return false;sim(d);d.h=DEVID;d.n++}).catch(fail);
 },TICK);
 
@@ -886,11 +899,21 @@ function stagger(og,ng,ch){
   pt[i]=t;po[i]=og[i];if(t+PD>aniEnd)aniEnd=t+PD}
  ani=1}
 
+/* verse au joueur ce que la partie lui doit : gains, forces restituées, remboursements */
+function encaisser(){
+ const me=ME_();
+ if(!((G.w[me]>0||G.e[me]>0||G.rf[me]>0)&&!claim&&ready()))return;
+ claim=1;
+   tx(x=>{const w=Math.floor(x.w[me]||0),e=Math.floor(x.e[me]||0),rf=Math.floor(x.rf[me]||0);if(!w&&!e&&!rf)return false;x.w[me]=0;x.e[me]=0;x.rf[me]=0;return{w,e,rf}})
+    .then(r=>{if(r){const p=pre;pre='';pay(-(r.w+r.e+r.rf));msg(p+[r.w?'Base ennemie détruite : +'+f(r.w):'',r.e?'Force restituée : +'+f(r.e):'',r.rf?'Remboursement : +'+f(r.rf):''].filter(Boolean).join(' / '),'ok')}})
+    .catch(fail).finally(()=>claim=0)}
+
 function listen(){
  if(sub||!ready())return;
  let first=1;
  sub=ref().onSnapshot(s=>{
-  const d=norm(s.exists?s.data():fresh()),old=G;if(d.n!==G.n)seen=Date.now();G=d;
+  if(perime(s))return;
+  const d=norm(s.exists?s.data():fresh()),old=G;if(d.n!==G.n||(aCalculer(d)&&!aCalculer(G)))seen=Date.now();G=d;
   if(old.g!==d.g){const now=performance.now(),ch=[];
    for(let i=0;i<N;i++){const a=old.g[i],b=d.g[i];if(a===b)continue;
     /* pixel qui disparaît : il s’efface en se rétrécissant ; pixel gagné : il apparaît en s’allumant */
@@ -911,10 +934,7 @@ function listen(){
   if(!f0&&me)for(const k in d.pc){const p=d.pc[k],o_=(old.pc||{})[k],x=d.b[p.f];if(!x)continue;
    if(!p.ok&&!o_&&x.o!==me)msg('🕊 '+nom(x,p.f)+' vous propose la paix : voir « Accords de paix » dans le menu.','ok');
    else if(p.ok&&o_&&!o_.ok&&x.o===me)msg('🕊 Paix conclue : ces deux bases ne peuvent plus s’attaquer.','ok')}
-  if((d.w[me]>0||d.e[me]>0||d.rf[me]>0)&&!claim&&ready()){claim=1;
-   tx(x=>{const w=x.w[me]|0,e=x.e[me]|0,rf=x.rf[me]|0;if(!w&&!e&&!rf)return false;x.w[me]=0;x.e[me]=0;x.rf[me]=0;return{w,e,rf}})
-    .then(r=>{if(r){const p=pre;pre='';pay(-(r.w+r.e+r.rf));msg(p+[r.w?'Base ennemie détruite : +'+f(r.w):'',r.e?'Force restituée : +'+f(r.e):'',r.rf?'Remboursement : +'+f(r.rf):''].filter(Boolean).join(' / '),'ok')}})
-    .catch(fail).finally(()=>claim=0)}
+  encaisser();
   hud();
  },e=>{sub=null;fail(e)});
 }
