@@ -85,6 +85,7 @@ SCRAPREF=.8, // une base supprimée rend SCRAPREF (80 %) de sa valeur récupéra
 LIFE=960,    // durée maximale d’un ordre, en cycles de calcul
 VASS=3,      // assaut : tentatives de base par cycle (plus petit = combats plus longs)
 VASB=7,      // assaut : bonus maximal de tentatives pour une grosse somme engagée
+ASLOW=2.5,   // les assauts (ciblés et automatiques) sont ASLOW fois plus lents : à augmenter pour des combats encore plus longs
 VEXP=5,      // expansion et agrandissement : pixels de base par cycle
 VEXB=9,      // expansion et agrandissement : bonus maximal pour une grosse somme
 TICK=1500,   // durée d’un cycle de calcul (ms) : c’est le réglage global de la vitesse des pixels
@@ -455,16 +456,17 @@ function raid(d,g,q,rn,cu){
  if(!fr.F.length)return++q.z<3;
  q.z=0;
  /* effort par cycle, proportionnel à la vitesse de la base attaquante ; le centre de la base visée en demande CSLOW fois plus */
- let u=Math.round((VASS+Math.min(VASB,Math.floor(q.f/c0/200)))*gw(a));
- while(u>0&&fr.F.length){
+ const u=Math.round((VASS+Math.min(VASB,Math.floor(q.f/c0/200)))*gw(a)),cc=u/Math.ceil(u/CSLOW);   // cc : effort d’une tentative sur le centre
+ q.w=(q.w||0)+u/ASLOW;   // l’effort non utilisé se reporte d’un cycle à l’autre
+ while(q.w>=1&&fr.F.length){
   const i=fr.best(),j=fr.F[i];
-  if(!ok(j)||!nb(j).some(m=>g[m]===q.s)){fr.take(i);u--;continue}
+  if(!ok(j)||!nb(j).some(m=>g[m]===q.s)){fr.take(i);q.w--;continue}
   const c=tc(v,j,rn)*(TR[j]!==2&&fromWater(g,j,q.s)?RIVD:1),core=isCenter(v,j);   // attaquer depuis l’eau coûte aussi RIVD fois plus
   if(q.f<c)return false;
-  u-=core?CSLOW:1;q.f-=c;
+  q.w-=core?cc:1;q.f-=c;
   if(Math.random()<pr){g[j]=q.s;rn[j]='0';cu[j]='0';fr.take(i);for(const m of nb(j))fr.add(m);   // un pixel conquis perd son renforcement
    if(core)return false}}      // centre pris = base tombée (voir sim) : l’assaut s’arrête et la force restante est rendue
- return++q.n<LIFE&&q.f>=1}
+ return++q.n<LIFE*ASLOW&&q.f>=1}
 
 /* Assaut automatique : aucun point visé, aucune direction. Le front est toute la frontière de contact ; on prend d’abord les cases les plus
    entourées par la base attaquante (les creux se comblent, la ligne avance couche après couche). Le CENTRE ennemi n’est jamais attaqué. */
@@ -477,14 +479,14 @@ function sweep(d,g,q,rn,cu){
  for(let j=0;j<N;j++)if(g[j]===q.s)for(const m of nb(j))if(ok(m))F.add(m);
  if(!F.size)return++q.z<3;
  q.z=0;
- let u=Math.round((VASS+Math.min(VASB,Math.floor(q.f/pcost(v)/200)))*gw(a));
- while(u-->0&&F.size){
+ q.w=(q.w||0)+Math.round((VASS+Math.min(VASB,Math.floor(q.f/pcost(v)/200)))*gw(a))/ASLOW;
+ while(q.w>=1&&F.size){q.w--;
   let j=-1,best=-Infinity;for(const k of F){const t=score(k);if(t>best){best=t;j=k}}
   const c=tc(v,j,rn)*(TR[j]!==2&&fromWater(g,j,q.s)?RIVD:1);
   if(q.f<c)return false;
   q.f-=c;
   if(Math.random()<pr){g[j]=q.s;rn[j]='0';cu[j]='0';F.delete(j);for(const m of nb(j))if(ok(m))F.add(m)}}
- return++q.n<LIFE&&q.f>=1}
+ return++q.n<LIFE*ASLOW&&q.f>=1}
 
 /* Une expansion, pixel par pixel : à chaque cycle, la base choisie prend, UNE case à la fois, la case libre du
    front la plus proche du point touché. Sans résistance : chaque pixel coûte « ec » et s’ajoute à la valeur de la base.
