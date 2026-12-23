@@ -1450,7 +1450,7 @@ const adm2=async(fn,tid)=>{
    S=T;admRs=0;
    try{fn();T=S;if(admRs)admRs=0;else{admGift(b0);T=S}}finally{S=my}
    T.ts=Math.max(Date.now(),(d.ts||0)+1);
-   tx.update(ref,{s:T,ts:T.ts,seen:d.seen||0});return T});
+   tx.update(ref,{s:T,ts:T.ts,by:'adm',seen:d.seen||0});return T});
   PL[id]=Object.assign({},PL[id],{s:T,n:norm(JSON.parse(JSON.stringify(T))),ts:T.ts})}
  catch(e){S=my;toast(e&&e.code=='permission-denied'?'⚠ Écriture refusée : seul le propriétaire de la page peut modifier un autre compte':'⚠ Opération non appliquée (compte introuvable ou connexion perdue) : réessayez')}
  render();asm()},
@@ -1604,12 +1604,13 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('change',e=>{if(e.target.id=='amt')setAmt(e.target.value)});
 
 addEventListener('pagehide',saveLocal);addEventListener('resize',navFit);
-document.addEventListener('visibilitychange',()=>{saveLocal();if(document.hidden)markSeen()});
+document.addEventListener('visibilitychange',()=>{saveLocal();if(document.hidden){if((S.ts||0)>(S.base||0)){clearTimeout(cw);pushCloud()}markSeen()}});
 
 /* ═══════════════ MULTIJOUEUR : Firebase (comptes, stats croisées, présence) ═══════════════
    Chaque joueur a son document players/<id> (id fourni par claude.ai). Tout le monde lit ; chacun n’écrit que le sien ;
    seul le propriétaire de la page peut modifier le compte d’un autre (règles appliquées côté serveur).
    Hors claude.ai (fichiers hébergés ailleurs), rien de tout cela ne s’active : le jeu reste en solo. */
+const SID=Math.random().toString(36).slice(2);let sErr=0; /* identifiant de cet onglet */
 let DB=null,ME=null,OWN=false,RO=0,PL={},NM={},online=new Set(),dv=null,admT=null,cw=0,cb=0,firstSnap=1,userNS=null,MYNAME='';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]),
  ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`},
@@ -1628,18 +1629,37 @@ const asm=()=>{const e=$('#asm');if(e){const own=!(admT&&PL[admT]),T=own?S:PL[ad
  admTargets=()=>!OWN||!Object.keys(PL).length?'':`<h2>Compte à modifier</h2><div class="chips" style="margin:0 0 14px">${[null,...Object.keys(PL)].map(i=>`<button class="chip${(i||null)===admT?' on':''}" data-a="at" data-v="${i?esc(i):''}">${i?esc(nm(i)):'Mon compte'}</button>`).join('')}</div>`;
 function cloudSave(){if(!DB||!ME||RO||firstSnap)return;clearTimeout(cw);cw=setTimeout(pushCloud,700)}
 async function pushCloud(){
- if(!DB||!ME||RO||firstSnap)return; /* jamais d’écriture avant d’avoir lu l’état du serveur : sinon une sauvegarde locale périmée ou étrangère écraserait le compte */if(cb){cw=setTimeout(pushCloud,500);return}
- cb=1;try{await DB.doc('players/'+ME).set({s:JSON.parse(JSON.stringify(S)),ts:S.ts||(S.ts=Date.now()),seen:nowS(),lt:Date.now(),dv:DEVID,srv:srvTs(),name:MYNAME})}catch(e){cloudErr(e)}cb=0}
+ if(!DB||!ME||RO||firstSnap)return; /* jamais d’écriture avant d’avoir lu le serveur */
+ if(cb){clearTimeout(cw);cw=setTimeout(pushCloud,500);return}
+ cb=1;const ref=DB.doc('players/'+ME);
+ try{let newer=null,sent=0;
+  await DB.runTransaction(async tx=>{
+   newer=null;const sn=await tx.get(ref),d=sn.exists?sn.data():null;
+   if(d&&d.s&&d.ts!==S.base&&d.by!==SID){newer=d;return} /* modifié ailleurs : on n’écrase pas */
+   sent=Math.max(S.ts||Date.now(),((d&&d.ts)||0)+1);
+   tx.set(ref,{s:JSON.parse(JSON.stringify(S)),ts:sent,by:SID,seen:nowS(),lt:Date.now(),dv:DEVID,srv:srvTs(),name:MYNAME})});
+  if(newer){adopt(newer);toast('↻ Partie mise à jour depuis un autre appareil')}
+  else{S.base=Math.max(S.base||0,sent);S.ts=Math.max(S.ts||0,sent);saveLocal()}
+  sErr=0}
+ catch(e){cloudErr(e,1);if(!RO){if(!sErr++)toast('⚠ Sauvegarde en ligne en attente ('+(e.code||e.message)+')');clearTimeout(cw);cw=setTimeout(pushCloud,4000)}}
+ cb=0}
 function markSeen(){if(!DB||!ME||RO||cb||firstSnap)return;DB.doc('players/'+ME).update({seen:nowS(),lt:Date.now(),dv:DEVID,srv:srvTs()}).catch(e=>{if(e&&e.code=='not-found')pushCloud()})}
-function cloudErr(e){if(RO||!e)return;if(['invalid_argument','revoked','permission-denied'].includes(e.code)){RO=1;toast('⚠ Enregistrement partagé refusé : votre e-mail n’est pas autorisé dans les règles Firebase. Votre partie reste sauvegardée sur cet appareil.')}}
-function adopt(v){S=norm(JSON.parse(JSON.stringify(v.s)));S.ts=v.ts;S.uid=ME;saveLocal();if(S.theme)document.documentElement.dataset.theme=S.theme;render();giftCheck();trAttach();lnSweep();hsSweep()}
+function cloudErr(e,sv){if(RO||!e||e.code!=='permission-denied')return;
+ if(sv===1){RO=1;toast('⚠ Enregistrement partagé refusé : votre e-mail n’est pas autorisé dans les règles Firebase. Votre partie reste sauvegardée sur cet appareil.')}
+ else toast('⚠ Action refusée par les règles Firebase.')}
+function adopt(v){S=norm(JSON.parse(JSON.stringify(v.s)));S.ts=v.ts;S.base=v.ts;S.uid=ME;saveLocal();if(S.theme)document.documentElement.dataset.theme=S.theme;render();giftCheck();trAttach();lnSweep();hsSweep()}
 function onPlayers(snap){
  if(firstSnap&&snap.metadata.fromCache)return; // on attend la première réponse définitive du serveur
  let mine=0;const ids=new Set();
  snap.docs.forEach(d=>{const v=d.data();ids.add(d.id);if(!v||!v.s)return;
   if(d.id===ME){mine=1;if(v.dv===DEVID&&v.lt&&v.srv&&v.srv.toMillis)clockOff=Math.round(v.srv.toMillis()-v.lt); /* alignement sur l’horloge du serveur */
-   if(firstSnap){firstSnap=0;if(S.uid!==ME||v.ts>(S.ts||0))adopt(v);else if((S.ts||0)>v.ts)pushCloud()} // nouvel appareil ou version plus récente : le serveur fait foi
-   else if(v.ts>(S.ts||0))adopt(v)} // modification venue d’ailleurs (administration, autre appareil)
+   if(firstSnap){firstSnap=0;
+    if(S.uid!==ME||v.ts!==S.base){ /* le serveur a changé depuis notre dernière synchro : il fait foi */
+     if(S.uid===ME&&(S.base==null||S.ts>v.ts))try{localStorage.setItem(CFG.key+'@'+ME+(S.base==null?':avant':':bak'),JSON.stringify(S))}catch(e){} /* copie de secours */
+     adopt(v)}
+    else if(S.ts>v.ts)pushCloud()}
+   else if(v.by===SID){S.base=Math.max(S.base||0,v.ts);saveLocal()}
+   else if(!d.metadata.hasPendingWrites&&v.ts>(S.base||0))adopt(v)} /* jamais une version plus ancienne issue du cache */
   else PL[d.id]={s:v.s,n:norm(v.s),ts:v.ts||0,seen:v.seen||0,name:v.name||''}});
  Object.keys(PL).forEach(i=>{if(!ids.has(i))delete PL[i]});
  if(firstSnap){firstSnap=0;if(!mine){S.uid=ME;S.ts=S.ts||Date.now();pushCloud()}} // première visite : création du compte avec la partie locale
