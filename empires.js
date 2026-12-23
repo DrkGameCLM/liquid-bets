@@ -20,6 +20,7 @@
        on n’attaque pas à travers. On la contourne ou on passe par un gué (interruption de la rivière). L’expansion prend le plus court chemin.
    · Une base posée est un petit disque de pixels dont la taille dépend de la mise. La mise fixe sa vitesse, sa puissance,
      le prix de ses pixels et le coût de ses niveaux. Il n’y a PAS de limite de portée.
+     À la pose, le disque doit laisser au moins ECART = 2 cases libres avec tout territoire, ami ou ennemi.
    · Tout passe par le menu : on sélectionne une de ses bases, on appuie sur « Étendre » (ou « Attaquer »), on touche
      la carte, on paie. Toucher le terrain libre ne propose plus de poser une base : « Construire une base » est
      une action du menu, comme « Étendre ».
@@ -51,6 +52,7 @@
      Si l’une tombe (centre pris), chaque base qui lui était reliée reçoit en pixels libres autour de son territoire le quart du territoire que la base tombée tenait encore ;
      ces pixels s’ajoutent à sa valeur comme des pixels achetés (au plus le quart de la valeur de la base tombée).
    · Une base peut être supprimée : 80 % de sa valeur récupérable (mise + pixels payés, sans les améliorations) est rendu, et ses pixels disparaissent progressivement, de l’extérieur vers le centre.
+     Les zones coupées encore en sursis ne sont pas remboursées.
    · Pixels coupés : un pixel doit rester relié au centre de sa base par des pixels de la même base. Une zone séparée (par un assaut ou un retrait) ne meurt plus aussitôt :
      elle a CUTS = 30 secondes pour être raccordée (expansion, reprise du passage à l’ennemi…), sinon ses pixels meurent sans remboursement ;
      la valeur de la base baisse alors du prix payé pour eux. Pendant le délai, la zone reste un territoire ordinaire (elle peut être attaquée, elle sert de point d’appui).
@@ -69,7 +71,7 @@
 const W=384,H=224,N=W*H,MIN=1000,MAX=10,MAXQ=3,LVL=10,TAU=Math.PI*2,
 VER=9,       // version des règles : une partie enregistrée avec d’anciennes règles est remise à zéro (tout est remboursé), sauf v7 (voir assecher) et v8 (conservée telle quelle)
 DMIN=12,     // distance minimale entre deux bases (cases)
-FOE=6,       // distance minimale entre une nouvelle base et un territoire ennemi (cases)
+ECART=2,     // cases libres exigées entre le disque d’une nouvelle base et tout territoire (le mien compris)
 QPX=250,     // prix d’un pixel de terrain libre = mise de la base ÷ QPX (250 pixels de terrain = la mise de la base)
 KP=1.2,      // une tentative sur un pixel ordinaire coûte KP × le prix du pixel de la base visée
 TCOR=.5,    // une tentative sur le CENTRE d’une base coûte TCOR × sa valeur (valeur hors améliorations ; à chances égales : 2 tentatives, soit ≈ la valeur, pour un gain de la moitié)
@@ -362,6 +364,19 @@ function ringPlan(g,s){
  const cells=out.map(j=>[D[j]+Math.random()*.3,j]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
  return{cells,cum}}
 
+/* cases visées par le disque d’une base posée en (x,y) avec la mise n : il s’étend depuis le centre ; une montagne ou l’eau l’arrête,
+   un territoire aussi (sa case est gardée dans la liste pour que la pose soit refusée) */
+function disque(g,x,y,n){
+ const disc=new Set(dcells({x,y,i:n})),Q=[y*W+x],L=[];disc.delete(Q[0]);
+ for(let h=0;h<Q.length;h++){const j=Q[h];if(g[j]==='#')continue;L.push(j);if(g[j]!=='.')continue;
+  for(const m of nb(j))if(disc.delete(m))Q.push(m)}
+ return L}
+/* y a-t-il un territoire à ECART cases ou moins (diagonales comprises) d’une des cases de la liste L ? */
+function tropPres(d,L){
+ return L.some(j=>{const x=j%W,y=j/W|0;
+  for(let yy=Math.max(0,y-ECART);yy<=Math.min(H-1,y+ECART);yy++)for(let xx=Math.max(0,x-ECART);xx<=Math.min(W-1,x+ECART);xx++)if(d.b[d.g[yy*W+xx]])return true;
+  return false})}
+
 function buildErr(d,o,x,y,n){
  const B=d.b,L=Object.values(B),cell=B[d.g[y*W+x]];
  if(!(n>=MIN))return'Minimum '+f(MIN)+'.';
@@ -370,8 +385,7 @@ function buildErr(d,o,x,y,n){
  if(L.filter(b=>b.o===o).length>=MAX)return MAX+' bases maximum.';
  if(cell&&cell.o!==o)return'Zone ennemie : attaquez-la plutôt.';
  if(L.some(b=>Math.hypot(b.x-x,b.y-y)<DMIN))return'Trop près d’une autre base ('+DMIN+' cases minimum).';
- for(let yy=Math.max(0,y-FOE);yy<=Math.min(H-1,y+FOE);yy++)for(let xx=Math.max(0,x-FOE);xx<=Math.min(W-1,x+FOE);xx++){
-  const v=B[d.g[yy*W+xx]];if(v&&v.o!==o&&Math.hypot(xx-x,yy-y)<=FOE)return'Territoire ennemi trop proche.'}
+ if(tropPres(d,disque(d.g,x,y,n)))return'Trop près d’un territoire : laissez au moins '+ECART+' pixels libres autour du disque.';
  if(!IDS.split('').some(k=>!B[k]))return'Plus d’emplacement libre.';
  return''}
 
@@ -380,11 +394,7 @@ function build(d,o,c,x,y,n){
  const e=buildErr(d,o,x,y,n);if(e)return e;
  const id=IDS.split('').find(k=>!d.b[k]),g=d.g.split(''),cu=d.cu.split(''),nl=d.nl.split(''),ac=d.ac.split('');
  d.b[id]={o,c,x,y,i:n,s:n,a:0,d:0};
- /* le disque s’étend depuis le centre : une montagne l’arrête, aucun pixel ne naît isolé derrière elle */
- const disc=new Set(dcells(d.b[id])),Q=[y*W+x];disc.delete(Q[0]);
- for(let h=0;h<Q.length;h++){const j=Q[h];if(!(g[j]==='.'||(d.b[g[j]]||{}).o===o))continue;
-  g[j]=id;cu[j]='0';nl[j]='0';ac[j]='0';   // un pixel repris par la nouvelle base n’est plus en sursis
-  for(const m of nb(j))if(disc.delete(m))Q.push(m)}
+ for(const j of disque(d.g,x,y,n)){g[j]=id;cu[j]='0';nl[j]='0';ac[j]='0'}
  d.g=g.join('');d.cu=cu.join('');d.nl=nl.join('');d.ac=ac.join('');d.maj=1;return''}
 
 function upgrade(d,o,id,k,lvl){
@@ -394,6 +404,17 @@ function upgrade(d,o,id,k,lvl){
  if((b[k]|0)!==lvl)return'Le niveau a déjà changé, réessayez.';
  b.s+=up(b,k);b[k]=lvl+1;return''}
 
+/* pixels d’une base coupés de son centre (en sursis) : n = leur nombre, m = ceux qui comptent comme payés dans sa valeur.
+   La liaison est recalculée sur-le-champ : une zone coupée juste avant le prochain cycle de calcul est vue aussi. */
+function coupes(d,id){
+ const b=d.b[id],g=d.g,c=b.y*W+b.x;if(g[c]!==id)return{n:0,m:0};
+ const seen=new Uint8Array(N),Q=[c];seen[c]=1;
+ for(let h=0;h<Q.length;h++)for(const m of nb(Q[h]))if(!seen[m]&&g[m]===id){seen[m]=1;Q.push(m)}
+ let n=0,a=0;for(let j=0;j<N;j++)if(g[j]===id&&!seen[j]){n++;if(d.ac[j]==='1')a++}
+ return{n,m:Math.min(a,paidPx(b))}}
+/* somme rendue à la suppression : les zones coupées sont déduites, exactement comme si elles étaient déjà mortes */
+function scrapGain(d,id){const b=d.b[id];return Math.floor(Math.max(0,worth(b)-coupes(d,id).m*ec(b))*SCRAPREF)}
+
 /* suppression d’une base : ordres annulés (force restituée), SCRAPREF (80 %) de sa valeur récupérable rendu (mise + pixels payés, sans les améliorations),
    puis les pixels disparaissent cycle après cycle (la base, en démantèlement, ne peut plus être attaquée) */
 function scrap(d,o,id){
@@ -401,7 +422,7 @@ function scrap(d,o,id){
  if(b.dm)return'Démantèlement déjà en cours.';
  if(d.att.some(q=>isA(q)&&q.t===id))return'Impossible : cette base est attaquée.';
  d.att=d.att.filter(q=>{if(q.s!==id)return true;d.e[o]=(d.e[o]||0)+Math.floor(q.f);return false});
- d.rf=d.rf||{};d.rf[o]=(d.rf[o]||0)+Math.floor(worth(b)*SCRAPREF);
+ d.rf=d.rf||{};d.rf[o]=(d.rf[o]||0)+scrapGain(d,id);
  b.dm=1;for(const k in d.pc)if(k.split('-').includes(id))delete d.pc[k];for(const k in d.lk)if(k.split('-').includes(id))delete d.lk[k];if(d.mn[o]===id)delete d.mn[o];return''}
 
 /* expansion sur le terrain libre : la base s choisie, le point (x,y) visé, n = force payée.
@@ -552,7 +573,7 @@ function swell(d,g,q,ac){
    comme d.g ; « 0 » = pixel relié (aucun sursis), sinon le caractère de code 48 + r donne le nombre r de cycles restants. Le compte à rebours est celui de
    la ZONE (ensemble de pixels voisins d’une même base, tous coupés du centre), pas du pixel : on retient le plus petit r de la zone, si bien que des pixels
    ajoutés à une zone en sursis ne rallongent jamais son délai, et que deux zones qui se rejoignent gardent le délai le plus court.
-   Une zone qui retrouve le centre (expansion, reprise d’un pixel, nouvelle base posée dessus) est sauvée : son sursis s’efface. Une zone dont le délai est écoulé meurt :
+   Une zone qui retrouve le centre (expansion, reprise d’un pixel) est sauvée : son sursis s’efface. Une zone dont le délai est écoulé meurt :
    ses pixels redeviennent terrain libre et ne sont PAS remboursés ; la valeur de la base baisse du prix payé pour eux (comme pour un retrait),
    dans la limite des pixels payés qu’elle compte encore. Les bases en démantèlement sont ignorées.
    Retourne le nombre de pixels morts par joueur. */
@@ -1092,14 +1113,15 @@ function hud(){
  let head='',body='',cta='',am=null,hint='';
 
  if(k==='own'){
-  const b=B[tgt.id],dying=!!b.dm,hit=G.att.some(q=>isA(q)&&q.t===tgt.id),foes=touching(G,me,tgt.id),nl=linksOf(G,tgt.id).length;
+  const b=B[tgt.id],dying=!!b.dm,hit=G.att.some(q=>isA(q)&&q.t===tgt.id),foes=touching(G,me,tgt.id),nl=linksOf(G,tgt.id).length,
+   rend=dying?0:scrapGain(G,tgt.id),mort=dying?0:coupes(G,tgt.id).n;
   const line=(key,ico,name,col,lv_,cur)=>{const mx=lv_>=LVL,p=up(b,key);
    return`<div class="row"><div class="rh"><span style="color:${col}">${ico} ${name}</span><b>Niv. ${lv_}<small>/${LVL}</small></b><em>×${x1(cur)}${mx?'':' puis ×'+x1(mul(lv_+1))}</em></div>${pips(lv_,col)}
    <button class="up" data-a="${key}"${mx||dying||S.bal<p?' disabled':''}>${mx?'Niveau max':'Améliorer<br>'+f(p)}</button></div>`};
   const del=dying?`<div class="warn">Démantèlement en cours : les pixels disparaissent…</div>`
-   :tgt.del?`<div class="warn">Supprimer définitivement cette base ? Vous récupérez <b>${Math.round(SCRAPREF*100)} %</b> de la valeur de la base : <b>${f(worth(b)*SCRAPREF)}</b> (mise et pixels payés ; les améliorations d’attaque et de défense ne sont pas remboursées). Ses pixels disparaîtront et ses ordres en cours seront annulés (force restituée).</div>
+   :tgt.del?`<div class="warn">Supprimer définitivement cette base ? Vous récupérez <b>${Math.round(SCRAPREF*100)} %</b> de la valeur de la base : <b>${f(rend)}</b> (mise et pixels payés ; les améliorations d’attaque et de défense ne sont pas remboursées).${mort?` <b>Les ${f(mort)} px coupés de la base ne sont pas remboursés.</b>`:''} Ses pixels disparaîtront et ses ordres en cours seront annulés (force restituée).</div>
     <div class="two"><button class="dng" data-a="del2">Oui, supprimer</button><button data-a="del0">Annuler</button></div>`
-   :`<button class="dng" data-a="del1"${hit?' disabled':''}>${I.bin} Supprimer cette base · récupérer ${f(worth(b)*SCRAPREF)}</button>${hit?'<small>Impossible tant que la base est attaquée.</small>':''}`;
+   :`<button class="dng" data-a="del1"${hit?' disabled':''}>${I.bin} Supprimer cette base · récupérer ${f(rend)}</button>${hit?'<small>Impossible tant que la base est attaquée.</small>':''}`;
   head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>${nom(b,tgt.id)}<small>${f(b.s)} investis · ${f(pxc[tgt.id]|0)} px de territoire</small></h3>${xb}</div>`;
   body=`<div class="tiles">
     <button class="tile exp" data-a="go" data-v="grow"${dying?' disabled':''}><span class="tic">${I.exp}</span><b>Étendre</b><small>Choisir une zone sur la carte, sans limite de portée</small></button>
@@ -1672,7 +1694,7 @@ const helpHTML=()=>{
 <li><b>Puissance</b> : multiplie la force d’attaque et de défense de la base.</li>
 <li><b>Coût/pixel</b> : prix d’un pixel de terrain libre quand cette base s’étend ; c’est aussi la référence du prix pour lui prendre ses pixels.</li>
 </ul>
-<p>Conditions : ${MAX} bases maximum par joueur (${IDS.length} sur la carte), au moins <b>${DMIN} cases</b> entre deux bases, et pas à moins de ${FOE} cases d’un territoire ennemi.</p>
+<p>Conditions : ${MAX} bases maximum par joueur (${IDS.length} sur la carte), au moins <b>${DMIN} cases</b> entre deux bases. Le disque de la nouvelle base doit laisser au moins <b>${ECART} pixels libres</b> avec tout territoire, le vôtre comme celui de l’ennemi.</p>
 
 <h3>2. Étendre son territoire</h3>
 <p>Il n’y a <b>aucune limite de portée</b> : vous pouvez vous étendre n’importe où sur le terrain libre, aussi loin que vous voulez de la base choisie, tant qu’aucun territoire ne bloque le chemin.</p>
@@ -1725,13 +1747,13 @@ const helpHTML=()=>{
 <ul>
 <li>Pour atteindre le centre, un assaut ouvre d’abord un chemin à travers le territoire de la base (pixels ordinaires), puis tente de prendre le centre lui-même. Touchez l’emblème de la base (ou « Viser le centre ») pour que l’assaut y file directement.</li>
 <li>Le centre est le seul pixel « fort » de la base : chaque tentative coûte ${Math.round(TCOR*100)} % de sa valeur (hors améliorations), une tentative toutes les ${Math.round(CWAIT*ASLOW*TICK/1000)} s environ. La force minimale d’un assaut sur un centre est de ${CMIN} tentatives.</li>
-<li><b>Pixels coupés de leur base</b> : chaque pixel doit rester relié au centre de sa base par des pixels de cette même base, case voisine après case voisine. Si un assaut (ou un retrait) coupe un morceau de territoire du centre, la zone séparée ne meurt pas aussitôt : elle <b>clignote</b> et affiche un <b>compte à rebours de ${CUTS} secondes</b>. Pendant ce délai, vous pouvez la <b>raccorder</b> au reste de la base (une expansion ou un agrandissement qui comble le passage, la reprise à l’ennemi d’un pixel du passage, ou une nouvelle base posée sur la zone). Une zone raccordée à temps est sauvée. Sinon, <b>tous ses pixels meurent</b> : ils redeviennent terrain libre, <b>sans aucun remboursement</b>, et la valeur de la base baisse du prix payé pour eux. Le délai court pour la zone entière (y ajouter des pixels ne le prolonge pas) et ne s’écoule que lorsque le jeu tourne. Pendant le délai, la zone reste un territoire ordinaire : l’ennemi peut l’attaquer, et elle ne peut pas être retirée (pas de remboursement). Un territoire étiré (un long chemin d’expansion, par exemple) se coupe donc en un seul pixel. Le propriétaire est prévenu par un message au moment de la coupure, puis à la mort de la zone.</li>
+<li><b>Pixels coupés de leur base</b> : chaque pixel doit rester relié au centre de sa base par des pixels de cette même base, case voisine après case voisine. Si un assaut (ou un retrait) coupe un morceau de territoire du centre, la zone séparée ne meurt pas aussitôt : elle <b>clignote</b> et affiche un <b>compte à rebours de ${CUTS} secondes</b>. Pendant ce délai, vous pouvez la <b>raccorder</b> au reste de la base (une expansion ou un agrandissement qui comble le passage, la reprise à l’ennemi d’un pixel du passage). Une zone raccordée à temps est sauvée. Sinon, <b>tous ses pixels meurent</b> : ils redeviennent terrain libre, <b>sans aucun remboursement</b>, et la valeur de la base baisse du prix payé pour eux. Le délai court pour la zone entière (y ajouter des pixels ne le prolonge pas) et ne s’écoule que lorsque le jeu tourne. Pendant le délai, la zone reste un territoire ordinaire : l’ennemi peut l’attaquer, et elle ne peut pas être retirée (pas de remboursement). Un territoire étiré (un long chemin d’expansion, par exemple) se coupe donc en un seul pixel. Le propriétaire est prévenu par un message au moment de la coupure, puis à la mort de la zone.</li>
 </ul>
 
 <h3>8. Supprimer une base</h3>
 <p>Dans le menu d’une de vos bases, « Supprimer cette base » (avec confirmation) lance un <b>démantèlement</b> : les pixels disparaissent progressivement, de l’extérieur vers le centre, puis la base s’efface. Le terrain redevient libre.</p>
 <ul>
-<li><b>Remboursement de ${Math.round(SCRAPREF*100)} %</b> de la valeur récupérable de la base : mise et pixels payés. Les améliorations d’attaque et de défense ne sont pas remboursées. Le montant exact est écrit sur le bouton « Supprimer ». La somme est créditée tout de suite.</li>
+<li><b>Remboursement de ${Math.round(SCRAPREF*100)} %</b> de la valeur récupérable de la base : mise et pixels payés. Les améliorations d’attaque et de défense ne sont pas remboursées. Les zones coupées de la base et encore en sursis ne sont pas remboursées. Le montant exact est écrit sur le bouton « Supprimer ». La somme est créditée tout de suite.</li>
 <li>Les assauts et expansions lancés depuis cette base sont annulés et leur force vous est rendue.</li>
 <li>Impossible tant que la base est attaquée. Une base en démantèlement ne peut plus ni agir ni être attaquée.</li>
 <li>Cela libère un emplacement (limite de ${MAX} bases) et de la place pour reconstruire ailleurs.</li>
@@ -1818,7 +1840,7 @@ const helpHTML=()=>{
 
 <h3>Récapitulatif des limites</h3>
 <ul>
-<li>${MAX} bases par joueur, ${DMIN} cases minimum entre deux bases, mise minimale ${f(MIN)}.</li>
+<li>${MAX} bases par joueur, ${DMIN} cases minimum entre deux bases, ${ECART} pixels libres entre une nouvelle base et tout territoire, mise minimale ${f(MIN)}.</li>
 <li>${MAXQ} assauts et ${MAXQ} expansions simultanés (expansions ciblées et agrandissements confondus).</li>
 <li>Aucune limite de distance pour s’étendre, mais le chemin doit être libre.</li>
 <li>${MAXLK} liens au maximum par base.</li>
