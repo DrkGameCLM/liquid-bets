@@ -8,8 +8,8 @@
    · pixel libre = i ÷ 250 (le prix d’un pixel est proportionnel à la mise) ;
    · attaque et défense : multiplicateur ×1 → ×4 sur 10 niveaux ; le niveau n → n+1 coûte i × 8 % × 1,6^(n−1)
      (la défense coûte 15 % de moins) : coûts proportionnels à la mise, premiers niveaux bon marché, derniers niveaux chers ;
-   · valeur d’une base = mise + améliorations + pixels payés : elle fixe le prix du centre. Sa part « récupérable » (améliorations comptées à 60 %,
-     les 40 % restants sont une dépense définitive) est celle qui est rendue à la suppression (80 %) et dont l’ennemi gagne la moitié à sa chute.
+   · valeur d’une base = mise + améliorations + pixels payés : elle fixe le prix du centre. Sa part « récupérable » (les améliorations n’y comptent pas :
+     c’est une dépense définitive) est celle qui est rendue à la suppression (80 %) et dont l’ennemi gagne la moitié à sa chute.
    Résultat : détruire une base à chances égales coûte ≈ 0,5 × sa valeur pour 0,5 × de gain (seuil de rentabilité à 50 %) ; l’assaut ne devient rentable
    qu’avec un avantage (niveaux, puissance), et ces niveaux sont de vraies dépenses pour les deux camps. Les mêmes proportions valent de 1 000 à plusieurs milliards.
 
@@ -50,7 +50,7 @@
    · Lien : deux de mes bases peuvent être reliées (coût selon l’argent investi et le nombre de pixels de chacune des deux bases ; 3 liaisons au plus par base, rompues sans remboursement).
      Si l’une tombe (centre pris), chaque base qui lui était reliée reçoit en pixels libres autour de son territoire le quart du territoire que la base tombée tenait encore ;
      ces pixels s’ajoutent à sa valeur comme des pixels achetés (au plus le quart de la valeur de la base tombée).
-   · Une base peut être supprimée : 80 % de sa valeur récupérable (mise + pixels payés + 60 % des améliorations) est rendu, et ses pixels disparaissent progressivement, de l’extérieur vers le centre.
+   · Une base peut être supprimée : 80 % de sa valeur récupérable (mise + pixels payés, sans les améliorations) est rendu, et ses pixels disparaissent progressivement, de l’extérieur vers le centre.
    · Pixels coupés : un pixel doit rester relié au centre de sa base par des pixels de la même base. Une zone séparée (par un assaut ou un retrait) ne meurt plus aussitôt :
      elle a CUTS = 30 secondes pour être raccordée (expansion, reprise du passage à l’ennemi…), sinon ses pixels meurent sans remboursement ;
      la valeur de la base baisse alors du prix payé pour eux. Pendant le délai, la zone reste un territoire ordinaire (elle peut être attaquée, elle sert de point d’appui).
@@ -81,7 +81,6 @@ MM=4,        // multiplicateur maximal d’attaque / de défense (niveau 10)
 UP0=.08,     // passer du niveau 1 au niveau 2 coûte 8 % de la mise de la base…
 UPG=1.6,     // …puis chaque niveau coûte 1,6 fois le précédent
 UDEF=.85,    // la défense coûte 15 % de moins que l’attaque
-UPS=.4,      // part du prix d’un niveau (attaque ou défense) qui est une dépense DÉFINITIVE : elle compte dans le prix du centre, mais n’est jamais rendue ni gagnée par l’ennemi
 SCRAPREF=.8, // une base supprimée rend SCRAPREF (80 %) de sa valeur récupérable
 LIFE=960,    // durée maximale d’un ordre, en cycles de calcul
 VASS=3,      // assaut : tentatives de base par cycle (plus petit = combats plus longs)
@@ -385,7 +384,7 @@ function upgrade(d,o,id,k,lvl){
  if((b[k]|0)!==lvl)return'Le niveau a déjà changé, réessayez.';
  b.s+=up(b,k);b[k]=lvl+1;return''}
 
-/* suppression d’une base : ordres annulés (force restituée), SCRAPREF (80 %) de sa valeur récupérable rendu (mise + pixels payés + part récupérable des améliorations),
+/* suppression d’une base : ordres annulés (force restituée), SCRAPREF (80 %) de sa valeur récupérable rendu (mise + pixels payés, sans les améliorations),
    puis les pixels disparaissent cycle après cycle (la base, en démantèlement, ne peut plus être attaquée) */
 function scrap(d,o,id){
  const b=d.b[id];if(!b||b.o!==o)return'Base introuvable.';
@@ -696,10 +695,9 @@ function linkSet(d,o,a,b,op,n){
    chez l’ennemi pour les « revendre » au prix de la base attaquante serait une machine à argent. La valeur de la base baisse du prix payé pour ces pixels
    (les 20 % non remboursés sont perdus) : elle ne sera donc pas remboursée une seconde fois à la suppression de la base. */
 const upSpent=b=>{let t=0;for(const k of['a','d'])for(let l=0;l<(b[k]|0);l++)t+=up({i:b.i,[k]:l},k);return t},
-/* valeur récupérable : la valeur de la base (b.s : mise + améliorations + pixels payés) moins la part définitivement dépensée des niveaux.
+/* valeur récupérable : la valeur de la base (b.s : mise + améliorations + pixels payés) moins TOUT ce qui a été dépensé en niveaux d’attaque et de défense.
    C’est elle que la suppression rembourse (× SCRAPREF) et dont l’ennemi gagne la moitié ; b.s, elle, continue de fixer le prix du centre. */
-sunk=b=>UPS*upSpent(b),
-worth=b=>Math.max(0,Math.floor((b.s||b.i||0)-sunk(b))),
+worth=b=>Math.max(0,Math.floor((b.s||b.i||0)-upSpent(b))),
 paidPx=b=>Math.max(0,Math.round(((b.s||b.i)-b.i-upSpent(b))/ec(b))),            // pixels payés encore comptés dans la valeur de la base
 trimRefund=(b,k)=>{const m=Math.min(k,paidPx(b));return{m,gain:Math.round(m*ec(b)*RMREF*10)/10}};   // k pixels retirés : m remboursés (80 % du prix, centimes compris)
 function trim(d,o,id,list,out){
@@ -1088,7 +1086,7 @@ function hud(){
    return`<div class="row"><div class="rh"><span style="color:${col}">${ico} ${name}</span><b>Niv. ${lv_}<small>/${LVL}</small></b><em>×${x1(cur)}${mx?'':' puis ×'+x1(mul(lv_+1))}</em></div>${pips(lv_,col)}
    <button class="up" data-a="${key}"${mx||dying||S.bal<p?' disabled':''}>${mx?'Niveau max':'Améliorer<br>'+f(p)}</button></div>`};
   const del=dying?`<div class="warn">Démantèlement en cours : les pixels disparaissent…</div>`
-   :tgt.del?`<div class="warn">Supprimer définitivement cette base ? Vous récupérez <b>${Math.round(SCRAPREF*100)} %</b> de la valeur de la base : <b>${f(worth(b)*SCRAPREF)}</b> (mise, pixels payés et ${Math.round((1-UPS)*100)} % du prix des améliorations). Ses pixels disparaîtront et ses ordres en cours seront annulés (force restituée).</div>
+   :tgt.del?`<div class="warn">Supprimer définitivement cette base ? Vous récupérez <b>${Math.round(SCRAPREF*100)} %</b> de la valeur de la base : <b>${f(worth(b)*SCRAPREF)}</b> (mise et pixels payés ; les améliorations d’attaque et de défense ne sont pas remboursées). Ses pixels disparaîtront et ses ordres en cours seront annulés (force restituée).</div>
     <div class="two"><button class="dng" data-a="del2">Oui, supprimer</button><button data-a="del0">Annuler</button></div>`
    :`<button class="dng" data-a="del1"${hit?' disabled':''}>${I.bin} Supprimer cette base · récupérer ${f(worth(b)*SCRAPREF)}</button>${hit?'<small>Impossible tant que la base est attaquée.</small>':''}`;
   head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>${nom(b,tgt.id)}<small>${f(b.s)} investis · ${f(pxc[tgt.id]|0)} px de territoire</small></h3>${xb}</div>`;
@@ -1695,7 +1693,7 @@ const helpHTML=()=>{
 <li>L’assaut avance <b>un pixel à la fois</b> et <b>uniquement vers le point touché</b> : un chemin à travers le territoire ennemi, puis la zone autour du point. Visez donc l’endroit à conquérir. Pour <b>détruire</b> une base, visez son <b>centre exact</b> : touchez son emblème (ou « Viser le centre »).</li>
 <li>Chaque tentative consomme de la force, que l’on réussisse ou non (en cas d’échec la même case est retentée). Un pixel ordinaire coûte ${KP} fois le coût/pixel de la base visée. Le <b>centre</b> de la base coûte beaucoup plus (le menu l’indique) : ${Math.round(TCOR*100)} % de la valeur de la base par tentative, et il se prend ${CSLOW} fois plus lentement.</li>
 <li>Une tentative réussit avec la probabilité <b>r / (1 + r)</b>, où <b>r = (attaque × puissance de la base attaquante) ÷ (défense × puissance de la base visée)</b>. À forces égales, c’est une chance sur deux.</li>
-<li>Faire tomber une base à chances égales coûte environ ${x1(2*TCOR)} fois sa valeur et ne rapporte que la moitié : un assaut n’est rentable qu’à partir de ${Math.round(2*TCOR*100)} % de chances par pixel (un peu plus si la cible a acheté des niveaux), grâce à vos niveaux ou à votre puissance. Les mêmes proportions valent de 1 000 à plusieurs milliards.</li>
+<li>Faire tomber une base à chances égales coûte environ ${x1(2*TCOR)} fois sa valeur et ne rapporte que la moitié : un assaut n’est rentable qu’à partir de ${Math.round(2*TCOR*100)} % de chances par pixel (plus si la cible a acheté des niveaux : ils renchérissent son centre sans augmenter votre gain), grâce à vos niveaux ou à votre puissance. Les mêmes proportions valent de 1 000 à plusieurs milliards.</li>
 <li>Les pixels capturés deviennent des pixels de la base attaquante. L’assaut s’arrête dès que le centre est pris (la base tombe).</li>
 <li>${MAXQ} assauts maximum en même temps. Le reste de la force est rendu à la fin ou au rappel de l’assaut.</li>
 </ul>
@@ -1706,11 +1704,11 @@ const helpHTML=()=>{
 <ul>
 <li>Monter une piste au niveau ${LVL} coûte <b>${x1(tot*100)} %</b> de la mise (attaque) ou ${x1(tot*UDEF*100)} % (défense). Les premiers niveaux sont très rentables ; au-delà du niveau 7, la même somme investie dans une base plus grosse rapporterait davantage : les derniers niveaux sont réservés aux bases de première ligne.</li>
 <li>Attaque et défense de niveaux égaux s’annulent : ce sont la mise et les niveaux relatifs qui font la différence. À niveaux égaux, une base dix fois plus investie gagne ${Math.round(100*10**.3/(1+10**.3))} % des tentatives.</li>
-<li>Chaque amélioration augmente la <b>valeur</b> de la base : le centre devient plus cher à prendre. Mais ${Math.round(UPS*100)} % du prix d’un niveau est une <b>dépense définitive</b> : elle n’est jamais rendue à la suppression et l’ennemi ne la touche pas s’il détruit la base. Seuls ${Math.round((1-UPS)*100)} % s’ajoutent à la valeur récupérable. Attaque et défense sont donc de vraies dépenses, pas un simple dépôt.</li>
+<li>Chaque amélioration augmente la <b>valeur</b> de la base : le centre devient plus cher à prendre. Mais le prix d’un niveau est une <b>dépense définitive</b> : il n’est jamais rendu à la suppression et ne rapporte rien à l’ennemi qui détruit la base.</li>
 </ul>
 
 <h3>7. La chute d’une base</h3>
-<p>Une base tombe quand un pixel ennemi s’empare de son <b>centre exact</b> : le pixel où elle a été posée. Tenir son disque de départ, ou une grande partie de son territoire, ne suffit pas : tant que le centre résiste, la base tient. Elle disparaît alors et l’attaquant gagne <b>la moitié de sa valeur récupérable</b> : mise, pixels payés et ${Math.round((1-UPS)*100)} % du prix des améliorations. La base qui a pris le centre <b>annexe aussi ${Math.round(ANX*100)} % des pixels restants</b>, les plus proches de son territoire ; les autres redeviennent libres. Les pixels annexés sont des <b>pixels nuls</b> : gratuits, <b>sans aucune valeur</b>, ils ne rapportent rien au retrait ni à la suppression. Le bouton « Voir mes pixels nuls » du menu les affiche en jaune-vert. Les ordres qui la concernaient sont annulés et leur force est rendue.</p>
+<p>Une base tombe quand un pixel ennemi s’empare de son <b>centre exact</b> : le pixel où elle a été posée. Tenir son disque de départ, ou une grande partie de son territoire, ne suffit pas : tant que le centre résiste, la base tient. Elle disparaît alors et l’attaquant gagne <b>la moitié de sa valeur récupérable</b> : mise et pixels payés, sans les améliorations d’attaque et de défense. La base qui a pris le centre <b>annexe aussi ${Math.round(ANX*100)} % des pixels restants</b>, les plus proches de son territoire ; les autres redeviennent libres. Les pixels annexés sont des <b>pixels nuls</b> : gratuits, <b>sans aucune valeur</b>, ils ne rapportent rien au retrait ni à la suppression. Le bouton « Voir mes pixels nuls » du menu les affiche en jaune-vert. Les ordres qui la concernaient sont annulés et leur force est rendue.</p>
 <ul>
 <li>Pour atteindre le centre, un assaut ouvre d’abord un chemin à travers le territoire de la base (pixels ordinaires), puis tente de prendre le centre lui-même. Touchez l’emblème de la base (ou « Viser le centre ») pour que l’assaut y file directement.</li>
 <li>Le centre est le seul pixel « fort » de la base : chaque tentative coûte ${Math.round(TCOR*100)} % de sa valeur et demande ${CSLOW} fois plus d’effort. La force minimale d’un assaut sur un centre est de ${CMIN} tentatives.</li>
@@ -1720,7 +1718,7 @@ const helpHTML=()=>{
 <h3>8. Supprimer une base</h3>
 <p>Dans le menu d’une de vos bases, « Supprimer cette base » (avec confirmation) lance un <b>démantèlement</b> : les pixels disparaissent progressivement, de l’extérieur vers le centre, puis la base s’efface. Le terrain redevient libre.</p>
 <ul>
-<li><b>Remboursement de ${Math.round(SCRAPREF*100)} %</b> de la valeur récupérable de la base : mise, pixels payés et ${Math.round((1-UPS)*100)} % du prix des améliorations (les ${Math.round(UPS*100)} % restants sont une dépense définitive). Le montant exact est écrit sur le bouton « Supprimer ». La somme est créditée tout de suite.</li>
+<li><b>Remboursement de ${Math.round(SCRAPREF*100)} %</b> de la valeur récupérable de la base : mise et pixels payés. Les améliorations d’attaque et de défense ne sont pas remboursées. Le montant exact est écrit sur le bouton « Supprimer ». La somme est créditée tout de suite.</li>
 <li>Les assauts et expansions lancés depuis cette base sont annulés et leur force vous est rendue.</li>
 <li>Impossible tant que la base est attaquée. Une base en démantèlement ne peut plus ni agir ni être attaquée.</li>
 <li>Cela libère un emplacement (limite de ${MAX} bases) et de la place pour reconstruire ailleurs.</li>
