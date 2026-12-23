@@ -995,7 +995,15 @@ const ref=()=>DB.doc('empire/partie');
 const amt=()=>Math.floor(+$('#am').value)||0;
 const msg=(t,k)=>{const e=$('#toast');e.textContent=t||'';e.className=t?'on '+(k||''):'';clearTimeout(mt);if(t)mt=setTimeout(()=>msg(''),4500)};
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
-const pay=n=>{S.bal-=n;S.max=Math.max(S.max,S.bal);save();render()};
+/* Chaque paiement ou gain porte un numéro : si le compte est rechargé depuis le serveur avant de l’avoir reçu, il est réappliqué, une seule fois */
+const opsCle=()=>'emp-ops@'+ME,
+ opsLire=()=>{try{return JSON.parse(localStorage.getItem(opsCle()))||[]}catch(e){return[]}},
+ opsEcrire=a=>{try{localStorage.setItem(opsCle(),JSON.stringify(a.slice(-100)))}catch(e){}},
+ opsAppliquer=p=>{S.bal-=p.n;S.max=Math.max(S.max,S.bal);S.ops=[...(S.ops||[]),p.id].slice(-200);save();p.ts=S.ts;render()};
+const pay=n=>{const p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),n};opsAppliquer(p);opsEcrire([...opsLire(),p])};
+setInterval(()=>{if(!ready())return;const a=opsLire();if(!a.length)return;
+ opsEcrire(a.filter(p=>{if(!(S.ops||[]).includes(p.id)){opsAppliquer(p);return true}
+  return !(S.base>=p.ts)}))},1000); /* retiré de la liste une fois confirmé en ligne */
 /* Toute modification passe par une transaction : aucun conflit entre les deux joueurs */
 /* une page restée sur une ancienne version du jeu ne doit plus rien écrire : elle effacerait la partie */
 let vieux=0;
