@@ -120,7 +120,7 @@ tier=n=>Math.min(4,Math.floor((lv(n)-1)/1.25)),
 rb=n=>2+2.4*Math.min(6,Math.log10(xm(n)))/6,   // rayon du disque de départ : 2 cases (1 000) → 4,4 cases (1 milliard)
 gw=()=>1,                        // vitesse (pixels par cycle) : ×10 de mise = ×1,26
 pw=()=>1,                        // puissance : ×10 de mise = ×2
-ec=()=>1,    // prix d’un pixel de terrain libre : proportionnel à la mise
+ec=b=>Math.max(1,Math.ceil((b.t|0)/QPX)),   // prix d’un pixel en soldats : 1 pour 250 soldats présents dans la base
 aL=b=>(b.a|0)+1,dL=b=>(b.d|0)+1,          // niveaux 1..10 (stockés 0..9)
 mul=l=>1+(MM-1)*(l-1)/(LVL-1),ATK=b=>mul(aL(b)),DEF=b=>mul(dL(b)),
 up=(b,k)=>Math.ceil(50*UPG**(b[k]|0)),
@@ -148,7 +148,7 @@ minF=()=>10,
 /* assaut automatique : force minimale = FMIN tentatives sur un pixel ordinaire de la base visée (le centre n’est tenté que si la force le permet) */
 minA=()=>10,
 /* renforcement : prix de k pixels dans la base b, et nombre de pixels renforcés que la base id tient encore */
-fortCost=(b,k)=>k*Math.max(1,Math.ceil(ec(b)*RFC)),
+fortCost=(b,k)=>k*ec(b),   // renforcer un pixel = le même prix qu’en créer un
 rnOf=(d,id)=>{let n=0;const R=d.rn||'';for(let i=R.indexOf('1');i>=0;i=R.indexOf('1',i+1))if(d.g[i]===id)n++;return n},
 /* nombre de pixels NULS (annexés, sans aucune valeur) que la base id tient */
 nlOf=(d,id)=>{let n=0;const L=d.nl||'';for(let i=L.indexOf('1');i>=0;i=L.indexOf('1',i+1))if(d.g[i]===id)n++;return n},
@@ -390,7 +390,7 @@ function expandErr(d,o,s,x,y,n){
  return''}
 function expand(d,o,c,s,x,y,n){
  const e=expandErr(d,o,s,x,y,n);if(e)return e;
- d.att.push({u:Math.random().toString(36).slice(2,8),o,c,k:'g',t:'',s,x,y,f:n,m:n,z:0,n:0});return''}
+ d.att.push({u:Math.random().toString(36).slice(2,8),o,c,k:'g',t:'',s,x,y,e:ec(b),f:n,m:n,z:0,n:0});return''}
 
 /* agrandissement : la base s grandit tout autour d’elle. Le prix est celui des pixels réellement ajoutés :
    (pixels du pourtour) × (coût/pixel de la base) → il croît avec la taille du territoire ET avec la mise de la base. */
@@ -406,7 +406,7 @@ function ringErr(d,o,s,n,P){
 function enlarge(d,o,c,s,n){
  const e=ringErr(d,o,s,n);if(e)return e;
  const b=d.b[s];   /* x,y : la base elle-même (l’ordre n’a pas de point visé) */
- d.att.push({u:Math.random().toString(36).slice(2,8),o,c,k:'r',t:'',s,x:b.x,y:b.y,f:n,m:n,z:0,n:0});return''}
+ d.att.push({u:Math.random().toString(36).slice(2,8),o,c,k:'r',t:'',s,x:b.x,y:b.y,e:ec(b),f:n,m:n,z:0,n:0});return''}
 
 /* assaut : la base s (obligatoirement choisie) attaque la base du pixel (x,y) */
 function assaultErr(d,o,s,x,y,n){
@@ -486,7 +486,7 @@ function sweep(d,g,q,rn,cu,nl,ac){
    La vitesse dépend de la mise de la base. */
 function spread(d,g,q,ac){
  const b=d.b[q.s];if(!b||b.dm)return false;
- const e=ec(b),ok=j=>g[j]==='.',fr=front(g,q,ok,null,true);
+ const e=q.e||ec(b),ok=j=>g[j]==='.',fr=front(g,q,ok,null,true);
  if(!fr.F.length)return++q.z<3;
  q.z=0;
  q.w=(q.w||0)+VIT;
@@ -504,7 +504,7 @@ function spread(d,g,q,ac){
    qu’il n’y a plus de terrain libre accessible ; le reste est rendu. */
 function swell(d,g,q,ac){
  const b=d.b[q.s];if(!b||b.dm)return false;
- const e=ec(b),P=ringPlan(g,q.s);
+ const e=q.e||ec(b),P=ringPlan(g,q.s);
  if(!P.cells.length)return false;
  q.w=(q.w||0)+VIT;
  for(const j of P.cells){
@@ -1124,7 +1124,7 @@ function hud(){
    ${ownIds.length>1?`<div class="sec"><span class="lab">Base qui s’étend</span><div class="picks">${ownIds.map(id=>{const p=pathLen(G,id,tgt.x,tgt.y);
      return pickb(id,tgt.src===id,'src',p<Infinity?'chemin '+p+' px':'bloqué',p===Infinity)}).join('')}</div></div>`:''}
    <small>Le chemin contourne les montagnes et l’eau en passant par les cols et les gués.</small>
-   <small>Le territoire avance <b>un pixel à la fois</b> depuis la base jusqu’au point choisi, puis remplit la zone autour de lui (rayon ≈ ${x1(Math.sqrt(zone/Math.PI))} cases). Chaque pixel coûte <b>1 soldat</b> ; ce qui n’est pas utilisé vous est rendu.</small>`;
+   <small>Le territoire avance <b>un pixel à la fois</b> depuis la base jusqu’au point choisi, puis remplit la zone autour de lui (rayon ≈ ${x1(Math.sqrt(zone/Math.PI))} cases). Chaque pixel coûte <b>${f(e_)} soldat${e_>1?'s':''}</b> ; ce qui n’est pas utilisé vous est rendu.</small>`;
   am={lab:'Soldats utilisés',chips:pl<Infinity?chipsHTML([...[10,25,60,150].map(z=>['≈ '+z+' px',Math.ceil((pl+z)*e_)]),['Max','max']]):chipsHTML([['Max','max']])};
   cta=`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go" data-a="exp"${err?' disabled':''}>Étendre avec ${f(n)} soldats</button>`;
   hint='Zone choisie · touchez ailleurs pour la déplacer';
@@ -1138,7 +1138,7 @@ function hud(){
   body=`${steps(['Base','Soldats'],1)}
    <div class="kv"><div><small>Couches</small><b>≈ ${x1(lay)}</b></div><div><small>Pixels gagnés</small><b>≈ ${f(px)}</b></div><div><small>1ʳᵉ couche</small><b>${has?f(mn):'—'}</b></div></div>
    ${ownIds.length>1?`<div class="sec"><span class="lab">Base qui s’agrandit</span><div class="picks">${ownIds.map(id=>pickb(id,tgt.src===id,'src',ringInfo(id),!ringView(id).cells.length)).join('')}</div></div>`:''}
-   <small>Le territoire grandit <b>tout autour</b> de la base, une <b>couche</b> (1 case d’épaisseur) après l’autre, pixel par pixel. Chaque pixel coûte <b>1 soldat</b>, comme une expansion. Une couche touche tout le pourtour : elle coûte donc ${has?'<b>'+f(P.cum[1])+' px</b> aujourd’hui':'autant de pixels que le pourtour'} et <b>plus le territoire est grand, plus chaque couche coûte cher</b> (la suivante : ${P.cum[2]?f(P.cum[2]-P.cum[1])+' px':'—'}). Les territoires voisins, les montagnes et l’eau sont contournés ; ce qui n’est pas utilisé vous est rendu.</small>`;
+   <small>Le territoire grandit <b>tout autour</b> de la base, une <b>couche</b> (1 case d’épaisseur) après l’autre, pixel par pixel. Chaque pixel coûte <b>${f(e_)} soldat${e_>1?'s':''}</b>, comme une expansion. Une couche touche tout le pourtour : elle coûte donc ${has?'<b>'+f(P.cum[1])+' px</b> aujourd’hui':'autant de pixels que le pourtour'} et <b>plus le territoire est grand, plus chaque couche coûte cher</b> (la suivante : ${P.cum[2]?f(P.cum[2]-P.cum[1])+' px':'—'}). Les territoires voisins, les montagnes et l’eau sont contournés ; ce qui n’est pas utilisé vous est rendu.</small>`;
   am={lab:'Soldats utilisés',chips:has?chipsHTML([...[1,2,3,5,10].filter(z=>z<P.cum.length).map(z=>['+'+z+' couche'+(z>1?'s':''),Math.ceil(P.cum[z]*e_)]),['Max','max']]):chipsHTML([['Max','max']])};
   cta=`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go" data-a="rng"${err?' disabled':''}>Agrandir avec ${f(n)} soldats</button>`;
   hint='Agrandissement autour de la base · réglez le montant';
@@ -1174,8 +1174,8 @@ function hud(){
    <div class="sec"><span class="lab">Périmètre en un toucher</span><div class="chips"><button data-a="perim" data-v="contour">Tout le contour</button><button data-a="perim" data-v="front">Côté ennemi</button><button class="${tgt.brush===-1?'on':''}" data-a="brush" data-v="-1">◯ Cercle au choix</button></div>
     <small>${tgt.brush===-1?'Touchez la carte : le cercle autour du centre qui passe par ce point est sélectionné. Touchez plusieurs distances pour l’épaissir.':'Tout le bord du territoire, ou seulement la partie proche de l’ennemi.'}</small></div>
    <div class="kv"><div><small>Sélection</small><b>${f(kk)} px</b></div><div><small>Prix / pixel</small><b>${f(unit)}</b></div><div><small>Coût total</small><b>${f(cost)}</b></div></div>
-   <small>Cette base compte déjà <b>${f(have)}</b> pixel${have>1?'s':''} renforcé${have>1?'s':''}. Renforcer un pixel coûte 1 soldat ; il n’est <b>pas remboursé</b> (ni si le pixel est retiré ou conquis, ni à la suppression de la base). Un pixel pris par l’ennemi perd son renforcement. Les pixels renforcés sont visibles des deux camps (petit point clair).</small>`;
-  cta=`${err?`<div class="warn">${err}</div>`:''}<button class="go" data-a="fortgo"${kk&&!err?'':' disabled'}>${kk?'Renforcer '+f(kk)+' pixel'+(kk>1?'s':'')+' · '+f(cost):'Touchez des pixels de la base'}</button>`;
+   <small>Cette base compte déjà <b>${f(have)}</b> pixel${have>1?'s':''} renforcé${have>1?'s':''}. Renforcer un pixel coûte le même prix qu’en créer un ; il n’est <b>pas remboursé</b> (ni si le pixel est retiré ou conquis, ni à la suppression de la base). Un pixel pris par l’ennemi perd son renforcement. Les pixels renforcés sont visibles des deux camps (petit point clair).</small>`;
+  cta=`${err?`<div class="warn">${err}</div>`:''}<button class="go" data-a="fortgo"${kk&&!err?'':' disabled'}>${kk?'Renforcer '+f(kk)+' pixel'+(kk>1?'s':'')+' · '+f(cost)+' soldat'+(cost>1?'s':''):'Touchez des pixels de la base'}</button>`;
   hint='Touchez les pixels à renforcer · '+f(kk)+' choisi'+(kk>1?'s':'');
  }else if(k==='add'){
   const b=B[tgt.src],kk=tgt.sel.size,cost=addCost(b,[...tgt.sel]),err=kk&&cost>(b.t|0)?NOSOL:'';
@@ -1185,7 +1185,7 @@ function hud(){
    <div class="kv"><div><small>Pixels choisis</small><b>${f(kk)}</b></div><div><small>Prix / pixel</small><b>${f(ec(b))}</b></div><div><small>Total</small><b>${f(cost)}</b></div></div>
    <small>Les pixels apparaissent dès le paiement.</small>
    ${kk?'<div class="chips"><button data-a="tclr">Tout désélectionner</button></div>':''}`;
-  cta=`${err?`<div class="warn">${err}</div>`:''}<button class="go" data-a="addgo"${kk&&!err?'':' disabled'}>${kk?'Créer '+f(kk)+' pixel'+(kk>1?'s':'')+' · '+f(cost):'Touchez une case éclairée'}</button>`;
+  cta=`${err?`<div class="warn">${err}</div>`:''}<button class="go" data-a="addgo"${kk&&!err?'':' disabled'}>${kk?'Créer '+f(kk)+' pixel'+(kk>1?'s':'')+' · '+f(cost)+' soldat'+(cost>1?'s':''):'Touchez une case éclairée'}</button>`;
   hint='Un toucher = un pixel · '+f(kk)+' choisi'+(kk>1?'s':'');
  }else if(k==='trim'){
   const b=B[tgt.src],kk=tgt.sel.size,rf=trimRefund(b,[...tgt.sel].filter(j=>G.ac[j]==='1').length),paid=paidPx(b),hit=G.att.some(q=>isA(q)&&q.t===tgt.src),err=hit?'Impossible tant que cette base est attaquée.':'';
@@ -1582,7 +1582,7 @@ $('#am').oninput=()=>hud();
 
 /* ═════════ PAGE D’AIDE ═════════ */
 const helpHTML=()=>`<h3>Les soldats</h3><p>L’argent ne sert qu’à <b>recruter des soldats</b> (${SOL} par soldat). Chaque base a sa garnison, affichée sur la carte. Vous pouvez en ajouter ou en retirer à volonté (pas de retrait sous attaque).</p>
-<h3>Ce que coûtent les actions, en soldats</h3><ul><li>Construire : au moins ${TMIN} soldats, qui forment la garnison.</li><li>Étendre, agrandir, créer des pixels : 1 soldat par pixel.</li><li>Renforcer : 1 soldat par pixel. Liens et niveaux d’attaque ou de défense : en soldats de la base.</li></ul>
+<h3>Ce que coûtent les actions, en soldats</h3><ul><li>Construire : au moins ${TMIN} soldats, qui forment la garnison.</li><li>Étendre, agrandir, créer ou renforcer un pixel : le même prix, 1 soldat pour ${QPX} soldats présents dans la base (au moins 1).</li><li> Liens et niveaux d’attaque ou de défense : en soldats de la base.</li></ul>
 <h3>Combats</h3><p>Vos pixels avancent toujours à la même vitesse. La base visée <b>se défend automatiquement</b> : plus sa garnison est grande face aux soldats envoyés, plus chaque pixel vous en coûte. Un pixel renforcé demande deux fois plus de temps et de soldats. Le <b>centre</b> ne tombe que garnison à zéro. Vous pouvez <b>arrêter une attaque</b> à tout moment ; elle s’arrête aussi d’elle-même quand il n’y a plus rien à prendre, et les survivants rentrent.</p>`;
 $('#hb').innerHTML=helpHTML();
 const showHelp=on=>{$('#help').hidden=!on;if(on)$('#hb').scrollTop=0};
