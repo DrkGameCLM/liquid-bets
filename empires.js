@@ -13,7 +13,6 @@ QPX=250,     // prix d’un pixel de terrain libre = mise de la base ÷ QPX (250
 KP=1.2,      // une tentative sur un pixel ordinaire coûte KP × le prix du pixel de la base visée
 TCOR=.5,    // une tentative sur le CENTRE d’une base coûte TCOR × sa valeur (valeur hors améliorations ; à chances égales : 2 tentatives, soit ≈ la valeur, pour un gain de la moitié)
 FMIN=12,     // force minimale d’un assaut = FMIN tentatives sur la cible
-CWAIT=1,     // le centre ne reçoit une tentative qu’après CWAIT cycles d’effort (≈ 11 s entre deux) : le défenseur a le temps de réagir
 CMIN=3,      // force minimale d’un assaut visant un centre = CMIN tentatives sur ce centre
 NANG=5,      // niveaux de colère : 0 = entente pacifique … 4 = hostilité maximale (purement visuel)
 MM=4,        // multiplicateur maximal d’attaque / de défense (niveau 10)
@@ -22,11 +21,8 @@ UPG=1.6,     // …puis chaque niveau coûte 1,6 fois le précédent
 UDEF=1,    // la défense et l’attaque coûtent le même prix
 SCRAPREF=.8, // une base supprimée rend SCRAPREF (80 %) de sa valeur récupérable
 LIFE=960,    // durée maximale d’un ordre, en cycles de calcul
-VASS=3,      // assaut : tentatives de base par cycle (plus petit = combats plus longs)
-VASB=7,      // assaut : bonus maximal de tentatives pour une grosse somme engagée
 ASLOW=2.5,   // tout ce qui avance pixel par pixel (assauts, expansions, agrandissements, démantèlement) est ASLOW fois plus lent
-VEXP=5,      // expansion et agrandissement : pixels de base par cycle
-VEXB=9,      // expansion et agrandissement : bonus maximal pour une grosse somme
+VIT=4,       // pixels par cycle : la même vitesse pour tous les ordres (un pixel renforcé demande le double)
 TICK=1500,   // durée d’un cycle de calcul (ms) : c’est le réglage global de la vitesse des pixels
 CUTS=30,     // délai (secondes de jeu) pour raccorder une zone coupée de son centre avant que ses pixels ne meurent
 CUTC=Math.max(1,Math.round(CUTS*1000/TICK)),   // ce délai en cycles de calcul (30 s ÷ 1,5 s = 20) : compté en cycles, donc suspendu tant que personne n’est connecté
@@ -34,7 +30,6 @@ DMT=Math.round(4*ASLOW),   // un démantèlement dure DMT cycles
 RMAXL=60,    // épaisseur maximale (en couches) prise en compte par un agrandissement
 BRKS=60,     // préavis de rupture d’une paix (secondes de jeu)
 BRKC=Math.round(BRKS*1000/TICK),
-RGS=3,       // un agrandissement avance sur tout le pourtour : RGS fois plus de pixels par cycle qu’une expansion ciblée
 MAXLK=3,     // une base peut être reliée à 3 autres bases (les siennes) au plus
 RMREF=.8,    // retirer un pixel payé rend 80 % de son prix
 ANX=.5,      // à la chute d’une base, part de ses pixels restants annexée par la base qui a pris son centre
@@ -220,15 +215,15 @@ function resetGame(d,owner){
  return''}
 
 /* ───── SOLDATS ───── */
-function chance(f,t,a,v,fort){const A=f*ATK(a),D=t*DEF(v)*(fort?RFX:1);return A>0?A/(A+D):0}
-/* un combat pour un pixel : la garnison visée se défend d’elle-même. -1 : plus de soldats · 0 : pixel tenu · 1 : pixel pris */
-function duel(q,a,v,fort,core){
+/* coût d’une unité de temps : k = soldats perdus par la défense, p = par l’attaquant (sans hasard) */
+function cout(f,t,a,v,core){const k=t>0?Math.min(t,Math.ceil(Math.min(f,t)/(core?10:60))):0;return{k,p:1+Math.round(k*t*DEF(v)/(Math.max(1,f)*ATK(a)))}}
+/* -1 : plus assez de soldats · 0 : centre encore défendu · 1 : pixel pris */
+function duel(q,a,v,core,u=1){
  if(q.f<1)return-1;
- const t=v.t|0;
- if(t>0){const k=Math.ceil(Math.min(q.f,t)/(core?10:60));
-  if(Math.random()>=chance(q.f,t,a,v,fort)){q.f-=k;return 0}
-  v.t=t-k;if(core&&v.t>0)return 0}
- q.f--;return 1}
+ const t=v.t|0,c=cout(q.f,t,a,v,core),k=c.k,p=c.p*u;   // u = 2 sur un pixel renforcé : seul l’attaquant paie le double
+ if(p>q.f){v.t=t-Math.min(t,Math.ceil(k*q.f/p));q.f=0;return-1}
+ q.f-=p;v.t=t-k;
+ return core&&v.t>0?0:1}
 /* des soldats rentrent à leur base ; si elle n’existe plus, ils sont remboursés */
 function rendre(d,sid,o,n){const b=d.b[sid];n=Math.floor(n);if(b&&!b.dm&&b.o===o)b.t=(b.t|0)+n;else d.e[o]=(d.e[o]||0)+n*SOL}
 /* recruter (n > 0, payé par l’appelant) ou retirer (n < 0, remboursé) */
@@ -455,21 +450,18 @@ function raid(d,g,q,rn,cu,nl,ac){
  if(pact(d,q.s,q.t))return false;   // paix conclue entre ces deux bases : l’assaut s’arrête, la force restante est rendue
  if(q.k==='a')return sweep(d,g,q,rn,cu,nl,ac);
  const ok=j=>g[j]===q.t,fr=front(g,q,ok,null);
- if(!fr.F.length)return++q.z<3;
- q.z=0;
- /* effort par cycle, proportionnel à la vitesse de la base attaquante ; le centre de la base visée n’a droit qu’à une tentative tous les CWAIT cycles d’effort */
- const u=Math.round((VASS+Math.min(VASB,Math.floor(q.f/100)))*gw(a)),cc=CWAIT*u;   // cc : effort d’une tentative sur le centre
- q.w=(q.w||0)+u/ASLOW;   // l’effort non utilisé se reporte d’un cycle à l’autre
+ if(!fr.F.length)return false;
+ q.w=(q.w||0)+VIT;
  while(q.w>=1&&fr.F.length){
   const i=fr.best(),j=fr.F[i];
-  if(!ok(j)||!nb(j).some(m=>g[m]===q.s)){fr.take(i);q.w--;continue}
-  const core=isCenter(v,j);
-  if(core&&q.w<cc)break;
-  q.w-=core?cc:1;
-  const r=duel(q,a,v,rn[j]==='1',core);if(r<0)return false;
+  if(!ok(j)||!nb(j).some(m=>g[m]===q.s)){fr.take(i);continue}
+  const core=isCenter(v,j),u=rn[j]==='1'?RFX:1,need=core?VIT:u;   // renforcé : deux fois plus de temps et de soldats
+  if(q.w<need)break;
+  q.w-=need;
+  const r=duel(q,a,v,core,u);if(r<0)return false;
   if(r){if(!core)perte(v,j,ac);ac[j]='0';g[j]=q.s;rn[j]='0';cu[j]='0';nl[j]='0';fr.take(i);for(const m of nb(j))fr.add(m);   // un pixel conquis perd son renforcement
    if(core)return false}}      // centre pris = base tombée (voir sim) : l’assaut s’arrête et la force restante est rendue
- return++q.n<LIFE*ASLOW&&q.f>=1}
+ return fr.F.length>0&&++q.n<LIFE*ASLOW&&q.f>=1}
 
 /* Assaut automatique : aucun point visé, aucune direction. Le front est toute la frontière de contact ; on prend d’abord les cases les plus
    entourées par la base attaquante (les creux se comblent, la ligne avance couche après couche). Le CENTRE ennemi n’est jamais attaqué. */
@@ -480,14 +472,14 @@ function sweep(d,g,q,rn,cu,nl,ac){
    for(let Y=Math.max(0,y-1);Y<=Math.min(H-1,y+1);Y++)for(let X=Math.max(0,x-1);X<=Math.min(W-1,x+1);X++)if(g[Y*W+X]===q.s)n++;
    return n-(rn[j]==='1'?20:0)+Math.random()};   // renforcés : en dernier
  for(let j=0;j<N;j++)if(g[j]===q.s)for(const m of nb(j))if(ok(m))F.add(m);
- if(!F.size)return++q.z<3;
- q.z=0;
- q.w=(q.w||0)+Math.round((VASS+Math.min(VASB,Math.floor(q.f/100)))*gw(a))/ASLOW;
- while(q.w>=1&&F.size){q.w--;
+ if(!F.size)return false;
+ q.w=(q.w||0)+VIT;
+ while(q.w>=1&&F.size){
   let j=-1,best=-Infinity;for(const k of F){const t=score(k);if(t>best){best=t;j=k}}
-  const r=duel(q,a,v,rn[j]==='1');if(r<0)return false;
-  if(r){perte(v,j,ac);ac[j]='0';g[j]=q.s;rn[j]='0';cu[j]='0';nl[j]='0';F.delete(j);for(const m of nb(j))if(ok(m))F.add(m)}}
- return++q.n<LIFE*ASLOW&&q.f>=1}
+  const u=rn[j]==='1'?RFX:1;if(q.w<u)break;q.w-=u;
+  if(duel(q,a,v,false,u)<0)return false;
+  {perte(v,j,ac);ac[j]='0';g[j]=q.s;rn[j]='0';cu[j]='0';nl[j]='0';F.delete(j);for(const m of nb(j))if(ok(m))F.add(m)}}
+ return F.size>0&&++q.n<LIFE*ASLOW&&q.f>=1}
 
 /* Une expansion, pixel par pixel : à chaque cycle, la base choisie prend, UNE case à la fois, la case libre du
    front la plus proche du point touché. Sans résistance : chaque pixel coûte « ec » et s’ajoute à la valeur de la base.
@@ -497,7 +489,7 @@ function spread(d,g,q,ac){
  const e=ec(b),ok=j=>g[j]==='.',fr=front(g,q,ok,null,true);
  if(!fr.F.length)return++q.z<3;
  q.z=0;
- q.w=(q.w||0)+Math.round((VEXP+Math.min(VEXB,Math.floor(q.f/e/150)))*gw(b))/ASLOW;
+ q.w=(q.w||0)+VIT;
  while(q.w>=1&&fr.F.length){q.w--;
   if(q.f<e)return false;
   const j=fr.take(fr.best());
@@ -514,7 +506,7 @@ function swell(d,g,q,ac){
  const b=d.b[q.s];if(!b||b.dm)return false;
  const e=ec(b),P=ringPlan(g,q.s);
  if(!P.cells.length)return false;
- q.w=(q.w||0)+Math.round((VEXP+Math.min(VEXB,Math.floor(q.f/e/150)))*gw(b)*RGS)/ASLOW;
+ q.w=(q.w||0)+VIT;
  for(const j of P.cells){
   if(q.w<1||q.f<e)break;
   q.w--;q.f-=e;b.s+=e;g[j]=q.s;ac[j]='1'}
@@ -753,7 +745,8 @@ const ANG=[{n:'Entente pacifique',t:'Cessez-le-feu serein',c:'#5fe0a0'},{n:'Méf
  {n:'Hostilité maximale',t:'Guerre ouverte',c:'#ff2d4e'}];
 const K=n=>new Intl.NumberFormat('fr-FR',{notation:'compact',maximumFractionDigits:1}).format(n),
 x1=n=>n.toFixed(1).replace('.',','),
-nom=(b,id)=>NOMS[tier(b.i)]+' '+id.toUpperCase(),
+rang=t=>[500,2000,10000,50000].filter(x=>(t|0)>=x).length,
+nom=(b,id)=>NOMS[rang(b.t)]+' '+id.toUpperCase(),
 ME_=()=>typeof ME!=='undefined'?ME:null,mine=()=>typeof OWN!=='undefined'&&OWN?0:1,
 isOwner=()=>typeof OWN!=='undefined'&&!!OWN;   // seul le propriétaire du site (OWN vrai, comme pour mine()) peut réinitialiser la partie ; renvoie toujours un booléen
 
@@ -1018,6 +1011,7 @@ function listen(){
    for(let i=0;i<N;i++)if(d.cu[i]===F&&(d.b[d.g[i]]||{}).o===me)fz++;
    if(fz)msg('⏳ Zone coupée de sa base : '+f(fz)+' pixel'+(fz>1?'s':'')+'. Raccordez-la en '+CUTS+' s (expansion, ou reprise du passage à l’ennemi), sinon elle disparaît.','err')}
   if(!f0&&me&&((d.ct||{})[me]|0)>((old.ct||{})[me]|0))msg('Pixels coupés de leur base : '+f(d.ct[me]-((old.ct||{})[me]|0))+' pixel'+(d.ct[me]-((old.ct||{})[me]|0)>1?'s':'')+' perdu'+(d.ct[me]-((old.ct||{})[me]|0)>1?'s':'')+', sans remboursement.','err');
+  if(!f0&&me&&d.n!==old.n&&old.att.some(q=>q.o===me&&isA(q)&&!d.att.some(x=>x.u===q.u)))msg('⚔ Attaque terminée : les soldats restants sont rentrés.','ok');
   if(!f0&&me)for(const k in d.pc){const p=d.pc[k],o_=(old.pc||{})[k],x=d.b[p.f];if(!x)continue;
    if(!p.ok&&!o_&&x.o!==me)msg('🕊 '+nom(x,p.f)+' vous propose la paix : voir « Accords de paix » dans le menu.','ok');
    else if(p.ok&&o_&&!o_.ok&&x.o===me)msg('🕊 Paix conclue : ces deux bases ne peuvent plus s’attaquer.','ok');
@@ -1033,7 +1027,7 @@ steps=(L,cur)=>`<ol class="steps">${L.map((t,i)=>`<li class="${i<cur?'done':i===
 chipsHTML=l=>l.map(([t,v])=>`<button data-a="setv" data-v="${v}">${t}</button>`).join(''),
 troopChips=t=>chipsHTML([['10',10],['100',100],['1 000',1000],['Moitié',Math.floor(t/2)],['Tous',t]]),
 moneyChips=()=>troopChips(Math.floor(S.bal/SOL)),
-vsHTML=(a,v,n)=>{const p=chance(n,v.t|0,a,v);return`<div class="vs"><div><small>Vos soldats envoyés</small><b style="color:${ATKC}">${f(n)}</b></div><div><small>Garnison adverse</small><b style="color:${DEFC}">${f(v.t|0)}</b></div></div><div><div class="mh"><small>Chance de gagner un combat</small><b>${Math.round(p*100)} %</b></div><div class="meter"><i style="width:${p*100}%"></i></div></div>`};
+vsHTML=(a,v,n)=>{const{p}=cout(n,v.t|0,a,v);return`<div class="vs"><div><small>Vos soldats envoyés</small><b style="color:${ATKC}">${f(n)}</b></div><div><small>Garnison adverse</small><b style="color:${DEFC}">${f(v.t|0)}</b></div></div><small>Au départ, chaque pixel vous coûte <b>${f(p)} soldat${p>1?'s':''}</b> (le double s’il est renforcé).</small>${p>n?'<div class="warn">Trop peu de soldats : aucun pixel ne sera pris.</div>':''}`};
 
 function hud(){
  dirty=1;if(tgt)rsAsk=0;
@@ -1091,7 +1085,7 @@ function hud(){
     <button class="tile rng" data-a="go" data-v="ring"${dying?' disabled':''}><span class="tic">${I.rng}</span><b>Agrandir</b><small>Tout autour de la base, couche par couche</small></button>
     <button class="tile atk wide" data-a="go" data-v="atk"${dying||!foes.length?' disabled':''}><span class="tic">${I.atk}</span><span><b>Attaquer</b><br><small>${foes.length?foes.length+' base'+(foes.length>1?'s':'')+' ennemie'+(foes.length>1?'s':'')+' au contact':'Aucun contact ennemi'}</small></span></button>
     <button class="tile atk wide" data-a="go" data-v="auto"${dying||!foes.length?' disabled':''}><span class="tic">${I.aut}</span><span><b>Attaque automatique</b><br><small>${foes.length?'Choisir la base ennemie : les pixels avancent seuls':'Aucun contact ennemi'}</small></span></button>
-    <button class="tile frt wide" data-a="go" data-v="fort"${dying?' disabled':''}><span class="tic">${I.frt}</span><span><b>Renforcer des pixels</b><br><small>Vous choisissez lesquels · ×${RFX} de résistance aux attaques</small></span></button>
+    <button class="tile frt wide" data-a="go" data-v="fort"${dying?' disabled':''}><span class="tic">${I.frt}</span><span><b>Renforcer des pixels</b><br><small>Vous choisissez lesquels · deux fois plus longs à prendre</small></span></button>
     <button class="tile exp wide" data-a="go" data-v="add"${dying?' disabled':''}><span class="tic">${I.add}</span><span><b>Créer des pixels</b><br><small>Un par un, collés à votre territoire</small></span></button>
     <button class="tile trm wide" data-a="go" data-v="trim"${dying||hit?' disabled':''}><span class="tic">${I.ers}</span><span><b>Retirer des pixels</b><br><small>${hit?'Impossible tant que la base est attaquée':'Vous choisissez lesquels · sans remboursement'}</small></span></button></div>
    <div class="st"><span>Soldats <b>${f(b.t|0)}</b></span><span>Renforcés <b>${f(rnOf(G,tgt.id))}</b></span></div>
@@ -1175,7 +1169,7 @@ function hud(){
   const b=B[tgt.src],kk=tgt.sel.size,unit=fortCost(b,1),cost=fortCost(b,kk),have=rnOf(G,tgt.src),err=kk&&cost>(b.t|0)?NOSOL:'';
   head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>Renforcer des pixels<small>${nom(b,tgt.src)} · ${f(pxc[tgt.src]|0)} px de territoire</small></h3>${xb}</div>`;
   body=`${steps(['Base','Pixels'],1)}
-   <p class="lead">Touchez sur la carte les <b>pixels de cette base</b> (surlignés) à renforcer : ils passent en bleu clair. Retouchez un pixel choisi pour le désélectionner. Un pixel renforcé est <b>${RFX} fois plus résistant</b> : l’ennemi dépense ${RFX} fois plus pour le conquérir. Le <b>centre</b> ne peut pas être renforcé.</p>
+   <p class="lead">Touchez sur la carte les <b>pixels de cette base</b> (surlignés) à renforcer : ils passent en bleu clair. Retouchez un pixel choisi pour le désélectionner. Un pixel renforcé demande à l’ennemi <b>${RFX} fois plus de temps et de soldats</b>. Le <b>centre</b> ne peut pas être renforcé.</p>
    <div class="sec"><span class="lab">Pinceau · pixels choisis à chaque toucher</span><div class="chips">${BR.map(r=>`<button class="${(tgt.brush|0)===r?'on':''}" data-a="brush" data-v="${r}">${brushCells(50,50,r).length} px</button>`).join('')}<button data-a="tclr"${kk?'':' disabled'}>Tout désélectionner</button></div></div>
    <div class="sec"><span class="lab">Périmètre en un toucher</span><div class="chips"><button data-a="perim" data-v="contour">Tout le contour</button><button data-a="perim" data-v="front">Côté ennemi</button><button class="${tgt.brush===-1?'on':''}" data-a="brush" data-v="-1">◯ Cercle au choix</button></div>
     <small>${tgt.brush===-1?'Touchez la carte : le cercle autour du centre qui passe par ce point est sélectionné. Touchez plusieurs distances pour l’épaissir.':'Tout le bord du territoire, ou seulement la partie proche de l’ennemi.'}</small></div>
@@ -1207,6 +1201,7 @@ function hud(){
   const b=B[tgt.src],t=b.t|0,hit=G.att.some(q=>isA(q)&&q.t===tgt.src);
   head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>Soldats<small>${nom(b,tgt.src)}</small></h3>${xb}</div>`;
   body=`<div class="kv"><div><small>Garnison</small><b>${f(t)}</b></div><div><small>Prix / soldat</small><b>${SOL}</b></div><div><small>Montant</small><b>${f(n*SOL)}</b></div></div>
+   <small>Emblème : <b>${NOMS[rang(t)]}</b>. Il change à 500, 2 000, 10 000 et 50 000 soldats.</small>
    ${hit?'<div class="warn">Base attaquée : sa garnison se défend. Vous pouvez envoyer des renforts, pas en retirer.</div>':''}`;
   am={lab:'Nombre de soldats',chips:troopChips(t)+chipsHTML([['Max achat',Math.floor(S.bal/SOL)]])};
   cta=`<button class="go" data-a="rec"${n>0&&n*SOL<=S.bal?'':' disabled'}>Recruter ${f(n)} · −${f(n*SOL)}</button><button class="dng" data-a="ret"${n>0&&n<=t&&!hit?'':' disabled'}>Retirer ${f(n)} · +${f(n*SOL)}</button>`;
@@ -1250,7 +1245,7 @@ function hud(){
  }else if(k==='bpick'||k==='new'){
   const placed=k==='new',fb={i:Math.max(n*SOL,MIN)},dn=dcells({x:60,y:60,i:fb.i}).length,err=placed?(buildErr(G,me,tgt.x,tgt.y,n)||(n*SOL>S.bal?'Solde insuffisant.':'')):'';
   if(placed)tgt.err=err;
-  head=`<div class="ch"><i class="dot" style="background:${PAL[m].m}"></i><h3>Construire une base<small>${NOMS[tier(fb.i)]}</small></h3>${xb}</div>`;
+  head=`<div class="ch"><i class="dot" style="background:${PAL[m].m}"></i><h3>Construire une base<small>${NOMS[rang(n)]}</small></h3>${xb}</div>`;
   body=`${steps(['Lieu','Soldats'],placed?1:0)}
    ${placed?'':'<p class="lead">Touchez la carte à l’endroit où vous voulez <b>poser votre base</b>.</p>'}
    <div class="kv"><div><small>Soldats</small><b>${f(n)}</b></div><div><small>Prix / soldat</small><b>${SOL}</b></div><div><small>Coût</small><b>${f(n*SOL)}</b></div></div>
@@ -1286,6 +1281,7 @@ function hud(){
    <div class="lg"><span><i style="background:#9aa6c4"></i>Terrain libre</span><span><i style="background:${PAL[m].m}"></i>Vous</span><span><i style="background:${PAL[e].m}"></i>Adversaire</span><span><i style="background:${GOLD}"></i>Limite entre vos bases</span><span><i style="background:${LKCOL}"></i>Lien entre vos bases</span><span>👑 Base principale</span></div>
    <button class="lnk" data-a="help" style="text-align:left;padding:0">📖 Comment jouer : toutes les règles</button>`;
  }
+ cta=G.att.filter(q=>q.o===me&&isA(q)).map(q=>`<button class="dng" data-a="rc" data-u="${q.u}">✋ Arrêter l’attaque sur ${B[q.t]?nom(B[q.t],q.t):'la cible'}</button>`).join('')+cta;
  put(card,head+body);put(ctaEl,cta);
  $('#amrow').hidden=!am;if(am){$('#amlab').textContent=am.lab;put($('#chips'),am.chips)}
  const hb=$('#hint');hb.hidden=!hint;if(hint)$('#ht').textContent=hint;
@@ -1525,7 +1521,7 @@ const onAct=ev=>{
  if(tgt.k==='fort'&&a==='fortgo'){
   const bid=tgt.src,list=[...tgt.sel],b=G.b[bid];if(!b||!list.length)return;
   const cost=fortCost(b,list.length),k_=list.length;
-  return spend(bid,cost,d=>{const er=fortify(d,me,bid,list,cost);if(er){msg(er,'err');return false}},()=>{tgt={k:'own',id:bid};msg(f(k_)+' pixel'+(k_>1?'s':'')+' renforcé'+(k_>1?'s':'')+' : '+(k_>1?'ils coûtent':'il coûte')+' '+RFX+' fois plus cher à l’ennemi.','ok')})}
+  return spend(bid,cost,d=>{const er=fortify(d,me,bid,list,cost);if(er){msg(er,'err');return false}},()=>{tgt={k:'own',id:bid};msg(f(k_)+' pixel'+(k_>1?'s':'')+' renforcé'+(k_>1?'s':'')+' : '+'il faut à l’ennemi '+RFX+' fois plus de temps et de soldats.','ok')})}
  if(tgt.k==='add'){
   if(a==='tclr'){tgt.sel=new Set();return hud()}
   if(a==='addgo'){const bid=tgt.src,b=G.b[bid],list=[...tgt.sel];if(!b||!list.length)return;
@@ -1587,7 +1583,7 @@ $('#am').oninput=()=>hud();
 /* ═════════ PAGE D’AIDE ═════════ */
 const helpHTML=()=>`<h3>Les soldats</h3><p>L’argent ne sert qu’à <b>recruter des soldats</b> (${SOL} par soldat). Chaque base a sa garnison, affichée sur la carte. Vous pouvez en ajouter ou en retirer à volonté (pas de retrait sous attaque).</p>
 <h3>Ce que coûtent les actions, en soldats</h3><ul><li>Construire : au moins ${TMIN} soldats, qui forment la garnison.</li><li>Étendre, agrandir, créer des pixels : 1 soldat par pixel.</li><li>Renforcer : 1 soldat par pixel. Liens et niveaux d’attaque ou de défense : en soldats de la base.</li></ul>
-<h3>Combats</h3><p>Vous envoyez des soldats ; vos pixels avancent un par un. La base visée <b>se défend automatiquement</b> avec sa garnison : plus elle a de soldats face aux vôtres, plus vous en perdez. Les niveaux et les pixels renforcés comptent aussi. Le <b>centre</b> ne tombe que lorsque la garnison est à zéro. Les survivants rentrent à leur base.</p>`;
+<h3>Combats</h3><p>Vos pixels avancent toujours à la même vitesse. La base visée <b>se défend automatiquement</b> : plus sa garnison est grande face aux soldats envoyés, plus chaque pixel vous en coûte. Un pixel renforcé demande deux fois plus de temps et de soldats. Le <b>centre</b> ne tombe que garnison à zéro. Vous pouvez <b>arrêter une attaque</b> à tout moment ; elle s’arrête aussi d’elle-même quand il n’y a plus rien à prendre, et les survivants rentrent.</p>`;
 $('#hb').innerHTML=helpHTML();
 const showHelp=on=>{$('#help').hidden=!on;if(on)$('#hb').scrollTop=0};
 $('#hq').onclick=()=>showHelp(1);$('#hx').onclick=()=>showHelp(0);
@@ -1618,7 +1614,7 @@ function silhouette(k,x,y,r){const pt=(a,q)=>c.lineTo(x+Math.cos(a)*q,y+Math.sin
 /* Emblème : la silhouette dépend du palier (donc de l’argent investi au départ), les pointes montrent l’attaque, les arcs la défense.
    La base principale du joueur est agrandie, avec aura, anneau doré et couronne. */
 function emblem(b,o){
- const{s,ox,oy,u}=geo,k=tier(b.i),A=b.a|0,D=b.d|0,P=PAL[b.c],M=!!o.main,U=u*(M?1.3:1),x=ox+(b.x+.5)*s,y=oy+(b.y+.5)*s,
+ const{s,ox,oy,u}=geo,k=rang(b.t),A=b.a|0,D=b.d|0,P=PAL[b.c],M=!!o.main,U=u*(M?1.3:1),x=ox+(b.x+.5)*s,y=oy+(b.y+.5)*s,
  r=(8+k*2.4+(A+D)*.25)*U,R2=r*EXT[k]+4.2*U,R3=R2+3*U,gold=A>=9,full=D>=9,len=(4+A*.75)*U,RO=R3+len;
  c.save();c.globalAlpha=o.ghost?.8:o.dying?.5:1;
  const gl=M?.4:k>=3?.2:0;
@@ -1816,7 +1812,7 @@ function draw(){
  for(const q of G.att){const x=X(q.x+.5),y=Y(q.y+.5),P=PAL[q.c],r0=(q.o===me?10:8)*u,sb=B[q.s];
   if(q.k==='r'||q.k==='a'){   /* assaut auto et */ /* agrandissement : pas de point visé, un anneau de progression autour de l’emblème de la base */
    if(!sb)continue;
-   const k=tier(sb.i),A=sb.a|0,D=sb.d|0,rg=(8+k*1.8+(A+D)*.25)*u+7.2*u+(4+A*.75)*u+(q.k==='a'?16:9)*u;
+   const k=rang(sb.t),A=sb.a|0,D=sb.d|0,rg=(8+k*1.8+(A+D)*.25)*u+7.2*u+(4+A*.75)*u+(q.k==='a'?16:9)*u;
    c.beginPath();c.arc(x,y,rg,0,TAU);c.setLineDash([3,4]);c.lineWidth=1.4;c.strokeStyle=P.l;c.stroke();c.setLineDash([]);
    c.beginPath();c.arc(x,y,rg,-1.5708,-1.5708+TAU*Math.max(0,q.f/q.m));c.lineWidth=3*u;c.strokeStyle=P.m;c.stroke();continue}
   if(sb){c.beginPath();c.moveTo(X(sb.x+.5),Y(sb.y+.5));c.lineTo(x,y);c.setLineDash([3,6]);c.lineWidth=1.2;c.strokeStyle=P.l;c.globalAlpha=.35;c.stroke();c.setLineDash([]);c.globalAlpha=1}
@@ -1856,7 +1852,7 @@ function draw(){
  if(tgt&&tgt.k==='new'){const n=Math.max(amt()*SOL,MIN),ok=!tgt.err,x=X(tgt.x+.5),y=Y(tgt.y+.5);
   c.beginPath();c.arc(x,y,rb(n)*s,0,TAU);c.fillStyle=ok?PAL[m].g:'rgba(255,107,107,.14)';c.fill();
   c.setLineDash([6,5]);c.lineWidth=1.5;c.strokeStyle=ok?PAL[m].l:'#ff6b6b';c.stroke();c.setLineDash([]);
-  emblem({o:me,c:m,x:tgt.x,y:tgt.y,i:n,a:0,d:0},{ghost:1})}
+  emblem({o:me,c:m,x:tgt.x,y:tgt.y,i:n,t:amt(),a:0,d:0},{ghost:1})}
 
  /* aperçu d’expansion ou d’assaut : lien depuis la base choisie vers le point visé, et viseur */
  if(tgt&&(tgt.k==='foe'||tgt.k==='grow')){const x=X(tgt.x+.5),y=Y(tgt.y+.5),sb=tgt.src&&B[tgt.src];
@@ -1883,7 +1879,7 @@ function draw(){
   c.beginPath();c.arc(x,y,r,th-Math.PI/2,th+Math.PI/2);c.closePath();c.fillStyle=ANG[RL(q.e,q.m)].c;c.fill();
   c.beginPath();c.arc(x,y,r,0,TAU);c.lineWidth=on?2.4:1.2;c.strokeStyle=on?'#fff':'rgba(255,255,255,.75)';c.stroke()}
  for(const id in B)emblem(B[id],{sel:sel.has(id),cand:cand.has(id),dying:!!B[id].dm,main:(G.mn||{})[B[id].o]===id});
- for(const id in B){const b=B[id];if(b.dm)continue;const hit=G.att.some(q=>isA(q)&&q.t===id),t=(hit?'⚔ ':'🪖 ')+f(b.t|0),x=X(b.x+.5),y=Y(b.y+.5)+(17+tier(b.i)*3)*u+11;
+ for(const id in B){const b=B[id];if(b.dm)continue;const hit=G.att.some(q=>isA(q)&&q.t===id),t=(hit?'⚔ ':'🪖 ')+f(b.t|0),x=X(b.x+.5),y=Y(b.y+.5)+(17+rang(b.t)*3)*u+11;
   c.font='700 12px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';const tw=c.measureText(t).width+12;
   rr(x-tw/2,y-9,tw,18,9);c.fillStyle='rgba(6,10,22,.9)';c.fill();c.lineWidth=1.5;c.strokeStyle=hit?'#ffd972':PAL[b.c].m;c.stroke();c.fillStyle='#fff';c.fillText(t,x,y+.5)}
  /* compte à rebours de chaque zone coupée (visible des deux camps) */
