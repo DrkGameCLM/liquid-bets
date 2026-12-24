@@ -1,82 +1,19 @@
-/* Empires v8 : module isolé (Shadow DOM). Utilise S, save, render, DB, ME, OWN, RO, firstSnap, DEVID du site.
-
-   ÉQUILIBRAGE : TOUT DÉRIVE DE L’ARGENT INVESTI DANS CHAQUE BASE
-   Soit x = mise ÷ 1 000 (la mise minimale). Pour une base de mise i :
-   · disque de départ : rayon 2 → 4,4 cases (13 → 61 pixels) selon log10(x) ; son pixel central est le centre de la base ;
-   · puissance   = x^0,30  (chaque ×10 de mise double la puissance) ;
-   · vitesse     = x^0,10  (chaque ×10 de mise : +26 % de pixels par cycle, en expansion comme en assaut) ;
-   · pixel libre = i ÷ 250 (le prix d’un pixel est proportionnel à la mise) ;
-   · attaque et défense : multiplicateur ×1 → ×4 sur 10 niveaux ; le niveau n → n+1 coûte i × 8 % × 1,6^(n−1)
-     (même prix en attaque et en défense ; la défense multiplie le prix des tentatives ennemies, l’attaque le divise) : coûts proportionnels à la mise, premiers niveaux bon marché, derniers niveaux chers ;
-   · valeur d’une base = mise + améliorations + pixels payés : elle fixe le prix du centre. Sa part « récupérable » (les améliorations n’y comptent pas :
-     c’est une dépense définitive) est celle qui est rendue à la suppression (80 %) et dont l’ennemi gagne la moitié à sa chute.
-   Résultat : détruire une base à chances égales coûte ≈ 0,5 × sa valeur pour 0,5 × de gain (seuil de rentabilité à 50 %) ; l’assaut ne devient rentable
-   qu’avec un avantage (niveaux, puissance), et ces niveaux sont de vraies dépenses pour les deux camps. Les mêmes proportions valent de 1 000 à plusieurs milliards.
-
-   RÈGLES
-   · Relief (fixe, identique pour les deux joueurs, calculé à partir d’une graine : rien n’est enregistré dans Firebase) :
-     – MONTAGNES : infranchissables. On n’y construit pas, on ne s’y étend pas, on ne les prend pas. Des cols les traversent.
-     – EAU (fleuve, affluent, rivière et lac) : infranchissable, exactement comme une montagne. On n’y construit pas, on ne s’y étend pas,
-       on n’attaque pas à travers. On la contourne ou on passe par un gué (interruption de la rivière). L’expansion prend le plus court chemin.
-   · Une base posée est un petit disque de pixels dont la taille dépend de la mise. La mise fixe sa vitesse, sa puissance,
-     le prix de ses pixels et le coût de ses niveaux. Il n’y a PAS de limite de portée.
-     À la pose, le disque doit laisser au moins ECART = 2 cases libres avec tout territoire, ami ou ennemi.
-   · Tout passe par le menu : on sélectionne une de ses bases, on appuie sur « Étendre » (ou « Attaquer »), on touche
-     la carte, on paie. Toucher le terrain libre ne propose plus de poser une base : « Construire une base » est
-     une action du menu, comme « Étendre ».
-   · Le territoire ne grandit jamais seul. Une expansion peut viser n’importe quel point libre, aussi loin que l’on veut :
-     les pixels apparaissent UN PAR UN, d’abord en chemin depuis la base jusqu’au point touché, puis en zone autour de
-     ce point, et nulle part ailleurs. Le chemin est payé comme le reste (un pixel = « coût/pixel » de la base).
-   · « Agrandir » : au lieu de viser un point, on fait grandir TOUT LE TERRITOIRE d’une base tout autour d’elle, couche après
-     couche (une couche = une case d’épaisseur, terrain libre uniquement, les voisins sont contournés). Le prix est celui
-     des pixels réellement ajoutés : (pixels du pourtour) × (mise ÷ 250). Il croît donc avec la taille du territoire
-     (pourtour plus long) et avec l’argent investi dans la base (pixel plus cher). Ce qui n’est pas utilisé est rendu.
-   · Deux territoires qui se touchent ne se combattent jamais seuls : la frontière est un cessez-le-feu.
-     Pour conquérir, on choisit la base qui attaque (elle doit toucher la cible), on touche une zone ennemie et on paie
-     un assaut (l’argent devient de la « force »). Les pixels sont pris un par un, vers le point touché uniquement.
-   · Chaque tentative d’un pixel consomme de la force. Elle réussit avec la probabilité r/(1+r), où
-     r = puissance de la base attaquante / puissance de la base visée.
-   · Une base tombe UNIQUEMENT quand un pixel ennemi s’empare de son centre exact (le pixel où elle a été posée) : il gagne la moitié
-     de sa valeur, et la base qui a pris le centre annexe 50 % des pixels restants
-     (pixels « nuls » : gratuits, sans valeur, ne rapportant rien au retrait ni à la suppression).
-     Tenir son disque de départ ou une partie de son territoire ne suffit pas. Chaque tentative sur ce centre coûte
-     TCOR × la valeur de la base ; les autres pixels, même ceux du disque de départ, se prennent au prix ordinaire.
-   · Niveaux de colère : entre deux bases ennemies qui se touchent, chacune choisit, indépendamment, un niveau de colère de 0 (entente
-     pacifique) à 4 (hostilité maximale) envers l’autre. La frontière est coupée en deux moitiés colorées, une par base. Ces niveaux sont
-     purement visuels : aucun effet sur les combats, aucun ordre automatique.
-   · Paix : une de mes bases et UNE base ennemie précise (où qu’elles soient) peuvent conclure un accord : l’une propose, l’autre accepte,
-     chacune peut le rompre à tout moment (effet au bout de BRKS = 60 s). Tant qu’il dure, ces deux bases ne peuvent plus s’attaquer ; leurs relations avec toutes les
-     autres bases ne changent pas. Un trait continu relie les deux bases sur la carte.
-   · Base principale : chaque joueur peut en désigner UNE (purement visuel : emblème agrandi, couronne et anneau doré visibles de tous).
-   · Lien : deux de mes bases peuvent être reliées (coût selon l’argent investi et le nombre de pixels de chacune des deux bases ; 3 liaisons au plus par base, rompues sans remboursement).
-     Si l’une tombe (centre pris), chaque base qui lui était reliée reçoit en pixels libres autour de son territoire le quart du territoire que la base tombée tenait encore ;
-     ces pixels s’ajoutent à sa valeur comme des pixels achetés (au plus le quart de la valeur de la base tombée).
-   · Une base peut être supprimée : 80 % de sa valeur récupérable (mise + pixels payés, sans les améliorations) est rendu, et ses pixels disparaissent progressivement, de l’extérieur vers le centre.
-     Les zones coupées encore en sursis ne sont pas remboursées.
-   · Pixels coupés : un pixel doit rester relié au centre de sa base par des pixels de la même base. Une zone séparée (par un assaut ou un retrait) ne meurt plus aussitôt :
-     elle a CUTS = 30 secondes pour être raccordée (expansion, reprise du passage à l’ennemi…), sinon ses pixels meurent sans remboursement ;
-     la valeur de la base baisse alors du prix payé pour eux. Pendant le délai, la zone reste un territoire ordinaire (elle peut être attaquée, elle sert de point d’appui).
-   · Retrait de pixels : on choisit précisément des pixels du territoire d’une de ses bases (jamais le centre) ; les pixels payés (expansions, agrandissements)
-     sont remboursés à 80 % de leur prix, les autres sont retirés sans remboursement ; la valeur de la base baisse du prix payé.
-   · Réinitialisation de la partie : réservée au propriétaire du site (OWN). Elle efface toutes les bases et tous les ordres des deux joueurs ;
-     la valeur de chaque base et la force des ordres en cours sont rendues à leur propriétaire.
-   · Assaut automatique : une de mes bases au contact d’une base ennemie l’attaque sans viser de zone : on ne choisit que la base ennemie et la somme.
-     La conquête avance couche après couche depuis la frontière de contact ; le centre ennemi n’est jamais attaqué ; la force restante est rendue.
-   · Création de pixels : on choisit un par un des cases libres qui touchent le territoire d’une base ; même prix qu’une expansion, apparition immédiate.
-   · Pixels renforcés : on choisit précisément des pixels de son territoire (jamais le centre) et on paie RFC × le prix d’un pixel de la base par pixel
-     (non remboursé). Une tentative ennemie sur un pixel renforcé coûte RFX = 2 fois plus. Un pixel renforcé qui change de main ou disparaît perd son renforcement. */
+/* Empires v10 : module isolé (Shadow DOM). Utilise S, save, render, DB, ME, OWN, RO, firstSnap, DEVID du site.
+   L’ARGENT NE SERT QU’À RECRUTER DES SOLDATS (SOL par soldat). Chaque base a sa garnison (b.t) ; tout se paie en soldats :
+   expansion (1 par pixel), attaque, renfort de pixels, niveaux, liens. Une base attaquée se défend seule avec sa garnison. */
 (()=>{'use strict';
 
 /* ═════════ RÈGLES (sans interface) ═════════ */
 const W=384,H=224,N=W*H,MIN=1000,MAX=10,MAXQ=3,LVL=10,TAU=Math.PI*2,
-VER=9,       // version des règles : une partie enregistrée avec d’anciennes règles est remise à zéro (tout est remboursé), sauf v7 (voir assecher) et v8 (conservée telle quelle)
+SOL=10,TMIN=100,NOSOL='Pas assez de soldats dans cette base.',
+VER=10,       // version des règles : une partie enregistrée avec d’anciennes règles est remise à zéro (tout est remboursé), sauf v7 (voir assecher) et v8 (conservée telle quelle)
 DMIN=12,     // distance minimale entre deux bases (cases)
 ECART=2,     // cases libres exigées entre le disque d’une nouvelle base et tout territoire (le mien compris)
 QPX=250,     // prix d’un pixel de terrain libre = mise de la base ÷ QPX (250 pixels de terrain = la mise de la base)
 KP=1.2,      // une tentative sur un pixel ordinaire coûte KP × le prix du pixel de la base visée
 TCOR=.5,    // une tentative sur le CENTRE d’une base coûte TCOR × sa valeur (valeur hors améliorations ; à chances égales : 2 tentatives, soit ≈ la valeur, pour un gain de la moitié)
 FMIN=12,     // force minimale d’un assaut = FMIN tentatives sur la cible
-CWAIT=3,     // le centre ne reçoit une tentative qu’après CWAIT cycles d’effort (≈ 11 s entre deux) : le défenseur a le temps de réagir
+CWAIT=1,     // le centre ne reçoit une tentative qu’après CWAIT cycles d’effort (≈ 11 s entre deux) : le défenseur a le temps de réagir
 CMIN=3,      // force minimale d’un assaut visant un centre = CMIN tentatives sur ce centre
 NANG=5,      // niveaux de colère : 0 = entente pacifique … 4 = hostilité maximale (purement visuel)
 MM=4,        // multiplicateur maximal d’attaque / de défense (niveau 10)
@@ -186,12 +123,12 @@ xm=n=>Math.max(1,n/MIN),                  // mise exprimée en multiples de la m
 lv=n=>Math.min(7,Math.max(1,Math.log10(n)-2)),
 tier=n=>Math.min(4,Math.floor((lv(n)-1)/1.25)),
 rb=n=>2+2.4*Math.min(6,Math.log10(xm(n)))/6,   // rayon du disque de départ : 2 cases (1 000) → 4,4 cases (1 milliard)
-gw=b=>xm(b.i)**.1,                        // vitesse (pixels par cycle) : ×10 de mise = ×1,26
-pw=b=>xm(b.i)**.3,                        // puissance : ×10 de mise = ×2
-ec=b=>Math.max(2,Math.round(b.i/QPX)),    // prix d’un pixel de terrain libre : proportionnel à la mise
+gw=()=>1,                        // vitesse (pixels par cycle) : ×10 de mise = ×1,26
+pw=()=>1,                        // puissance : ×10 de mise = ×2
+ec=()=>1,    // prix d’un pixel de terrain libre : proportionnel à la mise
 aL=b=>(b.a|0)+1,dL=b=>(b.d|0)+1,          // niveaux 1..10 (stockés 0..9)
 mul=l=>1+(MM-1)*(l-1)/(LVL-1),ATK=b=>mul(aL(b)),DEF=b=>mul(dL(b)),
-up=(b,k)=>Math.ceil(b.i*UP0*UPG**(b[k]|0)*(k==='a'?1:UDEF)),   // coût du niveau suivant : proportionnel à la mise
+up=(b,k)=>Math.ceil(50*UPG**(b[k]|0)),
 odds=(a,v)=>{const r=pw(a)/pw(v);return r/(1+r)},   // les chances ne dépendent que de la richesse
 /* les niveaux changent le PRIX d’une tentative : la défense le multiplie, l’attaque le divise */
 lf=(a,v)=>DEF(v)/(a?ATK(a):1),
@@ -212,9 +149,9 @@ pcost=v=>KP*ec(v),                        // tentative sur un pixel ordinaire de
 tc=(v,j,R)=>{const p=pcost(v);return(isCenter(v,j)?Math.max(p,TCOR*worth(v)):p)*(R&&R[j]==='1'?RFX:1)},   // R : les pixels renforcés (d.rn) ; un pixel renforcé coûte RFX fois plus
 /* la base v est-elle tombée ? Oui si un pixel ennemi occupe son centre exact : retourne la base ennemie qui le tient (sinon null) */
 conq=(B,g,v)=>{const w=B[g[v.y*W+v.x]];return w&&w.o!==v.o?w:null},
-minF=(v,j,R,a)=>Math.max(MIN,Math.ceil((isCenter(v,j)?CMIN:FMIN)*tc(v,j,R)*lf(a,v))),
+minF=()=>10,
 /* assaut automatique : force minimale = FMIN tentatives sur un pixel ordinaire de la base visée (le centre n’est tenté que si la force le permet) */
-minA=(v,a)=>Math.max(MIN,Math.ceil(FMIN*pcost(v)*lf(a,v))),
+minA=()=>10,
 /* renforcement : prix de k pixels dans la base b, et nombre de pixels renforcés que la base id tient encore */
 fortCost=(b,k)=>k*Math.max(1,Math.ceil(ec(b)*RFC)),
 rnOf=(d,id)=>{let n=0;const R=d.rn||'';for(let i=R.indexOf('1');i>=0;i=R.indexOf('1',i+1))if(d.g[i]===id)n++;return n},
@@ -238,7 +175,7 @@ pack=d=>Object.assign({},d,{g:rle(d.g),rn:rle(d.rn),nl:rle(d.nl),cu:rle(d.cu),ac
    la valeur de chaque base et la force des ordres en cours sont remboursées à leur propriétaire */
 norm=d=>{if(d.z){d.g=unrle(d.g);d.rn=unrle(d.rn);d.nl=unrle(d.nl);d.cu=unrle(d.cu);d.ac=unrle(d.ac);delete d.z}
  d.ct=d.ct||{};d.b=d.b||{};d.w=d.w||{};d.e=d.e||{};d.rf=d.rf||{};d.att=d.att||[];d.rel=d.rel||{};d.pc=d.pc||{};d.mn=d.mn||{};d.lk=d.lk||{};
- if(!d.eq){for(const id in d.b){const b=d.b[id];for(let l=0;l<(b.d|0);l++)b.s=(b.s||b.i)+up({i:b.i,d:l},'d')-Math.ceil(b.i*UP0*UPG**l*.85)}d.eq=1}
+ d.eq=1;
  if(d.v===7&&(d.g||'').length===N)assecher(d);   // partie en cours : elle est conservée, seule l’eau est vidée
  if(d.v===8&&(d.g||'').length===N)d.v=9;   // v9 (pixels nuls) : rien à convertir, la partie est conservée
  if(d.v!==VER||(d.g||'').length!==N){
@@ -277,10 +214,27 @@ function assecher(d){
    Les gains et remboursements déjà en attente (d.w, d.e, d.rf) sont conservés : chaque joueur les récupère normalement. */
 function resetGame(d,owner){
  if(owner!==true)return'Seul le propriétaire peut réinitialiser la partie.';
- for(const id in d.b){const b=d.b[id];if(!b.dm)d.e[b.o]=(d.e[b.o]||0)+Math.floor(b.s||b.i||0)}
- for(const q of d.att)d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f||0);
+ for(const id in d.b){const b=d.b[id];if(!b.dm)d.e[b.o]=(d.e[b.o]||0)+(b.t|0)*SOL}
+ for(const q of d.att)d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f||0)*SOL;
  d.g=BLANK;d.b={};d.att=[];d.rel={};d.pc={};d.mn={};d.lk={};d.rn='0'.repeat(N);d.nl='0'.repeat(N);d.cu='0'.repeat(N);d.h='';d.n=(d.n|0)+1;d.rs=(d.rs|0)+1;   // rs : compteur de réinitialisations (prévient l’autre joueur)
  return''}
+
+/* ───── SOLDATS ───── */
+function chance(f,t,a,v,fort){const A=f*ATK(a),D=t*DEF(v)*(fort?RFX:1);return A>0?A/(A+D):0}
+/* un combat pour un pixel : la garnison visée se défend d’elle-même. -1 : plus de soldats · 0 : pixel tenu · 1 : pixel pris */
+function duel(q,a,v,fort,core){
+ if(q.f<1)return-1;
+ const t=v.t|0;
+ if(t>0){const k=Math.ceil(Math.min(q.f,t)/(core?10:60));
+  if(Math.random()>=chance(q.f,t,a,v,fort)){q.f-=k;return 0}
+  v.t=t-k;if(core&&v.t>0)return 0}
+ q.f--;return 1}
+/* des soldats rentrent à leur base ; si elle n’existe plus, ils sont remboursés */
+function rendre(d,sid,o,n){const b=d.b[sid];n=Math.floor(n);if(b&&!b.dm&&b.o===o)b.t=(b.t|0)+n;else d.e[o]=(d.e[o]||0)+n*SOL}
+/* recruter (n > 0, payé par l’appelant) ou retirer (n < 0, remboursé) */
+function garnison(d,o,id,n){const b=d.b[id];if(!b||b.o!==o)return'Base introuvable.';if(b.dm)return'Cette base est en cours de démantèlement.';
+ if(n<0){if((b.t|0)<-n)return NOSOL;if(d.att.some(q=>isA(q)&&q.t===id))return'Base attaquée : impossible de retirer des soldats.';d.rf[o]=(d.rf[o]||0)-n*SOL}
+ b.t=(b.t|0)+n;return''}
 
 /* bases de o (hors démantèlement) qui touchent le territoire de la base t */
 function contacts(d,o,t){const B=d.b,s=new Set();
@@ -379,13 +333,13 @@ function tropPres(d,L){
 
 function buildErr(d,o,x,y,n){
  const B=d.b,L=Object.values(B),cell=B[d.g[y*W+x]];
- if(!(n>=MIN))return'Minimum '+f(MIN)+'.';
+ if(!(n>=TMIN))return'Minimum '+TMIN+' soldats.';
  if(TR[y*W+x]===1)return'Impossible de construire sur une montagne.';
  if(TR[y*W+x]===2)return'Impossible de construire dans l’eau.';
  if(L.filter(b=>b.o===o).length>=MAX)return MAX+' bases maximum.';
  if(cell&&cell.o!==o)return'Zone ennemie : attaquez-la plutôt.';
  if(L.some(b=>Math.hypot(b.x-x,b.y-y)<DMIN))return'Trop près d’une autre base ('+DMIN+' cases minimum).';
- if(tropPres(d,disque(d.g,x,y,n)))return'Trop près d’un territoire : laissez au moins '+ECART+' pixels libres autour du disque.';
+ if(tropPres(d,disque(d.g,x,y,n*SOL)))return'Trop près d’un territoire : laissez au moins '+ECART+' pixels libres autour du disque.';
  if(!IDS.split('').some(k=>!B[k]))return'Plus d’emplacement libre.';
  return''}
 
@@ -393,8 +347,8 @@ function buildErr(d,o,x,y,n){
 function build(d,o,c,x,y,n){
  const e=buildErr(d,o,x,y,n);if(e)return e;
  const id=IDS.split('').find(k=>!d.b[k]),g=d.g.split(''),cu=d.cu.split(''),nl=d.nl.split(''),ac=d.ac.split('');
- d.b[id]={o,c,x,y,i:n,s:n,a:0,d:0};
- for(const j of disque(d.g,x,y,n)){g[j]=id;cu[j]='0';nl[j]='0';ac[j]='0'}
+ d.b[id]={o,c,x,y,i:n*SOL,s:n*SOL,t:n,a:0,d:0};
+ for(const j of disque(d.g,x,y,n*SOL)){g[j]=id;cu[j]='0';nl[j]='0';ac[j]='0'}
  d.g=g.join('');d.cu=cu.join('');d.nl=nl.join('');d.ac=ac.join('');d.maj=1;return''}
 
 function upgrade(d,o,id,k,lvl){
@@ -413,7 +367,7 @@ function coupes(d,id){
  let n=0,a=0;for(let j=0;j<N;j++)if(g[j]===id&&!seen[j]){n++;if(d.ac[j]==='1')a++}
  return{n,m:Math.min(a,paidPx(b))}}
 /* somme rendue à la suppression : les zones coupées sont déduites, exactement comme si elles étaient déjà mortes */
-function scrapGain(d,id){const b=d.b[id];return Math.floor(Math.max(0,worth(b)-coupes(d,id).m*ec(b))*SCRAPREF)}
+function scrapGain(d,id){return(d.b[id].t|0)*SOL}
 
 /* suppression d’une base : ordres annulés (force restituée), SCRAPREF (80 %) de sa valeur récupérable rendu (mise + pixels payés, sans les améliorations),
    puis les pixels disparaissent cycle après cycle (la base, en démantèlement, ne peut plus être attaquée) */
@@ -421,7 +375,7 @@ function scrap(d,o,id){
  const b=d.b[id];if(!b||b.o!==o)return'Base introuvable.';
  if(b.dm)return'Démantèlement déjà en cours.';
  if(d.att.some(q=>isA(q)&&q.t===id))return'Impossible : cette base est attaquée.';
- d.att=d.att.filter(q=>{if(q.s!==id)return true;d.e[o]=(d.e[o]||0)+Math.floor(q.f);return false});
+ d.att=d.att.filter(q=>{if(q.s!==id)return true;d.e[o]=(d.e[o]||0)+Math.floor(q.f)*SOL;return false});
  d.rf=d.rf||{};d.rf[o]=(d.rf[o]||0)+scrapGain(d,id);
  b.dm=1;for(const k in d.pc)if(k.split('-').includes(id))delete d.pc[k];for(const k in d.lk)if(k.split('-').includes(id))delete d.lk[k];if(d.mn[o]===id)delete d.mn[o];return''}
 
@@ -437,7 +391,7 @@ function expandErr(d,o,s,x,y,n){
  if(d.att.filter(q=>q.o===o&&isE(q)).length>=MAXQ)return MAXQ+' expansions maximum en même temps.';
  const pl=pathLen(d,s,x,y);
  if(pl===Infinity)return'Point inaccessible depuis cette base : un obstacle bloque le passage.';
- if(!(n>=needG(b,pl)))return'Mise minimale pour ce point : '+f(needG(b,pl))+' (chemin de '+pl+' pixels).';
+ if(!(n>=needG(b,pl)))return'Minimum de soldats pour ce point : '+f(needG(b,pl))+' (chemin de '+pl+' pixels).';
  return''}
 function expand(d,o,c,s,x,y,n){
  const e=expandErr(d,o,s,x,y,n);if(e)return e;
@@ -452,7 +406,7 @@ function ringErr(d,o,s,n,P){
  if(d.att.filter(q=>q.o===o&&isE(q)).length>=MAXQ)return MAXQ+' expansions maximum en même temps.';
  P=P||ringPlan(d.g,s);
  if(!P.cells.length)return'Plus de terrain libre autour de cette base.';
- if(!(n>=needR(b,P)))return'Mise minimale pour une couche : '+f(needR(b,P))+'.';
+ if(!(n>=needR(b,P)))return'Minimum de soldats pour une couche : '+f(needR(b,P))+'.';
  return''}
 function enlarge(d,o,c,s,n){
  const e=ringErr(d,o,s,n);if(e)return e;
@@ -469,7 +423,7 @@ function assaultErr(d,o,s,x,y,n){
  if(pact(d,s,t))return'Paix en vigueur avec cette base : elle ne peut pas être attaquée.';
  if(d.att.filter(q=>q.o===o&&isA(q)).length>=MAXQ)return MAXQ+' assauts maximum en même temps.';
  if(!contacts(d,o,t).includes(s))return'Cette base ne touche pas la cible : choisissez-en une autre.';
- if(n<minF(v,j,d.rn,a))return'Force minimale contre cette cible : '+f(minF(v,j,d.rn,a))+'.';
+ if(!(n>=10))return'Minimum 10 soldats.';
  return''}
 function assault(d,o,c,s,x,y,n){
  const e=assaultErr(d,o,s,x,y,n);if(e)return e;
@@ -486,7 +440,7 @@ function autoErr(d,o,s,t,n){
  if(pact(d,s,t))return'Paix en vigueur avec cette base : elle ne peut pas être attaquée.';
  if(d.att.filter(q=>q.o===o&&isA(q)).length>=MAXQ)return MAXQ+' assauts maximum en même temps.';
  if(!contacts(d,o,t).includes(s))return'Cette base ne touche pas la cible : choisissez-en une autre.';
- if(!(n>=minA(v,a)))return'Force minimale contre cette cible : '+f(minA(v,a))+'.';
+ if(!(n>=10))return'Minimum 10 soldats.';
  return''}
 function autoAssault(d,o,c,s,t,n){
  const e=autoErr(d,o,s,t,n);if(e)return e;
@@ -500,27 +454,27 @@ function raid(d,g,q,rn,cu,nl,ac){
  const B=d.b,v=B[q.t],a=B[q.s];if(!v||!a)return false;
  if(pact(d,q.s,q.t))return false;   // paix conclue entre ces deux bases : l’assaut s’arrête, la force restante est rendue
  if(q.k==='a')return sweep(d,g,q,rn,cu,nl,ac);
- const ok=j=>g[j]===q.t,pr=odds(a,v),fr=front(g,q,ok,null),c0=tc(v,q.y*W+q.x,rn);
+ const ok=j=>g[j]===q.t,fr=front(g,q,ok,null);
  if(!fr.F.length)return++q.z<3;
  q.z=0;
  /* effort par cycle, proportionnel à la vitesse de la base attaquante ; le centre de la base visée n’a droit qu’à une tentative tous les CWAIT cycles d’effort */
- const u=Math.round((VASS+Math.min(VASB,Math.floor(q.f/c0/200)))*gw(a)),cc=CWAIT*u;   // cc : effort d’une tentative sur le centre
+ const u=Math.round((VASS+Math.min(VASB,Math.floor(q.f/100)))*gw(a)),cc=CWAIT*u;   // cc : effort d’une tentative sur le centre
  q.w=(q.w||0)+u/ASLOW;   // l’effort non utilisé se reporte d’un cycle à l’autre
  while(q.w>=1&&fr.F.length){
   const i=fr.best(),j=fr.F[i];
   if(!ok(j)||!nb(j).some(m=>g[m]===q.s)){fr.take(i);q.w--;continue}
-  const c=tc(v,j,rn)*lf(a,v),core=isCenter(v,j);
+  const core=isCenter(v,j);
   if(core&&q.w<cc)break;
-  if(q.f<c)return false;
-  q.w-=core?cc:1;q.f-=c;
-  if(Math.random()<pr){if(!core)perte(v,j,ac);ac[j]='0';g[j]=q.s;rn[j]='0';cu[j]='0';nl[j]='0';fr.take(i);for(const m of nb(j))fr.add(m);   // un pixel conquis perd son renforcement
+  q.w-=core?cc:1;
+  const r=duel(q,a,v,rn[j]==='1',core);if(r<0)return false;
+  if(r){if(!core)perte(v,j,ac);ac[j]='0';g[j]=q.s;rn[j]='0';cu[j]='0';nl[j]='0';fr.take(i);for(const m of nb(j))fr.add(m);   // un pixel conquis perd son renforcement
    if(core)return false}}      // centre pris = base tombée (voir sim) : l’assaut s’arrête et la force restante est rendue
  return++q.n<LIFE*ASLOW&&q.f>=1}
 
 /* Assaut automatique : aucun point visé, aucune direction. Le front est toute la frontière de contact ; on prend d’abord les cases les plus
    entourées par la base attaquante (les creux se comblent, la ligne avance couche après couche). Le CENTRE ennemi n’est jamais attaqué. */
 function sweep(d,g,q,rn,cu,nl,ac){
- const v=d.b[q.t],a=d.b[q.s],pr=odds(a,v),core=v.y*W+v.x,F=new Set(),
+ const v=d.b[q.t],a=d.b[q.s],core=v.y*W+v.x,F=new Set(),
   ok=j=>g[j]===q.t&&j!==core&&nb(j).some(m=>g[m]===q.s),
   score=j=>{const x=j%W,y=j/W|0;let n=0;
    for(let Y=Math.max(0,y-1);Y<=Math.min(H-1,y+1);Y++)for(let X=Math.max(0,x-1);X<=Math.min(W-1,x+1);X++)if(g[Y*W+X]===q.s)n++;
@@ -528,13 +482,11 @@ function sweep(d,g,q,rn,cu,nl,ac){
  for(let j=0;j<N;j++)if(g[j]===q.s)for(const m of nb(j))if(ok(m))F.add(m);
  if(!F.size)return++q.z<3;
  q.z=0;
- q.w=(q.w||0)+Math.round((VASS+Math.min(VASB,Math.floor(q.f/pcost(v)/200)))*gw(a))/ASLOW;
+ q.w=(q.w||0)+Math.round((VASS+Math.min(VASB,Math.floor(q.f/100)))*gw(a))/ASLOW;
  while(q.w>=1&&F.size){q.w--;
   let j=-1,best=-Infinity;for(const k of F){const t=score(k);if(t>best){best=t;j=k}}
-  const c=tc(v,j,rn)*lf(a,v);
-  if(q.f<c)return false;
-  q.f-=c;
-  if(Math.random()<pr){perte(v,j,ac);ac[j]='0';g[j]=q.s;rn[j]='0';cu[j]='0';nl[j]='0';F.delete(j);for(const m of nb(j))if(ok(m))F.add(m)}}
+  const r=duel(q,a,v,rn[j]==='1');if(r<0)return false;
+  if(r){perte(v,j,ac);ac[j]='0';g[j]=q.s;rn[j]='0';cu[j]='0';nl[j]='0';F.delete(j);for(const m of nb(j))if(ok(m))F.add(m)}}
  return++q.n<LIFE*ASLOW&&q.f>=1}
 
 /* Une expansion, pixel par pixel : à chaque cycle, la base choisie prend, UNE case à la fois, la case libre du
@@ -616,7 +568,7 @@ function sim(d){
  const g=d.g.split(''),rn=d.rn.split(''),cu=d.cu.split(''),nl=d.nl.split(''),B=d.b,ac=d.ac.split('');
  /* ordres en cours (assauts et expansions), dans un ordre aléatoire pour ne favoriser personne ; la force restante est restituée */
  const run=[];
- for(const q of d.att.sort(()=>Math.random()-.5)){if(q.k==='g'?spread(d,g,q,ac):q.k==='r'?swell(d,g,q,ac):raid(d,g,q,rn,cu,nl,ac))run.push(q);else d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f)}
+ for(const q of d.att.sort(()=>Math.random()-.5)){if(q.k==='g'?spread(d,g,q,ac):q.k==='r'?swell(d,g,q,ac):raid(d,g,q,rn,cu,nl,ac))run.push(q);else rendre(d,q.s,q.o,q.f)}
  d.att=run;
  /* démantèlement : les pixels les plus éloignés du centre disparaissent d’abord */
  for(const id in B){const b=B[id];if(!b.dm)continue;
@@ -627,7 +579,7 @@ function sim(d){
   if(k>=T.length)delete B[id];else b.dm++}
  /* base détruite si un pixel ennemi occupe son centre exact : l’ennemi gagne la moitié de sa valeur et annexe la moitié de ses pixels restants */
  for(const id in B){const b=B[id];if(b.dm)continue;const v=conq(B,g,b);
-  if(v){d.w[v.o]=(d.w[v.o]||0)+Math.floor(worth(b)/2);const lps=linksOf(d,id);let cnt=0;delete B[id];
+  if(v){const lps=linksOf(d,id);let cnt=0;delete B[id];
    let tot=0;for(let j=0;j<N;j++)if(g[j]===id){tot++;if(nl[j]!=='1')cnt++}   // tot : tout le territoire restant ; cnt : sans les pixels nuls (pour les liens)
    annex(g,rn,cu,nl,id,b,g[b.y*W+b.x],tot,ac);
    for(let j=0;j<N;j++)if(g[j]===id){g[j]='.';cu[j]='0';nl[j]='0'}   // le reste redevient terrain libre
@@ -636,7 +588,7 @@ function sim(d){
     /* ces pixels comptent comme achetés au prix de la base qui les reçoit, sans dépasser le quart de la valeur de la base tombée
        (sinon une petite base reliée à une très grosse ferait apparaître de l’argent) */
     L2.s+=np*ec(L2)}}
-   d.att=d.att.filter(q=>{if(q.t!==id&&q.s!==id)return true;d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f);return false})}
+   d.att=d.att.filter(q=>{if(q.t!==id&&q.s!==id)return true;rendre(d,q.s,q.o,q.f);return false})}
  }
  const lost=cutOff(g,B,cu,nl,ac);d.ac=ac.join('');for(const o in lost)d.ct[o]=(d.ct[o]|0)+lost[o];   // zones coupées de leur centre dont le délai (CUTS) est écoulé : mortes, sans remboursement
  d.cu=cu.join('');
@@ -692,7 +644,7 @@ function peaceSet(d,o,a,b,op){
  if(op==='p'){if(p)return p.ok?'La paix est déjà conclue.':'Une proposition existe déjà.';d.pc[k]={f:a,ok:0};return''}
  if(op==='y'){if(!p||p.ok||p.f===a)return'Aucune proposition à accepter.';p.ok=1;
   /* les assauts déjà en cours entre ces deux bases s’arrêtent : la force restante est rendue */
-  d.att=d.att.filter(q=>{if(!isA(q)||!((q.s===a&&q.t===b)||(q.s===b&&q.t===a)))return true;d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f);return false});return''}
+  d.att=d.att.filter(q=>{if(!isA(q)||!((q.s===a&&q.t===b)||(q.s===b&&q.t===a)))return true;rendre(d,q.s,q.o,q.f);return false});return''}
  return'Action inconnue.'}
 /* ───── BASE PRINCIPALE et LIENS entre deux de mes bases ───── */
 const LKC=.05,  // un lien coûte 5 % de l’argent investi dans chacune des deux bases (valeur : mise + améliorations + pixels payés)…
@@ -700,8 +652,8 @@ LKP=.1;         // …plus 10 % de la valeur de leur territoire (nombre de pixel
 function pxOf(g,id){let n=0;for(const ch of g)if(ch===id)n++;return n}
 /* les deux parts du prix : [argent investi, territoire] — elles grandissent avec la richesse ET l’étendue des deux bases */
 function linkParts(d,a,b){const A=d.b[a],V=d.b[b];
- return[LKC*((A.s||A.i)+(V.s||V.i)),LKP*((pxOf(d.g,a)-nlOf(d,a))*ec(A)+(pxOf(d.g,b)-nlOf(d,b))*ec(V))]}
-function linkCost(d,a,b){const p=linkParts(d,a,b);return Math.max(MIN,Math.ceil(p[0]+p[1]))}
+ return[0,LKP*(pxOf(d.g,a)+pxOf(d.g,b))]}
+function linkCost(d,a,b){const p=linkParts(d,a,b);return Math.max(20,Math.ceil(p[0]+p[1]))}
 /* les bases (3 au plus) auxquelles la base id est reliée */
 function linksOf(d,id){const r=[];for(const k in d.lk||{}){const[x,y]=k.split('-');if(x===id)r.push(y);else if(y===id)r.push(x)}return r}
 /* base principale : une seule par joueur ; la redésigner la retire */
@@ -731,7 +683,7 @@ const upSpent=b=>{let t=0;for(const k of['a','d'])for(let l=0;l<(b[k]|0);l++)t+=
    C’est elle que la suppression rembourse (× SCRAPREF) et dont l’ennemi gagne la moitié ; b.s, elle, continue de fixer le prix du centre. */
 worth=b=>Math.max(0,Math.floor((b.s||b.i||0)-upSpent(b))),
 paidPx=b=>Math.max(0,Math.round(((b.s||b.i)-b.i-upSpent(b))/ec(b))),            // pixels payés encore comptés dans la valeur de la base
-trimRefund=(b,k)=>{const m=Math.min(k,paidPx(b));return{m,gain:Math.round(m*ec(b)*RMREF*10)/10}};   // k pixels retirés : m remboursés (80 % du prix, centimes compris)
+trimRefund=()=>({m:0,gain:0});
 function trim(d,o,id,list,out){
  const b=d.b[id];
  if(!b||b.o!==o)return'Base introuvable.';
@@ -765,7 +717,7 @@ function fortify(d,o,id,list,n){
  const cost=fortCost(b,set.length);
  if(!(n>=cost))return'Le prix a changé : '+f(cost)+' pour '+f(set.length)+' pixel'+(set.length>1?'s':'')+'.';
  const rn=d.rn.split('');for(const j of set)rn[j]='1';d.rn=rn.join('');
- if(n>cost)d.e[o]=(d.e[o]||0)+Math.floor(n-cost);
+ if(n>cost)b.t+=Math.floor(n-cost);
  return''}
 /* ───── CRÉATION DE PIXELS, UN PAR UN ─────
    linked : parmi les cases de list, celles qui sont libres et touchent (par un côté) le territoire de la base id, directement
@@ -787,7 +739,7 @@ function addPx(d,o,id,list,n){
  const g=d.g.split(''),cu=d.cu.split('');
  const ac=d.ac.split('');for(const j of set){g[j]=id;cu[j]='0';ac[j]='1'}d.ac=ac.join('');
  d.g=g.join('');d.cu=cu.join('');b.s+=set.length*ec(b);
- if(n>cost)d.e[o]=(d.e[o]||0)+Math.floor(n-cost);   // case prise entre-temps : la différence est rendue
+ if(n>cost)b.t+=Math.floor(n-cost);   // case prise entre-temps : la différence est rendue
  d.maj=1;return''}
 /* ═════════ FIN DES RÈGLES ═════════ */
 
@@ -944,7 +896,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
    <div id="toast" role="status"></div></div>
   <aside class="sheet"><div id="ops"></div><div id="card" class="cd"></div>
    <div class="amt" id="amrow" hidden><label id="amlab" for="am">Montant à investir</label>
-    <div class="field"><i class="coin"></i><input id="am" type="number" min="1" step="1" value="10000" inputmode="numeric"></div>
+    <div class="field"><i class="coin"></i><input id="am" type="number" min="1" step="1" value="100" inputmode="numeric"></div>
     <div class="chips" id="chips"></div></div>
    <div id="cta"></div>
   </aside></div>
@@ -1040,7 +992,7 @@ function encaisser(){
  if(!((G.w[me]>0||G.e[me]>0||G.rf[me]>=1)&&!claim&&ready()))return;
  claim=1;
    tx(x=>{const w=Math.floor(x.w[me]||0),e=Math.floor(x.e[me]||0),rf=Math.floor((x.rf[me]||0)+1e-9);if(!w&&!e&&!rf)return false;x.w[me]=0;x.e[me]=0;x.rf[me]=Math.max(0,Math.round(((x.rf[me]||0)-rf)*10)/10);return{w,e,rf}})
-    .then(r=>{if(r){const p=pre;pre='';pay(-(r.w+r.e+r.rf));msg(p+[r.w?'Base ennemie détruite : +'+f(r.w):'',r.e?'Force restituée : +'+f(r.e):'',r.rf?'Remboursement : +'+f(r.rf):''].filter(Boolean).join(' / '),'ok')}})
+    .then(r=>{if(r){const p=pre;pre='';pay(-(r.w+r.e+r.rf));msg(p+[r.w?'Base ennemie détruite : +'+f(r.w):'',r.e?'Soldats remboursés : +'+f(r.e):'',r.rf?'Remboursement : +'+f(r.rf):''].filter(Boolean).join(' / '),'ok')}})
     .catch(fail).finally(()=>claim=0)}
 
 function listen(){
@@ -1079,7 +1031,9 @@ function listen(){
 const pips=(n,col)=>`<div class="pips" style="--c:${col}">${Array.from({length:LVL},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`,
 steps=(L,cur)=>`<ol class="steps">${L.map((t,i)=>`<li class="${i<cur?'done':i===cur?'now':''}"><i>${i<cur?'✓':i+1}</i>${t}</li>`).join('')}</ol>`,
 chipsHTML=l=>l.map(([t,v])=>`<button data-a="setv" data-v="${v}">${t}</button>`).join(''),
-moneyChips=()=>chipsHTML([[K(1e3),1e3],[K(1e4),1e4],[K(1e5),1e5],[K(1e6),1e6],[K(1e7),1e7],['Max','max']]);
+troopChips=t=>chipsHTML([['10',10],['100',100],['1 000',1000],['Moitié',Math.floor(t/2)],['Tous',t]]),
+moneyChips=()=>troopChips(Math.floor(S.bal/SOL)),
+vsHTML=(a,v,n)=>{const p=chance(n,v.t|0,a,v);return`<div class="vs"><div><small>Vos soldats envoyés</small><b style="color:${ATKC}">${f(n)}</b></div><div><small>Garnison adverse</small><b style="color:${DEFC}">${f(v.t|0)}</b></div></div><div><div class="mh"><small>Chance de gagner un combat</small><b>${Math.round(p*100)} %</b></div><div class="meter"><i style="width:${p*100}%"></i></div></div>`};
 
 function hud(){
  dirty=1;if(tgt)rsAsk=0;
@@ -1094,8 +1048,8 @@ function hud(){
 
  /* ordres en cours : assauts et expansions */
  const olab=q=>q.k==='g'?'🌱 Expansion '+(B[q.s]?nom(B[q.s],q.s):''):q.k==='r'?'◎ Agrandissement '+(B[q.s]?nom(B[q.s],q.s):''):q.k==='a'?'⚔ Auto · '+(B[q.t]?nom(B[q.t],q.t):'Cible'):'⚔ '+(B[q.t]?nom(B[q.t],q.t):'Cible');
- put(ops,G.att.filter(q=>q.o===me).map(q=>`<span class="pill">${olab(q)} ${Math.round(100*q.f/q.m)} %<button data-a="rc" data-u="${q.u}" aria-label="Rappeler l’ordre">✕</button></span>`).join('')
-  +G.att.filter(q=>isA(q)&&q.o!==me&&B[q.t]&&B[q.t].o===me).map(q=>`<span class="pill bad">⚠ ${nom(B[q.t],q.t)} est attaquée</span>`).join(''));
+ put(ops,G.att.filter(q=>q.o===me).map(q=>`<span class="pill">${olab(q)} ${f(q.f)} 🪖<button data-a="rc" data-u="${q.u}" aria-label="Rappeler l’ordre">✕</button></span>`).join('')
+  +G.att.filter(q=>isA(q)&&q.o!==me&&B[q.t]&&B[q.t].o===me).map(q=>`<span class="pill bad">⚠ ${nom(B[q.t],q.t)} est attaquée · défense ${f(B[q.t].t|0)} 🪖</span>`).join(''));
 
  /* la sélection doit rester valide */
  const alive=id=>!!(B[id]&&B[id].o===me&&!B[id].dm);
@@ -1103,7 +1057,7 @@ function hud(){
  if(tgt&&tgt.k==='peace'){if(tgt.a&&!alive(tgt.a))tgt.a=null;const e0=B[tgt.b];if(tgt.b&&!(e0&&e0.o!==me&&!e0.dm))tgt.b=null}
  if(tgt){const k=tgt.k;
   if((k==='own'&&!(B[tgt.id]&&B[tgt.id].o===me))||(k==='aim'&&!alive(tgt.id))||(k==='grow'&&!alive(tgt.src))||(k==='ring'&&!alive(tgt.src))||(k==='foe'&&!(B[tgt.id]&&B[tgt.id].o!==me))
-  ||((k==='trim'||k==='fort'||k==='add'||k==='auto')&&!alive(tgt.src))
+  ||((k==='trim'||k==='fort'||k==='add'||k==='auto'||k==='sol')&&!alive(tgt.src))
   ||(k==='rel'&&!(alive(tgt.a)&&B[tgt.b]&&B[tgt.b].o!==me&&!B[tgt.b].dm&&touching(G,me,tgt.a).includes(tgt.b))))tgt=null}
  /* retrait de pixels : un pixel que la base n’a plus (pris par l’ennemi, par exemple) sort de la sélection */
  if(tgt&&(tgt.k==='trim'||tgt.k==='fort'))for(const j of[...tgt.sel])if(G.g[j]!==tgt.src||(tgt.k==='fort'&&G.rn[j]==='1')||(tgt.k==='trim'&&G.cu[j]!=='0'))tgt.sel.delete(j);
@@ -1112,7 +1066,7 @@ function hud(){
  if(tgt&&tgt.k==='auto'&&tgt.dst&&!touching(G,me,tgt.src).includes(tgt.dst))tgt.dst=null;
  const ownIds=Object.keys(B).filter(alive).sort(),n=amt(),k=tgt?tgt.k:'',
  xb=`<button class="ico sm" data-a="x" aria-label="Annuler">${I.x}</button>`,
- lvl=b=>'Att. '+aL(b)+' · Déf. '+dL(b),
+ lvl=b=>'🪖 '+f(b.t|0)+' · Att. '+aL(b)+' · Déf. '+dL(b),
  pickb=(id,sel,a,info,dis)=>{const b=B[id];return`<button class="pick${sel?' on':''}" data-a="${a}" data-id="${id}"${dis?' disabled':''}><i class="dot" style="background:${PAL[b.c].m}"></i><b>${nom(b,id)}</b><small>${info}</small></button>`},
  ringInfo=id=>{const P=ringView(id);return P.cells.length?'1 couche : '+f(needR(B[id],P)):'bloquée'},
  /* ligne « relation » entre ma base a et la base ennemie b : mon niveau en texte, puis les deux moitiés (moi | lui) */
@@ -1125,21 +1079,22 @@ function hud(){
    rend=dying?0:scrapGain(G,tgt.id),mort=dying?0:coupes(G,tgt.id).n;
   const line=(key,ico,name,col,lv_,cur)=>{const mx=lv_>=LVL,p=up(b,key);
    return`<div class="row"><div class="rh"><span style="color:${col}">${ico} ${name}</span><b>Niv. ${lv_}<small>/${LVL}</small></b><em>×${x1(cur)}${mx?'':' puis ×'+x1(mul(lv_+1))}</em></div>${pips(lv_,col)}
-   <button class="up" data-a="${key}"${mx||dying||S.bal<p?' disabled':''}>${mx?'Niveau max':'Améliorer<br>'+f(p)}</button></div>`};
+   <button class="up" data-a="${key}"${mx||dying||(b.t|0)<p?' disabled':''}>${mx?'Niveau max':'Améliorer<br>'+f(p)+' 🪖'}</button></div>`};
   const del=dying?`<div class="warn">Démantèlement en cours : les pixels disparaissent…</div>`
-   :tgt.del?`<div class="warn">Supprimer définitivement cette base ? Vous récupérez <b>${Math.round(SCRAPREF*100)} %</b> de la valeur de la base : <b>${f(rend)}</b> (mise et pixels payés ; les améliorations d’attaque et de défense ne sont pas remboursées).${mort?` <b>Les ${f(mort)} px coupés de la base ne sont pas remboursés.</b>`:''} Ses pixels disparaîtront et ses ordres en cours seront annulés (force restituée).</div>
+   :tgt.del?`<div class="warn">Supprimer cette base ? Ses ${f(b.t|0)} soldats sont remboursés : <b>+${f(rend)}</b>.</div>
     <div class="two"><button class="dng" data-a="del2">Oui, supprimer</button><button data-a="del0">Annuler</button></div>`
    :`<button class="dng" data-a="del1"${hit?' disabled':''}>${I.bin} Supprimer cette base · récupérer ${f(rend)}</button>${hit?'<small>Impossible tant que la base est attaquée.</small>':''}`;
-  head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>${nom(b,tgt.id)}<small>${f(b.s)} investis · ${f(pxc[tgt.id]|0)} px de territoire</small></h3>${xb}</div>`;
+  head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>${nom(b,tgt.id)}<small>🪖 ${f(b.t|0)} soldats · ${f(pxc[tgt.id]|0)} px de territoire</small></h3>${xb}</div>`;
   body=`<div class="tiles">
+    <button class="tile bld" data-a="go" data-v="sol"${dying?' disabled':''}><span class="tic">🪖</span><span><b>Soldats : ${f(b.t|0)}</b><br><small>Recruter ou retirer</small></span></button>
     <button class="tile exp" data-a="go" data-v="grow"${dying?' disabled':''}><span class="tic">${I.exp}</span><b>Étendre</b><small>Choisir une zone sur la carte, sans limite de portée</small></button>
     <button class="tile rng" data-a="go" data-v="ring"${dying?' disabled':''}><span class="tic">${I.rng}</span><b>Agrandir</b><small>Tout autour de la base, couche par couche</small></button>
     <button class="tile atk wide" data-a="go" data-v="atk"${dying||!foes.length?' disabled':''}><span class="tic">${I.atk}</span><span><b>Attaquer</b><br><small>${foes.length?foes.length+' base'+(foes.length>1?'s':'')+' ennemie'+(foes.length>1?'s':'')+' au contact':'Aucun contact ennemi'}</small></span></button>
     <button class="tile atk wide" data-a="go" data-v="auto"${dying||!foes.length?' disabled':''}><span class="tic">${I.aut}</span><span><b>Attaque automatique</b><br><small>${foes.length?'Choisir la base ennemie : les pixels avancent seuls':'Aucun contact ennemi'}</small></span></button>
     <button class="tile frt wide" data-a="go" data-v="fort"${dying?' disabled':''}><span class="tic">${I.frt}</span><span><b>Renforcer des pixels</b><br><small>Vous choisissez lesquels · ×${RFX} de résistance aux attaques</small></span></button>
     <button class="tile exp wide" data-a="go" data-v="add"${dying?' disabled':''}><span class="tic">${I.add}</span><span><b>Créer des pixels</b><br><small>Un par un, collés à votre territoire</small></span></button>
-    <button class="tile trm wide" data-a="go" data-v="trim"${dying||hit?' disabled':''}><span class="tic">${I.ers}</span><span><b>Retirer des pixels</b><br><small>${hit?'Impossible tant que la base est attaquée':'Vous choisissez lesquels · 80 % du prix des pixels payés remboursés'}</small></span></button></div>
-   <div class="st"><span>Expansion <b>×${x1(gw(b))}</b></span><span>Puissance <b>×${x1(pw(b))}</b></span><span>Pixel <b>${f(ec(b))}</b></span><span>Cœur <b>${dcells(b).length} px</b></span><span>Pixels payés <b>${f(paidPx(b))}</b></span><span>Renforcés <b>${f(rnOf(G,tgt.id))}</b></span><span>Nuls <b>${f(nlOf(G,tgt.id))}</b></span></div>
+    <button class="tile trm wide" data-a="go" data-v="trim"${dying||hit?' disabled':''}><span class="tic">${I.ers}</span><span><b>Retirer des pixels</b><br><small>${hit?'Impossible tant que la base est attaquée':'Vous choisissez lesquels · sans remboursement'}</small></span></button></div>
+   <div class="st"><span>Soldats <b>${f(b.t|0)}</b></span><span>Renforcés <b>${f(rnOf(G,tgt.id))}</b></span></div>
    <div class="sec"><span class="lab">Améliorations</span>${line('a',I.sw,'Attaque',ATKC,aL(b),ATK(b))}${line('d',I.sh,'Défense',DEFC,dL(b),DEF(b))}</div>
    ${foes.length?`<div class="sec"><span class="lab">Relations aux frontières</span><div class="picks">${foes.map(id=>relRow(tgt.id,id,0)).join('')}</div><small>Niveau de colère, côté gauche : vous · côté droit : l’adversaire. Purement visuel.</small></div>`:''}
    <button class="pick" data-a="peace" data-id="${tgt.id}"${dying?' disabled':''}>🕊 <b>Paix</b><small>avec une base ennemie</small></button>
@@ -1149,7 +1104,7 @@ function hud(){
  }else if(k==='pick'){
   const atk=tgt.act==='atk'||tgt.act==='auto',rg=tgt.act==='ring';
   head=`<div class="ch"><h3>${atk?'Quelle base attaque ?':rg?'Quelle base s’agrandit ?':'Quelle base s’étend ?'}<small>Sélectionnez une de vos bases</small></h3>${xb}</div>`;
-  body=`${steps(atk?['Base','Cible','Force']:rg?['Base','Montant']:['Base','Zone','Montant'],0)}
+  body=`${steps(atk?['Base','Cible','Force']:rg?['Base','Soldats']:['Base','Zone','Soldats'],0)}
    <p class="lead">Touchez <b>une de vos bases</b> sur la carte, ou choisissez-la ici.</p>
    <div class="picks">${ownIds.length?ownIds.map(id=>{const t=atk?touching(G,me,id).length:0;
     return pickb(id,0,'pickb',atk?(t?t+' ennemi'+(t>1?'s':'')+' au contact':'aucun contact'):rg?ringInfo(id):lvl(B[id]),atk?!t:rg&&!ringView(id).cells.length)}).join(''):'<div class="note">Vous n’avez aucune base.</div>'}</div>`;
@@ -1157,7 +1112,7 @@ function hud(){
  }else if(k==='aim'){
   const b=B[tgt.id],atk=tgt.act==='atk',foes=tgt.foes=atk?touching(G,me,tgt.id):[];
   head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>${atk?'Attaquer':'Étendre'} depuis ${nom(b,tgt.id)}<small>${f(pxc[tgt.id]|0)} px de territoire</small></h3>${xb}</div>`;
-  body=`${steps(atk?['Base','Cible','Force']:['Base','Zone','Montant'],1)}
+  body=`${steps(atk?['Base','Cible','Force']:['Base','Zone','Soldats'],1)}
    ${atk?`<p class="lead">Touchez sur la carte la <b>zone ennemie</b> à conquérir : vos pixels avanceront un par un jusqu’à ce point. Pour <b>détruire</b> une base, il faut prendre son <b>centre exact</b> : touchez son emblème.</p>
     ${foes.length?`<div class="sec"><span class="lab">Bases ennemies au contact</span><div class="picks">${foes.map(id=>`<button class="pick" data-a="foe" data-id="${id}"><i class="dot" style="background:${PAL[B[id].c].m}"></i><b>${nom(B[id],id)}</b><small>Viser le centre</small></button>`).join('')}</div></div>`:'<div class="warn">Cette base ne touche aucune base ennemie.</div>'}`
    :`<p class="lead">Touchez sur la carte <b>l’endroit où vous voulez vous étendre</b>. Aucune limite de portée : un chemin est créé pixel par pixel jusqu’à ce point, puis la zone se remplit autour de lui.</p>`}
@@ -1165,79 +1120,59 @@ function hud(){
   hint=atk?'Touchez la zone ennemie à attaquer':'Touchez la carte où vous voulez vous étendre';
  }else if(k==='grow'){
   const b=B[tgt.src],pl=pathLen(G,tgt.src,tgt.x,tgt.y),e_=ec(b),need=pl<Infinity?needG(b,pl):0,
-   err=expandErr(G,me,tgt.src,tgt.x,tgt.y,n)||(n>S.bal?'Solde insuffisant.':''),
+   err=expandErr(G,me,tgt.src,tgt.x,tgt.y,n)||(n>(b.t|0)?NOSOL:''),
    zone=pl<Infinity?Math.max(0,Math.floor(n/e_)-pl):0,dist=Math.round(Math.hypot(b.x-tgt.x,b.y-tgt.y));
   tgt.pl=pl;tgt.zone=zone;
-  const fix=err.startsWith('Mise minimale')?`<button class="lnk" data-a="setv" data-v="${need}">Utiliser ${f(need)}</button>`:'';
+  const fix=err.startsWith('Minimum')?`<button class="lnk" data-a="setv" data-v="${need}">Utiliser ${f(need)}</button>`:'';
   head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>Étendre le territoire<small>depuis ${nom(b,tgt.src)}</small></h3>${xb}</div>`;
-  body=`${steps(['Base','Zone','Montant'],2)}
+  body=`${steps(['Base','Zone','Soldats'],2)}
    <div class="kv"><div><small>Distance</small><b>${dist} cases</b></div><div><small>Chemin</small><b>${pl<Infinity?pl+' px':'—'}</b></div><div><small>Zone obtenue</small><b>≈ ${f(zone)} px</b></div></div>
    ${ownIds.length>1?`<div class="sec"><span class="lab">Base qui s’étend</span><div class="picks">${ownIds.map(id=>{const p=pathLen(G,id,tgt.x,tgt.y);
      return pickb(id,tgt.src===id,'src',p<Infinity?'chemin '+p+' px':'bloqué',p===Infinity)}).join('')}</div></div>`:''}
    <small>Le chemin contourne les montagnes et l’eau en passant par les cols et les gués.</small>
-   <small>Le territoire avance <b>un pixel à la fois</b> depuis la base jusqu’au point choisi, puis remplit la zone autour de lui (rayon ≈ ${x1(Math.sqrt(zone/Math.PI))} cases). Chaque pixel coûte <b>${f(e_)}</b> ; ce qui n’est pas utilisé vous est rendu.</small>`;
-  am={lab:'Montant à investir',chips:pl<Infinity?chipsHTML([...[10,25,60,150].map(z=>['≈ '+z+' px',Math.ceil((pl+z)*e_)]),['Max','max']]):chipsHTML([['Max','max']])};
-  cta=`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go" data-a="exp"${err?' disabled':''}>Étendre pour ${f(n)}</button>`;
+   <small>Le territoire avance <b>un pixel à la fois</b> depuis la base jusqu’au point choisi, puis remplit la zone autour de lui (rayon ≈ ${x1(Math.sqrt(zone/Math.PI))} cases). Chaque pixel coûte <b>1 soldat</b> ; ce qui n’est pas utilisé vous est rendu.</small>`;
+  am={lab:'Soldats utilisés',chips:pl<Infinity?chipsHTML([...[10,25,60,150].map(z=>['≈ '+z+' px',Math.ceil((pl+z)*e_)]),['Max','max']]):chipsHTML([['Max','max']])};
+  cta=`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go" data-a="exp"${err?' disabled':''}>Étendre avec ${f(n)} soldats</button>`;
   hint='Zone choisie · touchez ailleurs pour la déplacer';
  }else if(k==='ring'){
   const b=B[tgt.src],e_=ec(b),P=ringView(tgt.src),has=P.cells.length>0,mn=has?needR(b,P):0,
-   err=ringErr(G,me,tgt.src,n,P)||(n>S.bal?'Solde insuffisant.':''),
+   err=ringErr(G,me,tgt.src,n,P)||(n>(b.t|0)?NOSOL:''),
    px=Math.min(P.cells.length,Math.floor(n/e_)),lay=layersFor(P,px);
   tgt.prev=px>0?P.cells.slice(0,px):[];                         /* aperçu sur la carte : les pixels que ce montant permet */
-  const fix=err.startsWith('Mise minimale')?`<button class="lnk" data-a="setv" data-v="${mn}">Utiliser ${f(mn)}</button>`:'';
+  const fix=err.startsWith('Minimum')?`<button class="lnk" data-a="setv" data-v="${mn}">Utiliser ${f(mn)}</button>`:'';
   head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>Agrandir le territoire<small>${nom(b,tgt.src)} · ${f(pxc[tgt.src]|0)} px aujourd’hui</small></h3>${xb}</div>`;
-  body=`${steps(['Base','Montant'],1)}
+  body=`${steps(['Base','Soldats'],1)}
    <div class="kv"><div><small>Couches</small><b>≈ ${x1(lay)}</b></div><div><small>Pixels gagnés</small><b>≈ ${f(px)}</b></div><div><small>1ʳᵉ couche</small><b>${has?f(mn):'—'}</b></div></div>
    ${ownIds.length>1?`<div class="sec"><span class="lab">Base qui s’agrandit</span><div class="picks">${ownIds.map(id=>pickb(id,tgt.src===id,'src',ringInfo(id),!ringView(id).cells.length)).join('')}</div></div>`:''}
-   <small>Le territoire grandit <b>tout autour</b> de la base, une <b>couche</b> (1 case d’épaisseur) après l’autre, pixel par pixel. Chaque pixel coûte <b>${f(e_)}</b>, comme une expansion. Une couche touche tout le pourtour : elle coûte donc ${has?'<b>'+f(P.cum[1])+' px</b> aujourd’hui':'autant de pixels que le pourtour'} et <b>plus le territoire est grand, plus chaque couche coûte cher</b> (la suivante : ${P.cum[2]?f(P.cum[2]-P.cum[1])+' px':'—'}). Les territoires voisins, les montagnes et l’eau sont contournés ; ce qui n’est pas utilisé vous est rendu.</small>`;
-  am={lab:'Montant à investir',chips:has?chipsHTML([...[1,2,3,5,10].filter(z=>z<P.cum.length).map(z=>['+'+z+' couche'+(z>1?'s':''),Math.ceil(P.cum[z]*e_)]),['Max','max']]):chipsHTML([['Max','max']])};
-  cta=`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go" data-a="rng"${err?' disabled':''}>Agrandir pour ${f(n)}</button>`;
+   <small>Le territoire grandit <b>tout autour</b> de la base, une <b>couche</b> (1 case d’épaisseur) après l’autre, pixel par pixel. Chaque pixel coûte <b>1 soldat</b>, comme une expansion. Une couche touche tout le pourtour : elle coûte donc ${has?'<b>'+f(P.cum[1])+' px</b> aujourd’hui':'autant de pixels que le pourtour'} et <b>plus le territoire est grand, plus chaque couche coûte cher</b> (la suivante : ${P.cum[2]?f(P.cum[2]-P.cum[1])+' px':'—'}). Les territoires voisins, les montagnes et l’eau sont contournés ; ce qui n’est pas utilisé vous est rendu.</small>`;
+  am={lab:'Soldats utilisés',chips:has?chipsHTML([...[1,2,3,5,10].filter(z=>z<P.cum.length).map(z=>['+'+z+' couche'+(z>1?'s':''),Math.ceil(P.cum[z]*e_)]),['Max','max']]):chipsHTML([['Max','max']])};
+  cta=`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go" data-a="rng"${err?' disabled':''}>Agrandir avec ${f(n)} soldats</button>`;
   hint='Agrandissement autour de la base · réglez le montant';
  }else if(k==='foe'){
-  const v=B[tgt.id],ids=tgt.cand=contacts(G,me,tgt.id).filter(alive),j=tgt.y*W+tgt.x;
+  const v=B[tgt.id],ids=tgt.cand=contacts(G,me,tgt.id).filter(alive);
   if(!ids.includes(tgt.src))tgt.src=ids.length===1?ids[0]:null;
-  const a=tgt.src?B[tgt.src]:null,pr=a?odds(a,v):0,L=lf(a,v),cst=tc(v,j,G.rn)*L,mn=minF(v,j,G.rn,a),
-   /* viser le centre : chemin à ouvrir à travers le territoire ennemi, puis tentatives sur le centre ; coût moyen = coût ÷ chance de succès */
-   ctr=isCenter(v,j),pl=a?pathLen(G,tgt.src,tgt.x,tgt.y,tgt.id):Infinity,
-   hp=ctr&&isFinite(pl)?Math.ceil(((pl-1)*pcost(v)*L+cst)/Math.max(.02,pr)):0;
-  let err='';
-  if(!ids.length)err='Aucune de vos bases ne touche cette zone : étendez-vous jusqu’à elle.';
-  else if(a)err=assaultErr(G,me,tgt.src,tgt.x,tgt.y,n)||(n>S.bal?'Solde insuffisant.':'');
-  const fix=n<mn&&err.startsWith('Force minimale')?`<button class="lnk" data-a="setv" data-v="${mn}">Utiliser ${f(mn)}</button>`:'';
+  const a=tgt.src?B[tgt.src]:null,err=!ids.length?'Aucune de vos bases ne touche cette zone : étendez-vous jusqu’à elle.':a?assaultErr(G,me,tgt.src,tgt.x,tgt.y,n)||(n>(a.t|0)?NOSOL:''):'';
   head=`<div class="ch"><i class="dot" style="background:${PAL[v.c].m}"></i><h3>Zone ennemie<small>${nom(v,tgt.id)}</small></h3>${xb}</div>`;
-  body=`${steps(['Base','Cible','Force'],a?2:0)}
-   ${G.rn[j]==='1'?'<div class="note">🛡 Ce pixel est <b>renforcé</b> : chaque tentative coûte ×'+RFX+'.</div>':''}
-   ${ids.length?`<div class="sec"><span class="lab">Base qui attaque</span><div class="picks">${ids.map(id=>pickb(id,tgt.src===id,'src','Att. ×'+x1(ATK(B[id]))+' · '+Math.round(odds(B[id],v)*100)+' %')).join('')}</div></div>`:''}
-   ${a?`<div class="vs"><div><small>Puissance de votre base</small><b style="color:${ATKC}">×${x1(pw(a))}</b></div><div><small>Puissance de la cible</small><b style="color:${DEFC}">×${x1(pw(v))}</b></div></div>
-   <small>Prix des tentatives <b>×${lf(a,v).toFixed(2).replace('.',',')}</b> (défense ×${x1(DEF(v))} ÷ attaque ×${x1(ATK(a))})</small>
-   <div><div class="mh"><small>Chance de capture par pixel</small><b>${Math.round(pr*100)} %</b></div><div class="meter"><i style="width:${pr*100}%"></i></div></div>
-   ${ctr?`<small>Vous visez le <b>centre</b> de la base : s’il est pris, elle tombe, vous gagnez <b>${f(worth(v)/2)}</b> et votre base annexe <b>${Math.round(ANX*100)} %</b> de ses pixels restants. Chaque tentative sur le centre coûte <b>${f(cst)}</b>${isFinite(pl)&&pl>1?', après un chemin de '+(pl-1)+' pixel'+(pl>2?'s':'')+' à ouvrir':''}. Coût moyen estimé : <b>≈ ${f(hp)}</b>${hp>n?' (supérieur à votre mise)':''}.</small>`
-    :`<small>Avec ${f(n)} : environ <b>${f(n*pr/cst)} pixels</b> conquis, un par un, en partant de votre front vers le point touché. Ce n’est <b>pas le centre</b> de la base : prendre ses pixels ne la fait pas tomber. Pour la détruire, visez son centre exact (touchez son emblème). Le centre coûte ${x1(tc(v,v.y*W+v.x)/pcost(v))} fois plus qu’un pixel ordinaire et ne reçoit qu’une tentative toutes les ${Math.round(CWAIT*ASLOW*TICK/1000)} s environ.</small>`}`:''}`;
-  am=ids.length?{lab:'Force de l’assaut',chips:moneyChips()}:null;
-  cta=`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go atk" data-a="atk"${a&&!err?'':' disabled'}>${a?'Lancer l’assaut pour '+f(n):'Choisissez la base qui attaque'}</button>`;
+  body=`${steps(['Base','Cible','Soldats'],a?2:0)}
+   ${ids.length?`<div class="sec"><span class="lab">Base qui attaque</span><div class="picks">${ids.map(id=>pickb(id,tgt.src===id,'src',lvl(B[id]))).join('')}</div></div>`:''}
+   ${a?vsHTML(a,v,n):''}
+   <small>${isCenter(v,tgt.y*W+tgt.x)?'Vous visez le <b>centre</b> : il ne tombe que lorsque la garnison adverse est à zéro.':'Vos pixels avancent jusqu’au point visé. La base adverse se défend avec sa garnison.'}</small>`;
+  am=a?{lab:'Soldats envoyés',chips:troopChips(a.t|0)}:null;
+  cta=`${err?`<div class="warn">${err}</div>`:''}<button class="go atk" data-a="atk"${a&&!err?'':' disabled'}>${a?'Attaquer avec '+f(n)+' soldats':'Choisissez la base qui attaque'}</button>`;
   hint='Cible choisie · touchez ailleurs pour la déplacer';
  }else if(k==='auto'){
   const a=B[tgt.src],foes=touching(G,me,tgt.src),v=tgt.dst?B[tgt.dst]:null,
-   pr=v?odds(a,v):0,pc=v?pcost(v)*lf(a,v):0,mn=v?minA(v,a):0,px=v?n*pr/pc:0,
-   err=v?(autoErr(G,me,tgt.src,tgt.dst,n)||(n>S.bal?'Solde insuffisant.':'')):'',
-   fix=err.startsWith('Force minimale')?`<button class="lnk" data-a="setv" data-v="${mn}">Utiliser ${f(mn)}</button>`:'';
-  head=`<div class="ch"><i class="dot" style="background:${PAL[a.c].m}"></i><h3>Assaut automatique<small>depuis ${nom(a,tgt.src)}</small></h3>${xb}</div>`;
-  body=`${steps(['Base','Cible','Montant'],v?2:1)}
-   <p class="lead">Choisissez la <b>base ennemie</b> à attaquer et la somme à engager : vos pixels avancent ensuite <b>seuls</b>, sans que vous ayez à viser quoi que ce soit.</p>
-   ${ownIds.length>1?`<div class="sec"><span class="lab">Base qui attaque</span><div class="picks">${ownIds.map(id=>{const t=touching(G,me,id).length;
-     return pickb(id,tgt.src===id,'asrc',t?t+' ennemi'+(t>1?'s':'')+' au contact':'aucun contact',!t)}).join('')}</div></div>`:''}
-   <div class="sec"><span class="lab">Base ennemie à attaquer</span>${foes.length?`<div class="picks">${foes.map(id=>{const pz=pact(G,tgt.src,id);
-     return pickb(id,tgt.dst===id,'adst',pz?'🕊 paix en vigueur':Math.round(odds(a,B[id])*100)+' % par pixel',pz)}).join('')}</div>`:'<div class="warn">Cette base ne touche aucune base ennemie.</div>'}</div>
-   ${v?`<div class="vs"><div><small>Puissance de votre base</small><b style="color:${ATKC}">×${x1(pw(a))}</b></div><div><small>Puissance de la cible</small><b style="color:${DEFC}">×${x1(pw(v))}</b></div></div>
-   <small>Prix des tentatives <b>×${lf(a,v).toFixed(2).replace('.',',')}</b> (défense ×${x1(DEF(v))} ÷ attaque ×${x1(ATK(a))})</small>
-   <div><div class="mh"><small>Chance de capture par pixel</small><b>${Math.round(pr*100)} %</b></div><div class="meter"><i style="width:${pr*100}%"></i></div></div>
-   <div class="kv"><div><small>Pixels conquis</small><b>≈ ${f(px)}</b></div><div><small>Prix / tentative</small><b>${f(pc)}</b></div><div><small>Force minimale</small><b>${f(mn)}</b></div></div>
-   <small>Vos pixels conquièrent le territoire ennemi <b>progressivement</b>, couche après couche, le long de toute la frontière de contact, sans se diriger vers son centre (qui n’est <b>jamais attaqué</b>). Les pixels renforcés sont pris en dernier. Chaque tentative coûte <b>${f(pc)}</b>, réussie ou non ; le reste éventuel vous est rendu.</small>`:''}`;
-  am=v?{lab:'Force de l’assaut',chips:chipsHTML([...[10,25,60,150,400].map(z=>['≈ '+z+' px',Math.max(mn,Math.ceil(z*pc/Math.max(.05,pr)))]),['Max','max']])}:null;
-  cta=v?`${err?`<div class="warn">${err}${fix}</div>`:''}<button class="go atk" data-a="autogo"${err?' disabled':''}>Lancer l’assaut automatique pour ${f(n)}</button>`:'';
-  hint=v?'Cible choisie · réglez le montant':'Touchez la base ennemie à attaquer';
+   err=v?autoErr(G,me,tgt.src,tgt.dst,n)||(n>(a.t|0)?NOSOL:''):'';
+  head=`<div class="ch"><i class="dot" style="background:${PAL[a.c].m}"></i><h3>Assaut automatique<small>depuis ${nom(a,tgt.src)} · 🪖 ${f(a.t|0)}</small></h3>${xb}</div>`;
+  body=`${steps(['Base','Cible','Soldats'],v?2:1)}
+   ${ownIds.length>1?`<div class="sec"><span class="lab">Base qui attaque</span><div class="picks">${ownIds.map(id=>pickb(id,tgt.src===id,'asrc',lvl(B[id]),!touching(G,me,id).length)).join('')}</div></div>`:''}
+   <div class="sec"><span class="lab">Base ennemie</span><div class="picks">${foes.map(id=>pickb(id,tgt.dst===id,'adst',pact(G,tgt.src,id)?'🕊 paix':'🪖 '+f(B[id].t|0),pact(G,tgt.src,id))).join('')}</div></div>
+   ${v?vsHTML(a,v,n):''}`;
+  am=v?{lab:'Soldats envoyés',chips:troopChips(a.t|0)}:null;
+  cta=v?`${err?`<div class="warn">${err}</div>`:''}<button class="go atk" data-a="autogo"${err?' disabled':''}>Attaquer avec ${f(n)} soldats</button>`:'';
+  hint=v?'Cible choisie':'Touchez la base ennemie à attaquer';
  }else if(k==='fort'){
-  const b=B[tgt.src],kk=tgt.sel.size,unit=fortCost(b,1),cost=fortCost(b,kk),have=rnOf(G,tgt.src),err=kk&&cost>S.bal?'Solde insuffisant.':'';
+  const b=B[tgt.src],kk=tgt.sel.size,unit=fortCost(b,1),cost=fortCost(b,kk),have=rnOf(G,tgt.src),err=kk&&cost>(b.t|0)?NOSOL:'';
   head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>Renforcer des pixels<small>${nom(b,tgt.src)} · ${f(pxc[tgt.src]|0)} px de territoire</small></h3>${xb}</div>`;
   body=`${steps(['Base','Pixels'],1)}
    <p class="lead">Touchez sur la carte les <b>pixels de cette base</b> (surlignés) à renforcer : ils passent en bleu clair. Retouchez un pixel choisi pour le désélectionner. Un pixel renforcé est <b>${RFX} fois plus résistant</b> : l’ennemi dépense ${RFX} fois plus pour le conquérir. Le <b>centre</b> ne peut pas être renforcé.</p>
@@ -1245,11 +1180,11 @@ function hud(){
    <div class="sec"><span class="lab">Périmètre en un toucher</span><div class="chips"><button data-a="perim" data-v="contour">Tout le contour</button><button data-a="perim" data-v="front">Côté ennemi</button><button class="${tgt.brush===-1?'on':''}" data-a="brush" data-v="-1">◯ Cercle au choix</button></div>
     <small>${tgt.brush===-1?'Touchez la carte : le cercle autour du centre qui passe par ce point est sélectionné. Touchez plusieurs distances pour l’épaissir.':'Tout le bord du territoire, ou seulement la partie proche de l’ennemi.'}</small></div>
    <div class="kv"><div><small>Sélection</small><b>${f(kk)} px</b></div><div><small>Prix / pixel</small><b>${f(unit)}</b></div><div><small>Coût total</small><b>${f(cost)}</b></div></div>
-   <small>Cette base compte déjà <b>${f(have)}</b> pixel${have>1?'s':''} renforcé${have>1?'s':''}. Renforcer un pixel coûte ${Math.round(RFC*100)} % du prix d’un pixel de la base ; cet argent n’est <b>pas remboursé</b> (ni si le pixel est retiré ou conquis, ni à la suppression de la base). Un pixel pris par l’ennemi perd son renforcement. Les pixels renforcés sont visibles des deux camps (petit point clair).</small>`;
+   <small>Cette base compte déjà <b>${f(have)}</b> pixel${have>1?'s':''} renforcé${have>1?'s':''}. Renforcer un pixel coûte 1 soldat ; il n’est <b>pas remboursé</b> (ni si le pixel est retiré ou conquis, ni à la suppression de la base). Un pixel pris par l’ennemi perd son renforcement. Les pixels renforcés sont visibles des deux camps (petit point clair).</small>`;
   cta=`${err?`<div class="warn">${err}</div>`:''}<button class="go" data-a="fortgo"${kk&&!err?'':' disabled'}>${kk?'Renforcer '+f(kk)+' pixel'+(kk>1?'s':'')+' · '+f(cost):'Touchez des pixels de la base'}</button>`;
   hint='Touchez les pixels à renforcer · '+f(kk)+' choisi'+(kk>1?'s':'');
  }else if(k==='add'){
-  const b=B[tgt.src],kk=tgt.sel.size,cost=addCost(b,[...tgt.sel]),err=kk&&cost>S.bal?'Solde insuffisant.':'';
+  const b=B[tgt.src],kk=tgt.sel.size,cost=addCost(b,[...tgt.sel]),err=kk&&cost>(b.t|0)?NOSOL:'';
   head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>Créer des pixels<small>${nom(b,tgt.src)} · ${f(pxc[tgt.src]|0)} px de territoire</small></h3>${xb}</div>`;
   body=`${steps(['Base','Pixels'],1)}
    <p class="lead">Touchez une <b>case libre collée à votre territoire</b> (cases éclairées) : <b>un toucher = un pixel</b>. Vous pouvez enchaîner à partir d’un pixel déjà choisi. Retouchez-le pour l’enlever. Zoomez pour viser juste.</p>
@@ -1264,10 +1199,18 @@ function hud(){
   body=`${steps(['Base','Pixels'],1)}
    <p class="lead">Touchez sur la carte les <b>pixels de cette base</b> (surlignés) à retirer : ils passent en rouge. Retouchez un pixel choisi pour le désélectionner. Le <b>centre</b> de la base ne peut pas être retiré.</p>
    <div class="sec"><span class="lab">Pinceau · pixels choisis à chaque toucher</span><div class="chips">${BR.map(r=>`<button class="${(tgt.brush|0)===r?'on':''}" data-a="brush" data-v="${r}">${brushCells(50,50,r).length} px</button>`).join('')}<button data-a="tclr"${kk?'':' disabled'}>Tout désélectionner</button></div></div>
-   <div class="kv"><div><small>Sélection</small><b>${f(kk)} px</b></div><div><small>Pixels payés</small><b>${f(rf.m)} / ${f(paid)}</b></div><div><small>Remboursement</small><b>+${f(rf.gain)}</b></div></div>
-   <small>Retirer un pixel <b>payé</b> (expansion ou agrandissement) rend <b>${Math.round(RMREF*100)} %</b> de son prix, soit ${(ec(b)*RMREF).toLocaleString('fr-FR')} par pixel pour cette base. Cette base compte ${f(paid)} pixels payés : ils sont remboursés en retirant n’importe quel pixel non nul. Le disque de départ et les pixels conquis se retirent sans remboursement s’il n’y a plus de pixels payés. Les pixels <b>nuls</b> ne rapportent <b>jamais rien</b>. Les pixels retirés redeviennent du terrain libre, et la valeur de la base baisse du prix payé.</small>`;
+   <div class="kv"><div><small>Sélection</small><b>${f(kk)} px</b></div></div>
+   <small>Les pixels retirés ne rendent rien.</small>`;
   cta=`${err?`<div class="warn">${err}</div>`:''}<button class="go" data-a="trimgo"${kk&&!err?'':' disabled'}>${kk?'Retirer '+f(kk)+' pixel'+(kk>1?'s':'')+(rf.gain?' · +'+f(rf.gain):''):'Touchez des pixels de la base'}</button>`;
   hint='Touchez les pixels à retirer · '+f(kk)+' choisi'+(kk>1?'s':'');
+ }else if(k==='sol'){
+  const b=B[tgt.src],t=b.t|0,hit=G.att.some(q=>isA(q)&&q.t===tgt.src);
+  head=`<div class="ch"><i class="dot" style="background:${PAL[b.c].m}"></i><h3>Soldats<small>${nom(b,tgt.src)}</small></h3>${xb}</div>`;
+  body=`<div class="kv"><div><small>Garnison</small><b>${f(t)}</b></div><div><small>Prix / soldat</small><b>${SOL}</b></div><div><small>Montant</small><b>${f(n*SOL)}</b></div></div>
+   ${hit?'<div class="warn">Base attaquée : sa garnison se défend. Vous pouvez envoyer des renforts, pas en retirer.</div>':''}`;
+  am={lab:'Nombre de soldats',chips:troopChips(t)+chipsHTML([['Max achat',Math.floor(S.bal/SOL)]])};
+  cta=`<button class="go" data-a="rec"${n>0&&n*SOL<=S.bal?'':' disabled'}>Recruter ${f(n)} · −${f(n*SOL)}</button><button class="dng" data-a="ret"${n>0&&n<=t&&!hit?'':' disabled'}>Retirer ${f(n)} · +${f(n*SOL)}</button>`;
+  hint='';
  }else if(k==='rel'){
   const A=B[tgt.a],V=B[tgt.b],mine_=RL(tgt.a,tgt.b),their=RL(tgt.b,tgt.a);
   head=`<div class="ch"><i class="dot" style="background:${PAL[V.c].m}"></i><h3>Relation avec ${nom(V,tgt.b)}<small>depuis ${nom(A,tgt.a)}</small></h3>${xb}</div>`;
@@ -1282,15 +1225,15 @@ function hud(){
   const a=tgt.a?B[tgt.a]:null,v=tgt.b?B[tgt.b]:null,ok2=!!(a&&v&&tgt.a!==tgt.b),lk=ok2&&!!(G.lk||{})[pk(tgt.a,tgt.b)],lpart=ok2?linkParts(G,tgt.a,tgt.b):[0,0],cost=ok2?linkCost(G,tgt.a,tgt.b):0,
    la=ok2?linksOf(G,tgt.a).length:0,lb=ok2?linksOf(G,tgt.b).length:0,
    bz=ok2&&!lk&&(la>=MAXLK||lb>=MAXLK),
-   err=!ok2?'':bz?(la>=MAXLK?nom(a,tgt.a):nom(v,tgt.b))+' a déjà '+MAXLK+' liens (maximum) : rompez-en un d’abord.':cost>S.bal?'Solde insuffisant.':'',
+   err=!ok2?'':bz?(la>=MAXLK?nom(a,tgt.a):nom(v,tgt.b))+' a déjà '+MAXLK+' liens (maximum) : rompez-en un d’abord.':cost>(a.t|0)?NOSOL:'',
    inf=(id,o2)=>{const n=linksOf(G,id).length;return o2&&(G.lk||{})[pk(o2,id)]?'🔗 déjà reliées':'🔗 '+n+'/'+MAXLK+' · '+lvl(B[id])};
   head=`<div class="ch"><h3>Relier deux de vos bases<small>Un lien protège vos bases l’une par l’autre</small></h3>${xb}</div>`;
   body=`<p class="lead">Reliez <b>deux de vos bases</b> : un trait violet les unit sur la carte. Si l’une <b>tombe</b> (son centre est pris), chaque base qui lui était reliée reçoit <b>le quart</b> des pixels que la base tombée tenait encore (hors pixels nuls), et ils s’ajoutent à sa valeur. Chaque base peut avoir jusqu’à <b>${MAXLK} liens</b>, pas un de plus. Le prix dépend de <b>l’argent investi</b> et du <b>nombre de pixels</b> de chacune des deux bases.</p>
    <div class="sec"><span class="lab">Première base</span><div class="picks">${ownIds.length?ownIds.map(id=>pickb(id,tgt.a===id,'lsrc',inf(id,tgt.b),id===tgt.b)).join(''):'<div class="note">Vous n’avez aucune base.</div>'}</div></div>
    <div class="sec"><span class="lab">Deuxième base</span><div class="picks">${ownIds.map(id=>pickb(id,tgt.b===id,'ldst',inf(id,tgt.a),id===tgt.a)).join('')}</div></div>
-   ${ok2?`<div class="kv"><div><small>Argent investi</small><b>${f(lpart[0])}</b></div><div><small>Territoire</small><b>${f(lpart[1])}</b></div><div><small>Coût du lien</small><b>${f(cost)}</b></div></div>`:''}`;
+   ${ok2?`<div class="note">Coût : <b>${f(cost)}</b> soldats, pris sur la première base.</div>`:''}`;
   cta=ok2?(lk?`<div class="note">🔗 Ces deux bases sont reliées.</div><button class="dng" data-a="lz0">Rompre le lien (sans remboursement)</button>`
-   :`${err?`<div class="warn">${err}</div>`:''}<button class="go" data-a="lz1"${err?' disabled':''}>Relier pour ${f(cost)}</button>`):'';
+   :`${err?`<div class="warn">${err}</div>`:''}<button class="go" data-a="lz1"${err?' disabled':''}>Relier · ${f(cost)} soldats</button>`):'';
   hint=!a?'Touchez une de vos bases':!v?'Touchez la seconde base':'';
  }else if(k==='peace'){
   const a=tgt.a?B[tgt.a]:null,v=tgt.b?B[tgt.b]:null,p=a&&v?PC(tgt.a,tgt.b):null,foeIds=Object.keys(B).filter(id=>B[id].o!==me&&!B[id].dm).sort(),
@@ -1305,15 +1248,15 @@ function hud(){
    :`<button class="go" data-a="pz1">Proposer la paix</button>`):'';
   hint=!a?'Touchez une de vos bases':!v?'Touchez une base ennemie':'';
  }else if(k==='bpick'||k==='new'){
-  const placed=k==='new',fb={i:Math.max(n,MIN)},dn=dcells({x:60,y:60,i:fb.i}).length,err=placed?(buildErr(G,me,tgt.x,tgt.y,n)||(n>S.bal?'Solde insuffisant.':'')):'';
+  const placed=k==='new',fb={i:Math.max(n*SOL,MIN)},dn=dcells({x:60,y:60,i:fb.i}).length,err=placed?(buildErr(G,me,tgt.x,tgt.y,n)||(n*SOL>S.bal?'Solde insuffisant.':'')):'';
   if(placed)tgt.err=err;
   head=`<div class="ch"><i class="dot" style="background:${PAL[m].m}"></i><h3>Construire une base<small>${NOMS[tier(fb.i)]}</small></h3>${xb}</div>`;
-  body=`${steps(['Lieu','Montant'],placed?1:0)}
+  body=`${steps(['Lieu','Soldats'],placed?1:0)}
    ${placed?'':'<p class="lead">Touchez la carte à l’endroit où vous voulez <b>poser votre base</b>.</p>'}
-   <div class="kv"><div><small>Expansion</small><b>×${x1(gw(fb))}</b></div><div><small>Puissance</small><b>×${x1(pw(fb))}</b></div><div><small>Pixel</small><b>${f(ec(fb))}</b></div></div>
-   <small>La base apparaît comme un petit disque de <b>${dn} pixels</b> (${dcells({x:60,y:60,i:MIN}).length} pour ${f(MIN)}, ${dcells({x:60,y:60,i:1e9}).length} pour 1 milliard). Son <b>centre</b> est son point faible : si l’ennemi s’en empare, la base tombe. L’investissement fixe sa <b>vitesse</b>, sa <b>puissance</b>, le <b>prix de ses pixels</b> et le coût de ses améliorations. ${nm}/${MAX} bases · ${DMIN} cases minimum entre deux bases.</small>`;
-  am={lab:'Investissement de la base',chips:moneyChips()};
-  cta=`${err?`<div class="warn">${err}</div>`:''}<button class="go" data-a="build"${placed&&!err?'':' disabled'}>${placed?'Construire pour '+f(n):'Choisissez un emplacement'}</button>`;
+   <div class="kv"><div><small>Soldats</small><b>${f(n)}</b></div><div><small>Prix / soldat</small><b>${SOL}</b></div><div><small>Coût</small><b>${f(n*SOL)}</b></div></div>
+   <small>La base est fondée avec sa garnison. Son <b>centre</b> ne tombe que si tous ses soldats sont éliminés.</small>`;
+  am={lab:'Soldats de départ',chips:moneyChips()};
+  cta=`${err?`<div class="warn">${err}</div>`:''}<button class="go" data-a="build"${placed&&!err?'':' disabled'}>${placed?'Recruter '+f(n)+' soldats et construire · '+f(n*SOL):'Choisissez un emplacement'}</button>`;
   hint=placed?'Touchez ailleurs pour déplacer la base':'Touchez la carte pour placer votre base';
  }else{
   const has=ownIds.length>0,rels=[],pcs=[],lks=Object.keys(G.lk||{}).map(kk=>kk.split('-')).filter(p=>B[p[0]]&&B[p[1]]&&B[p[0]].o===me);
@@ -1327,7 +1270,7 @@ function hud(){
     <button class="tile rng" data-a="start" data-v="ring"${has?'':' disabled'}><span class="tic">${I.rng}</span><b>Agrandir</b><small>Tout autour d’une base</small></button>
     <button class="tile atk wide" data-a="start" data-v="atk"${has?'':' disabled'}><span class="tic">${I.atk}</span><span><b>Attaquer</b><br><small>Prendre des pixels à l’adversaire</small></span></button>
     <button class="tile atk wide" data-a="start" data-v="auto"${has?'':' disabled'}><span class="tic">${I.aut}</span><span><b>Attaque automatique</b><br><small>Choisir la base ennemie : vos pixels avancent seuls</small></span></button>
-    <button class="tile bld" data-a="bpick"><span class="tic">${I.bld}</span><span><b>Construire une base</b><br><small>Dès ${f(MIN)} · vous choisissez l’emplacement</small></span></button>
+    <button class="tile bld" data-a="bpick"><span class="tic">${I.bld}</span><span><b>Construire une base</b><br><small>Dès ${TMIN} soldats · vous choisissez l’emplacement</small></span></button>
     <button class="tile rng wide" data-a="peace"${has?'':' disabled'}><span class="tic">🕊</span><span><b>Paix</b><br><small>Proposer ou conclure un accord avec une base ennemie</small></span></button>
     <button class="tile exp wide" data-a="link"${ownIds.length>1?'':' disabled'}><span class="tic">🔗</span><span><b>Relier deux bases</b><br><small>Jusqu’à ${MAXLK} liens par base · si l’une tombe, l’autre reçoit ¼ de son territoire</small></span></button>
      <button class="tile frt wide" data-a="nuls"><span class="tic">◩</span><span><b>${showNul?'Masquer':'Voir'} mes pixels nuls</b><br><small>${f(ownIds.reduce((t,id)=>t+nlOf(G,id),0))} px sans valeur · en jaune-vert sur la carte</small></span></button></div>
@@ -1351,23 +1294,25 @@ function hud(){
 async function act(n,fn,ok){
  if(busy||!ready())return msg(ready()?'Patientez…':'Connectez-vous pour jouer.','err');
  if(!(n<=S.bal))return msg('Solde insuffisant.','err');
- busy=1;msg('');pay(n);
+ busy=1;msg('');if(n)pay(n);
  const r=await tx(fn).catch(fail);
- if(!r)pay(-n);else if(ok)ok();
+ if(!r){if(n)pay(-n)}else if(ok)ok();
  busy=0;hud();
 }
 
+const spend=(sid,n,fn,ok)=>act(0,d=>{const b=d.b[sid];if(!b||b.o!==ME_()||(b.t|0)<n){msg(NOSOL,'err');return false}if(fn(d)===false)return false;b.t-=n},ok);
+const dispo=()=>{const b=tgt&&G.b[tgt.src||tgt.id];return b?b.t|0:Math.floor(S.bal/SOL)};
 /* montant proposé quand on choisit une zone : le chemin + une zone de 16 pixels (modeste, ajustable) */
 const defGrow=(s,x,y)=>{const b=G.b[s],pl=pathLen(G,s,x,y);if(!b||pl===Infinity)return;
- let v=Math.ceil((pl+16)*ec(b));if(v>S.bal&&S.bal>=needG(b,pl))v=Math.floor(S.bal);$('#am').value=v};
+ let v=Math.ceil((pl+16)*ec(b));if(v>(b.t|0)&&(b.t|0)>=needG(b,pl))v=b.t|0;$('#am').value=v};
 
 /* montant proposé pour un agrandissement : deux couches (ou ce que permet le solde, s’il couvre au moins une couche) */
 const defRing=s=>{const b=G.b[s],P=ringView(s);if(!b||!P.cells.length)return;
- let v=Math.ceil(P.cum[Math.min(2,P.cum.length-1)]*ec(b));if(v>S.bal&&S.bal>=needR(b,P))v=Math.floor(S.bal);$('#am').value=v};
+ let v=Math.ceil(P.cum[Math.min(2,P.cum.length-1)]*ec(b));if(v>(b.t|0)&&(b.t|0)>=needR(b,P))v=b.t|0;$('#am').value=v};
 
 /* assaut automatique : montant proposé = environ 30 pixels conquis (ou ce que permet le solde, s’il couvre au moins le minimum) */
-const defAuto=(s,t)=>{const a=G.b[s],v=G.b[t];if(!a||!v)return;
- let x=Math.max(minA(v,a),Math.ceil(30*pcost(v)*lf(a,v)/Math.max(.05,odds(a,v))));if(x>S.bal&&S.bal>=minA(v,a))x=Math.floor(S.bal);$('#am').value=x};
+const defAuto=s=>{const a=G.b[s];if(a)$('#am').value=Math.max(10,Math.floor((a.t|0)/2))};
+
 /* ouvre l’assaut automatique depuis la base s ; la cible t est choisie d’office s’il n’y a qu’une seule base ennemie au contact */
 const openAuto=(s,t)=>{const foes=touching(G,ME_(),s);if(!t&&foes.length===1)t=foes[0];tgt={k:'auto',src:s,dst:t||null};if(t)defAuto(s,t)};
 
@@ -1539,11 +1484,11 @@ const onAct=ev=>{
   preset('Partie réinitialisée · ');
   return tx(d=>{const er=resetGame(d,isOwner());if(er){pre='';msg(er,'err');return false}})
    .then(r=>{if(r){tgt=null;msg('Partie réinitialisée : carte vierge, bases remboursées.','ok');hud()}else pre=''}).catch(e=>{pre='';return fail(e)})}
- if(a==='setv'){$('#am').value=v==='max'?Math.max(1,Math.floor(S.bal)):v;return hud()}
+ if(a==='setv'){$('#am').value=v==='max'?dispo():v;return hud()}
  if(a==='rc'){const u=el.dataset.u;
   if(!ready())return msg('Connectez-vous pour jouer.','err');
-  return tx(d=>{const i=d.att.findIndex(q=>q.u===u&&q.o===me);if(i<0)return false;const q=d.att.splice(i,1)[0];d.e[me]=(d.e[me]||0)+Math.floor(q.f)})
-   .then(r=>{if(r)msg('Ordre rappelé : la force restante vous est rendue.','ok')}).catch(fail)}
+  return tx(d=>{const i=d.att.findIndex(q=>q.u===u&&q.o===me);if(i<0)return false;const q=d.att.splice(i,1)[0];rendre(d,q.s,me,q.f)})
+   .then(r=>{if(r)msg('Ordre rappelé : les soldats restants rentrent à la base.','ok')}).catch(fail)}
  if(a==='sel'){tgt={k:'own',id};return hud()}
  if(a==='rel'){const src=el.dataset.src||(tgt&&tgt.k==='own'?tgt.id:null);if(!src||!id)return;tgt={k:'rel',a:src,b:id};return hud()}
  if(a==='start'){tgt={k:'pick',act:v};return hud()}
@@ -1554,7 +1499,7 @@ const onAct=ev=>{
  if(a==='main'){if(!ready())return msg('Connectez-vous pour jouer.','err');const was=(G.mn||{})[me]===id;
   return tx(d=>{const er=setMain(d,me,id);if(er){msg(er,'err');return false}})
    .then(r=>{if(r)msg(was?'Base principale retirée.':'Base principale désignée : son emblème est mis en valeur pour tous.','ok')}).catch(fail)}
- if(a==='bpick'){if(amt()<MIN)$('#am').value=10000;tgt={k:'bpick'};return hud()}
+ if(a==='bpick'){if(amt()<TMIN)$('#am').value=TMIN;tgt={k:'bpick'};return hud()}
  if(!tgt)return;
  if(tgt.k==='link'){
   if(a==='lsrc'){tgt.a=id;return hud()}
@@ -1563,7 +1508,7 @@ const onAct=ev=>{
   if(a==='lz0'){if(!ready())return msg('Connectez-vous pour jouer.','err');
    return tx(d=>{const er=linkSet(d,me,x,y,'n',0);if(er){msg(er,'err');return false}}).then(r=>{if(r)msg('Lien rompu.','ok')}).catch(fail)}
   if(a==='lz1'){const A_=G.b[x],V_=G.b[y];if(!A_||!V_)return;const cost=linkCost(G,x,y);
-   return act(cost,d=>{const er=linkSet(d,me,x,y,'p',cost);if(er){msg(er,'err');return false}},()=>msg('Bases reliées : si l’une tombe, l’autre reçoit le quart de son territoire.','ok'))}}
+   return spend(x,cost,d=>{const er=linkSet(d,me,x,y,'p',cost);if(er){msg(er,'err');return false}},()=>msg('Bases reliées : si l’une tombe, l’autre reçoit le quart de son territoire.','ok'))}}
  if(tgt.k==='peace'){
   if(a==='psrc'){tgt.a=id;return hud()}
   if(a==='pdst'){tgt.b=id;return hud()}
@@ -1576,16 +1521,16 @@ const onAct=ev=>{
   if(a==='asrc'){openAuto(id,tgt.dst&&touching(G,me,id).includes(tgt.dst)?tgt.dst:null);return hud()}
   if(a==='adst'){if(tgt.dst!==id){tgt.dst=id;defAuto(tgt.src,id)}return hud()}
   if(a==='autogo'){const n=amt(),{src,dst}=tgt;if(!dst)return msg('Choisissez la base ennemie à attaquer.','err');
-   return act(n,d=>{const er=autoAssault(d,me,m,src,dst,n);if(er){msg(er,'err');return false}},()=>{tgt=null;msg('Assaut automatique lancé : vos pixels avancent seuls vers la base ennemie.','ok')})}}
+   return spend(src,n,d=>{const er=autoAssault(d,me,m,src,dst,n);if(er){msg(er,'err');return false}},()=>{tgt=null;msg('Assaut automatique lancé : vos pixels avancent seuls vers la base ennemie.','ok')})}}
  if(tgt.k==='fort'&&a==='fortgo'){
   const bid=tgt.src,list=[...tgt.sel],b=G.b[bid];if(!b||!list.length)return;
   const cost=fortCost(b,list.length),k_=list.length;
-  return act(cost,d=>{const er=fortify(d,me,bid,list,cost);if(er){msg(er,'err');return false}},()=>{tgt={k:'own',id:bid};msg(f(k_)+' pixel'+(k_>1?'s':'')+' renforcé'+(k_>1?'s':'')+' : '+(k_>1?'ils coûtent':'il coûte')+' '+RFX+' fois plus cher à l’ennemi.','ok')})}
+  return spend(bid,cost,d=>{const er=fortify(d,me,bid,list,cost);if(er){msg(er,'err');return false}},()=>{tgt={k:'own',id:bid};msg(f(k_)+' pixel'+(k_>1?'s':'')+' renforcé'+(k_>1?'s':'')+' : '+(k_>1?'ils coûtent':'il coûte')+' '+RFX+' fois plus cher à l’ennemi.','ok')})}
  if(tgt.k==='add'){
   if(a==='tclr'){tgt.sel=new Set();return hud()}
   if(a==='addgo'){const bid=tgt.src,b=G.b[bid],list=[...tgt.sel];if(!b||!list.length)return;
    const cost=addCost(b,list);
-   return act(cost,d=>{const er=addPx(d,me,bid,list,cost);if(er){msg(er,'err');return false}},()=>{tgt={k:'add',src:bid,sel:new Set()};msg(list.length>1?'Pixels créés.':'Pixel créé.','ok')})}}
+   return spend(bid,cost,d=>{const er=addPx(d,me,bid,list,cost);if(er){msg(er,'err');return false}},()=>{tgt={k:'add',src:bid,sel:new Set()};msg(list.length>1?'Pixels créés.':'Pixel créé.','ok')})}}
  if(tgt.k==='trim'||tgt.k==='fort'){
   if(a==='brush'){tgt.brush=+v;return hud()}
   if(a==='tclr'){tgt.sel=new Set();return hud()}
@@ -1600,6 +1545,11 @@ const onAct=ev=>{
    return tx(d=>{const er=trim(d,me,bid,list,out);if(er){msg(er,'err');return false}})
     .then(r=>{if(r){tgt={k:'own',id:bid};if(!(out.gain>0))msg(f(out.k)+' pixel'+(out.k>1?'s':'')+' retiré'+(out.k>1?'s':'')+' : aucun n’était un pixel payé, donc pas de remboursement.','ok')}else pre=''})
     .catch(e=>{pre='';return fail(e)}).finally(()=>{busy=0;hud()})}}
+ if(a==='rec'||a==='ret'){const bid=tgt.src,n=amt();if(n<1)return;
+  if(a==='rec')return act(n*SOL,d=>{const er=garnison(d,me,bid,n);if(er){msg(er,'err');return false}},()=>msg('+'+f(n)+' soldats.','ok'));
+  if(!ready())return msg('Connectez-vous pour jouer.','err');
+  return tx(d=>{const er=garnison(d,me,bid,-n);if(er){msg(er,'err');return false}}).catch(fail)}
+ if(a==='go'&&v==='sol'){tgt={k:'sol',src:tgt.id};$('#am').value=100;return hud()}
  if(a==='go'){if(v==='ring'){const s0=tgt.id;tgt={k:'ring',src:s0};defRing(s0)}else if(v==='trim'){tgt={k:'trim',src:tgt.id,sel:new Set(),brush:0}}else if(v==='fort'){tgt={k:'fort',src:tgt.id,sel:new Set(),brush:0}}else if(v==='add'){tgt={k:'add',src:tgt.id,sel:new Set()}}else if(v==='auto'){openAuto(tgt.id)}else tgt={k:'aim',act:v,id:tgt.id};return hud()}
  if(a==='pickb'){if(tgt.act==='ring'){tgt={k:'ring',src:id};defRing(id)}else if(tgt.act==='auto'){openAuto(id)}else tgt={k:'aim',act:tgt.act,id};return hud()}
  if(a==='src'){if(tgt.k==='aim')tgt.id=id;else tgt.src=id;if(tgt.k==='ring')defRing(id);return hud()}
@@ -1617,247 +1567,27 @@ const onAct=ev=>{
    .catch(e=>{pre='';return fail(e)})}
  if(a==='a'||a==='d'){
   const bid=tgt.id,b=G.b[bid];if(!b)return;const lvl=b[a]|0;
-  return act(up(b,a),d=>{const er=upgrade(d,me,bid,a,lvl);if(er){msg(er,'err');return false}},()=>msg(a==='a'?'Attaque améliorée.':'Défense améliorée.','ok'))}
+  return spend(bid,up(b,a),d=>{const er=upgrade(d,me,bid,a,lvl);if(er){msg(er,'err');return false}},()=>msg(a==='a'?'Attaque améliorée.':'Défense améliorée.','ok'))}
  if(a==='build'){
   const n=amt(),{x,y}=tgt;
-  return act(n,d=>{const er=build(d,me,m,x,y,n);if(er){msg(er,'err');return false}},()=>{tgt=null;msg('Base construite.','ok')})}
+  return act(n*SOL,d=>{const er=build(d,me,m,x,y,n);if(er){msg(er,'err');return false}},()=>{tgt=null;msg('Base construite.','ok')})}
  if(a==='exp'){
   const n=amt(),{x,y,src}=tgt;
-  return act(n,d=>{const er=expand(d,me,m,src,x,y,n);if(er){msg(er,'err');return false}},()=>{tgt=null;msg('Expansion lancée : vos pixels avancent un par un.','ok')})}
+  return spend(src,n,d=>{const er=expand(d,me,m,src,x,y,n);if(er){msg(er,'err');return false}},()=>{tgt=null;msg('Expansion lancée : vos pixels avancent un par un.','ok')})}
  if(a==='rng'){
   const n=amt(),src=tgt.src;
-  return act(n,d=>{const er=enlarge(d,me,m,src,n);if(er){msg(er,'err');return false}},()=>{tgt=null;msg('Agrandissement lancé : le territoire grandit tout autour de la base.','ok')})}
+  return spend(src,n,d=>{const er=enlarge(d,me,m,src,n);if(er){msg(er,'err');return false}},()=>{tgt=null;msg('Agrandissement lancé : le territoire grandit tout autour de la base.','ok')})}
  if(a==='atk'){
   const n=amt(),{x,y,src}=tgt;if(!src)return msg('Choisissez la base qui attaque.','err');
-  return act(n,d=>{const er=assault(d,me,m,src,x,y,n);if(er){msg(er,'err');return false}},()=>{tgt=null;msg('Assaut lancé : vos pixels avancent un par un.','ok')})}
+  return spend(src,n,d=>{const er=assault(d,me,m,src,x,y,n);if(er){msg(er,'err');return false}},()=>{tgt=null;msg('Assaut lancé : vos pixels avancent un par un.','ok')})}
 };
 R.querySelector('.sheet').onclick=onAct;$('#hint').onclick=onAct;
 $('#am').oninput=()=>hud();
 
 /* ═════════ PAGE D’AIDE ═════════ */
-const helpHTML=()=>{
- const rows=[1e3,1e4,1e5,1e6,1e7,1e8,1e9].map(v=>{const b={i:v};
-  return`<tr><td>${f(v)}</td><td>${NOMS[tier(v)]}</td><td>${dcells({x:60,y:60,i:v}).length}</td><td>×${x1(gw(b))}</td><td>×${x1(pw(b))}</td><td>${f(ec(b))}</td></tr>`}).join('');
- const lrows=Array.from({length:LVL-1},(_,i)=>{const c=UP0*UPG**i;
-  return`<tr><td>${i+1} → ${i+2}</td><td>×${x1(mul(i+2))}</td><td>${x1(c*100)} %</td><td>${x1(c*UDEF*100)} %</td></tr>`}).join('');
- const tot=Array.from({length:LVL-1},(_,i)=>UP0*UPG**i).reduce((a,b)=>a+b,0);
- return`
-<h3>Le principe</h3>
-<p>Deux joueurs (bleu et rouge) se disputent une carte de ${W} × ${H} pixels. Vous dépensez votre <b>solde</b> pour poser des bases, agrandir votre territoire, améliorer vos bases et conquérir celles de l’adversaire. La barre du haut donne la part des terres (hors montagnes et eau) tenue par chacun ; votre couleur est celle du pourcentage de gauche. Tout est en temps réel et chaque action est visible par les deux joueurs.</p>
-<p>Tout est payé <b>d’avance</b>. L’argent d’une attaque ou d’une expansion devient de la « force » : ce qui n’est pas utilisé vous est <b>restitué</b> automatiquement (message « Force restituée »).</p>
-
-<h3>Tout dépend de l’argent investi dans chaque base</h3>
-<p>Chaque base a sa propre <b>mise</b>. Tout ce qu’elle peut faire en découle par des formules fixes : chaque investissement a donc un effet prévisible. Quand on <b>multiplie la mise par 10</b> :</p>
-<ul>
-<li>la <b>puissance</b> est multipliée par ${x1(10**.3)} ;</li>
-<li>la <b>vitesse</b> (pixels par cycle) augmente de ${Math.round((10**.1-1)*100)} % ;</li>
-<li>le <b>prix d’un pixel</b> est multiplié par 10 (un pixel coûte 1/${QPX} de la mise) ;</li>
-<li>le <b>coût de chaque niveau d’amélioration</b> est multiplié par 10 (il est proportionnel à la mise).</li>
-</ul>
-<p>Les petites bases étendent le territoire à bas prix, mais leurs pixels sont fragiles. Les grosses bases sont puissantes et rapides, mais chaque pixel coûte cher.</p>
-
-<h3>Lire la carte</h3>
-<ul>
-<li><b>Gris</b> : terrain libre. <b>Bleu / rouge</b> : territoires des joueurs.</li>
-<li><b>Reliefs ombrés</b> (neige, ocre, violet, collines vertes) : montagnes. <b>Turquoise</b> : eau. <b>Petites pierres claires</b> : gués (voir « Le relief »).</li>
-<li><b>Zoom</b> : molette, pincement à deux doigts ou boutons + / − en bas à droite de la carte ; glissez pour déplacer la vue, ⤢ pour revoir toute la carte. Seule la carte zoome, pas le menu.</li>
-<li><b>Trait clair de 2 px</b> : bord d’un territoire. <b>Trait bicolore épais</b> : front entre les deux camps, coupé en deux moitiés qui montrent le niveau de colère de chaque base (voir « 10. Niveaux de colère »). <b>Trait jaune</b> : limite entre deux de vos bases.</li>
-<li><b>Pastille ronde sur une frontière</b> : la moitié tournée vers votre base montre votre colère, l’autre celle de l’adversaire. Touchez-la pour régler la vôtre.</li>
-<li><b>Emblème d’une base</b> : sa forme indique son palier (${NOMS.join(', ')}). Les <b>pointes orange</b> sont les niveaux d’attaque, les <b>arcs clairs</b> les niveaux de défense. Les deux pastilles du bas affichent ces niveaux en chiffres.</li>
-<li><b>Viseur avec anneau</b> : un ordre en cours (assaut ou expansion ciblée). L’anneau se vide à mesure que la force est consommée. Pour un <b>agrandissement</b>, il n’y a pas de viseur : l’anneau entoure la base elle-même.</li>
-</ul>
-
-<h3>Utiliser le menu</h3>
-<p>Toutes les actions passent par le menu. Toucher le terrain libre de la carte ne pose rien par accident.</p>
-<ul>
-<li><b>Étendre</b> : (1) sélectionnez une de vos bases, sur la carte ou dans le menu ; (2) appuyez sur « Étendre » ; (3) touchez sur la carte l’endroit où vous voulez vous étendre ; (4) choisissez le montant et validez.</li>
-<li><b>Agrandir</b> : sélectionnez une de vos bases, appuyez sur « Agrandir », réglez le montant (ou une puce « +1 couche », « +2 couches »…) et validez. Pas de point à toucher : tout le territoire de la base grandit autour d’elle. Les pixels que le montant permet de prendre sont affichés en clair sur la carte avant de valider.</li>
-<li><b>Attaquer</b> : même principe. Sélectionnez la base qui attaque, appuyez sur « Attaquer », touchez la zone ennemie visée. Vous pouvez aussi toucher directement une zone ennemie.</li>
-<li><b>Attaque automatique</b> : sélectionnez une de vos bases au contact d’une base ennemie, appuyez sur « Attaque automatique », choisissez la <b>base ennemie</b> (liste ou toucher sur la carte), réglez la somme et lancez : vos pixels avancent seuls (voir « 16. Assaut automatique »).</li>
-<li><b>Renforcer des pixels</b> : dans le menu d’une de vos bases, « Renforcer des pixels », puis touchez les pixels à renforcer sur la carte (voir « 17. Pixels renforcés »).</li>
-<li><b>Construire une base</b> : appuyez sur « Construire une base », touchez l’emplacement sur la carte, fixez la mise et validez.</li>
-<li>Touchez <b>une de vos bases</b> (ou sa ligne dans « Mes bases ») pour l’améliorer, retirer des pixels ou la supprimer.</li>
-<li>Touchez la <b>pastille d’une frontière</b>, ou une ligne de « Relations aux frontières », pour régler votre niveau de colère envers une base voisine.</li>
-<li>Le champ <b>Montant</b> fixe la somme engagée. Les puces la remplissent d’un coup, <b>Max</b> utilise tout votre solde.</li>
-<li>Les pastilles en haut du menu listent vos ordres en cours ; le ✕ d’une pastille <b>rappelle</b> l’ordre et vous rend la force restante. Une pastille rouge signale une de vos bases attaquée.</li>
-</ul>
-
-<h3>Le relief : montagnes et eau</h3>
-<p>Le relief est le même pour les deux joueurs et ne change jamais.</p>
-<ul>
-<li><b>Montagnes</b> : quel que soit leur aspect, elles sont infranchissables. Impossible d’y construire, de s’y étendre ou de les prendre.</li>
-<li><b>Formes</b> : une grande chaîne enneigée, un <b>cirque</b> ocre qui n’a que deux entrées (une forteresse naturelle), un croissant et une chaîne fourchue de roche sombre, un plateau, des <b>collines</b> entre lesquelles on se faufile et quelques pics isolés.</li>
-<li><b>Cols</b> : d’étroits passages à travers les chaînes. Celui qui tient un col bloque la route à l’autre.</li>
-<li><b>Eau</b> (le fleuve, son affluent, le lac et sa rivière) : infranchissable, comme la montagne. Impossible d’y construire, de s’y étendre ou d’attaquer à travers.</li>
-<li><b>Gués</b> (petites pierres) : les passages à travers l’eau. Celui qui tient un gué bloque la route à l’autre. Au milieu du lac, une <b>île</b> reliée par une seule chaussée.</li>
-<li>« Étendre » prend le chemin le plus court, donc le moins cher : il contourne les montagnes et l’eau en passant par les cols et les gués. « Agrandir » ne franchit ni les montagnes ni l’eau.</li>
-<li>Aucune base ne peut être posée sur une montagne ou dans l’eau.</li>
-</ul>
-
-<h3>1. Poser une base</h3>
-<p>Payez au moins <b>${f(MIN)}</b>. La base apparaît comme un <b>petit disque de pixels dont la taille dépend de la mise</b> (colonne « Cœur » du tableau) ; elle ne grandit pas toute seule. Le pixel situé au <b>centre</b> de ce disque est le point faible de la base : c’est lui qu’il faut conquérir pour la faire tomber (voir « 7. La chute d’une base »). La mise fixe ses qualités permanentes :</p>
-<table><tr><th>Mise</th><th>Palier</th><th>Cœur (px)</th><th>Vitesse</th><th>Puissance</th><th>Coût/pixel</th></tr>${rows}</table>
-<ul>
-<li><b>Vitesse</b> : rapidité des expansions et des assauts.</li>
-<li><b>Puissance</b> : multiplie la force d’attaque et de défense de la base.</li>
-<li><b>Coût/pixel</b> : prix d’un pixel de terrain libre quand cette base s’étend ; c’est aussi la référence du prix pour lui prendre ses pixels.</li>
-</ul>
-<p>Conditions : ${MAX} bases maximum par joueur (${IDS.length} sur la carte), au moins <b>${DMIN} cases</b> entre deux bases. Le disque de la nouvelle base doit laisser au moins <b>${ECART} pixels libres</b> avec tout territoire, le vôtre comme celui de l’ennemi.</p>
-
-<h3>2. Étendre son territoire</h3>
-<p>Il n’y a <b>aucune limite de portée</b> : vous pouvez vous étendre n’importe où sur le terrain libre, aussi loin que vous voulez de la base choisie, tant qu’aucun territoire ne bloque le chemin.</p>
-<ul>
-<li>L’expansion avance <b>un pixel à la fois</b>. Elle ne s’occupe <b>que de la zone que vous avez choisie</b> : d’abord un chemin d’un pixel de large qui part de la base et file jusqu’au point touché, puis la zone se remplit en cercle autour de ce point. Rien ne pousse ailleurs.</li>
-<li>Chaque pixel coûte le « coût/pixel » du tableau, <b>chemin compris</b> : 100 pixels représentent ${Math.round(100/QPX*100)} % de la mise de la base. Plus le point est loin, plus le chemin coûte. Le menu affiche la distance, la longueur du chemin et la taille de la zone obtenue pour la somme saisie.</li>
-<li>Les pixels payés s’ajoutent à la <b>valeur</b> de la base : un grand territoire rend sa base plus chère à détruire (et plus rentable pour celui qui y parvient).</li>
-<li>La mise minimale est celle qui permet d’atteindre le point plus une petite zone. Les puces proposent des zones de 10, 25, 60 ou 150 pixels. Plus vous investissez, plus la zone autour du point est grande.</li>
-<li>Plusieurs bases peuvent atteindre le même point : le menu indique la longueur du chemin de chacune, choisissez la plus proche. Une base dont le chemin est bloqué est grisée.</li>
-<li>Le chemin contourne les territoires ennemis et les autres obstacles, mais ne les traverse jamais.</li>
-<li>${MAXQ} expansions maximum en même temps (agrandissements compris). Un ordre s’arrête quand la force est épuisée, quand il n’y a plus de place, ou au bout de ${Math.round(LIFE*ASLOW*TICK/60000)} minutes environ ; le reste est rendu. Une base plus rapide avance plus vite.</li>
-</ul>
-
-<h3>3. Agrandir tout autour d’une base</h3>
-<p>Plutôt que de viser un point, vous pouvez faire grandir <b>tout le territoire d’une base</b> d’un seul coup, dans toutes les directions. Il progresse par <b>couches</b> : une couche est une bande d’une case d’épaisseur qui longe tout le pourtour du territoire, terrain libre uniquement.</p>
-<ul>
-<li><b>Prix</b> = nombre de pixels ajoutés × coût/pixel de la base. Il dépend donc de deux choses : la <b>taille du territoire</b> (plus il est grand, plus son pourtour est long, donc plus chaque couche contient de pixels : environ 2 × √(π × surface), soit ≈ ${Math.round(2*Math.sqrt(Math.PI*50))} px de pourtour pour un territoire de 50 px, ≈ ${Math.round(2*Math.sqrt(Math.PI*400))} px pour 400 px, ≈ ${Math.round(2*Math.sqrt(Math.PI*3000))} px pour 3 000 px) et l’<b>argent investi dans la base</b> (le coût/pixel vaut 1/${QPX} de la mise : une base dix fois plus investie paie chaque pixel dix fois plus cher).</li>
-<li>Les couches successives coûtent de plus en plus : chacune est plus longue que la précédente. Le menu affiche le prix de la 1ʳᵉ couche, le nombre de couches et de pixels que votre montant permet. Les puces proposent +1, +2, +3, +5 et +10 couches ; la dernière couche peut rester partielle.</li>
-<li>La mise minimale est une couche complète. Les pixels avancent un par un, du pourtour du territoire vers l’extérieur, <b>${RGS} fois plus vite</b> qu’une expansion ciblée (le front est plus large).</li>
-<li>La croissance <b>contourne</b> les montagnes, l’eau, les territoires ennemis, vos autres bases et les bords de la carte, sans jamais les traverser ni les prendre. Elle s’arrête s’il n’y a plus de place ; le reste de la force est rendu.</li>
-<li>Comme pour l’expansion ciblée, les pixels payés s’ajoutent à la <b>valeur</b> de la base. Le centre, lui, reste le seul point faible : agrandir ne protège pas la base, il la rend seulement plus chère à détruire.</li>
-<li>Les agrandissements comptent dans la limite de ${MAXQ} expansions simultanées (avec les expansions ciblées).</li>
-</ul>
-
-<h3>4. Frontières et cessez-le-feu</h3>
-<p>Deux territoires qui se touchent <b>ne se combattent jamais seuls</b> : la frontière est un cessez-le-feu permanent. Seul un assaut payant fait avancer le front. Un <b>accord de paix</b> (section 12) peut en plus interdire toute attaque entre deux bases précises.</p>
-
-<h3>5. Attaquer</h3>
-<p>Choisissez la <b>base qui attaque</b> (son territoire doit toucher la base visée : sa mise, sa puissance et ses niveaux décident du combat), puis touchez la zone ennemie à conquérir. Fixez la force engagée (minimum affiché : ${FMIN} tentatives sur la cible, ${CMIN} si vous visez un centre, et au moins ${f(MIN)}) et lancez l’assaut.</p>
-<ul>
-<li>L’assaut avance <b>un pixel à la fois</b> et <b>uniquement vers le point touché</b> : un chemin à travers le territoire ennemi, puis la zone autour du point. Visez donc l’endroit à conquérir. Pour <b>détruire</b> une base, visez son <b>centre exact</b> : touchez son emblème (ou « Viser le centre »).</li>
-<li>Chaque tentative consomme de la force, que l’on réussisse ou non (en cas d’échec la même case est retentée). Un pixel ordinaire coûte ${KP} fois le coût/pixel de la base visée. Le <b>centre</b> de la base coûte beaucoup plus (le menu l’indique) : ${Math.round(TCOR*100)} % de la valeur de la base (hors améliorations) par tentative, avec une tentative toutes les ${Math.round(CWAIT*ASLOW*TICK/1000)} s environ. La défense de la cible multiplie le prix de chaque tentative, l’attaque de votre base le divise. Seul un pixel réellement acheté fait baisser la valeur de sa base quand il est pris.</li>
-<li>Une tentative réussit avec la probabilité <b>r / (1 + r)</b>, où <b>r = puissance de la base attaquante ÷ puissance de la base visée</b>. À mises égales, c’est une chance sur deux, quels que soient les niveaux.</li>
-<li>Faire tomber une base à mises et niveaux égaux coûte environ ${x1(2*TCOR)} fois sa valeur et ne rapporte que la moitié. L’avantage vient d’une mise plus forte (meilleures chances) ou de vos niveaux d’attaque (tentatives moins chères).</li>
-<li>Les pixels capturés deviennent des pixels de la base attaquante. L’assaut s’arrête dès que le centre est pris (la base tombe).</li>
-<li>${MAXQ} assauts maximum en même temps. Le reste de la force est rendu à la fin ou au rappel de l’assaut.</li>
-</ul>
-
-<h3>6. Attaque, défense et puissance</h3>
-<p>Dans le menu d’une de vos bases, vous pouvez améliorer l’<b>attaque</b> et la <b>défense</b> du niveau 1 au niveau ${LVL}. Le multiplicateur monte de ×1 à ×${MM}. Chaque niveau coûte un pourcentage de la <b>mise de la base</b> (donc proportionnel à son investissement), ${x1(UPG)} fois plus que le précédent :</p>
-<table><tr><th>Niveau</th><th>Multiplicateur</th><th>Coût attaque</th><th>Coût défense</th></tr>${lrows}</table>
-<ul>
-<li>Monter une piste au niveau ${LVL} coûte <b>${x1(tot*100)} %</b> de la mise en attaque comme en défense. Les premiers niveaux sont très rentables ; au-delà du niveau 7, la même somme investie dans une base plus grosse rapporterait davantage : les derniers niveaux sont réservés aux bases de première ligne.</li>
-<li>Attaque et défense de niveaux égaux s’annulent : ce sont la mise et les niveaux relatifs qui font la différence. À niveaux égaux, une base dix fois plus investie gagne ${Math.round(100*10**.3/(1+10**.3))} % des tentatives.</li>
-<li>Chaque amélioration augmente la <b>valeur</b> de la base : le centre devient plus cher à prendre. Mais le prix d’un niveau est une <b>dépense définitive</b> : il n’est jamais rendu à la suppression et ne rapporte rien à l’ennemi qui détruit la base.</li>
-</ul>
-
-<h3>7. La chute d’une base</h3>
-<p>Une base tombe quand un pixel ennemi s’empare de son <b>centre exact</b> : le pixel où elle a été posée. Tenir son disque de départ, ou une grande partie de son territoire, ne suffit pas : tant que le centre résiste, la base tient. Elle disparaît alors et l’attaquant gagne <b>la moitié de sa valeur récupérable</b> : mise et pixels payés, sans les améliorations d’attaque et de défense. La base qui a pris le centre <b>annexe aussi ${Math.round(ANX*100)} % des pixels restants</b>, les plus proches de son territoire ; les autres redeviennent libres. Les pixels annexés sont des <b>pixels nuls</b> : gratuits, <b>sans aucune valeur</b>, ils ne rapportent rien au retrait ni à la suppression. Le bouton « Voir mes pixels nuls » du menu les affiche en jaune-vert. Les ordres qui la concernaient sont annulés et leur force est rendue.</p>
-<ul>
-<li>Pour atteindre le centre, un assaut ouvre d’abord un chemin à travers le territoire de la base (pixels ordinaires), puis tente de prendre le centre lui-même. Touchez l’emblème de la base (ou « Viser le centre ») pour que l’assaut y file directement.</li>
-<li>Le centre est le seul pixel « fort » de la base : chaque tentative coûte ${Math.round(TCOR*100)} % de sa valeur (hors améliorations), une tentative toutes les ${Math.round(CWAIT*ASLOW*TICK/1000)} s environ. La force minimale d’un assaut sur un centre est de ${CMIN} tentatives.</li>
-<li><b>Pixels coupés de leur base</b> : chaque pixel doit rester relié au centre de sa base par des pixels de cette même base, case voisine après case voisine. Si un assaut (ou un retrait) coupe un morceau de territoire du centre, la zone séparée ne meurt pas aussitôt : elle <b>clignote</b> et affiche un <b>compte à rebours de ${CUTS} secondes</b>. Pendant ce délai, vous pouvez la <b>raccorder</b> au reste de la base (une expansion ou un agrandissement qui comble le passage, la reprise à l’ennemi d’un pixel du passage). Une zone raccordée à temps est sauvée. Sinon, <b>tous ses pixels meurent</b> : ils redeviennent terrain libre, <b>sans aucun remboursement</b>, et la valeur de la base baisse du prix payé pour eux. Le délai court pour la zone entière (y ajouter des pixels ne le prolonge pas) et ne s’écoule que lorsque le jeu tourne. Pendant le délai, la zone reste un territoire ordinaire : l’ennemi peut l’attaquer, et elle ne peut pas être retirée (pas de remboursement). Un territoire étiré (un long chemin d’expansion, par exemple) se coupe donc en un seul pixel. Le propriétaire est prévenu par un message au moment de la coupure, puis à la mort de la zone.</li>
-</ul>
-
-<h3>8. Supprimer une base</h3>
-<p>Dans le menu d’une de vos bases, « Supprimer cette base » (avec confirmation) lance un <b>démantèlement</b> : les pixels disparaissent progressivement, de l’extérieur vers le centre, puis la base s’efface. Le terrain redevient libre.</p>
-<ul>
-<li><b>Remboursement de ${Math.round(SCRAPREF*100)} %</b> de la valeur récupérable de la base : mise et pixels payés. Les améliorations d’attaque et de défense ne sont pas remboursées. Les zones coupées de la base et encore en sursis ne sont pas remboursées. Le montant exact est écrit sur le bouton « Supprimer ». La somme est créditée tout de suite.</li>
-<li>Les assauts et expansions lancés depuis cette base sont annulés et leur force vous est rendue.</li>
-<li>Impossible tant que la base est attaquée. Une base en démantèlement ne peut plus ni agir ni être attaquée.</li>
-<li>Cela libère un emplacement (limite de ${MAX} bases) et de la place pour reconstruire ailleurs.</li>
-</ul>
-
-<h3>9. Temps réel et vitesse</h3>
-<p>Le jeu avance par cycles d’environ ${x1(TICK/1000)} seconde. Un seul appareil calcule à la fois (un autre prend le relais s’il se tait) : la partie reprend dès qu’un joueur est connecté au site. Si la connexion est coupée, les actions sont refusées et l’argent vous est rendu.</p>
-
-<h3>10. Niveaux de colère entre bases voisines</h3>
-<p>Quand le territoire d’une de vos bases touche celui d’une base ennemie, la frontière qui les sépare est <b>coupée en deux moitiés</b> dans sa largeur : celle qui borde votre base montre <b>votre colère</b> envers la base ennemie, celle qui borde la base ennemie montre <b>sa colère</b> envers la vôtre. Chaque camp règle sa moitié, <b>indépendamment</b>, parmi ${NANG} niveaux :</p>
-<ul>${ANG.map((q,i)=>`<li><b style="color:${q.c}">${i+1}. ${q.n}</b> : ${q.t}.</li>`).join('')}</ul>
-<ul>
-<li>Pour régler votre niveau : touchez la <b>pastille ronde</b> posée sur la frontière, ou ouvrez une de vos bases puis « Relations aux frontières », ou utilisez la liste « Relations aux frontières » du menu principal.</li>
-<li>Vous ne choisissez que <b>votre</b> moitié ; celle de l’adversaire s’affiche en lecture seule.</li>
-<li>Par défaut, chaque moitié est à « ${ANG[0].n} » (vert).</li>
-<li>Ces niveaux ne servent qu’à <b>représenter l’état des relations</b> : ils ne changent aucun prix, aucune probabilité, ne déclenchent aucune attaque et ne bloquent rien.</li>
-<li>Un niveau est conservé tant que les deux bases se touchent ; si le contact disparaît (base détruite ou supprimée), il repart de « ${ANG[0].n} » à la prochaine rencontre.</li>
-</ul>
-
-<h3>11. Réinitialiser la partie</h3>
-<p>Seul le <b>propriétaire du site</b> peut remettre la partie à zéro : le bouton « Réinitialiser la partie » (avec confirmation) n’apparaît que dans son menu principal.</p>
-<ul>
-<li>Toutes les bases et tous les ordres des <b>deux joueurs</b> sont supprimés, et la carte repart vierge.</li>
-<li>La <b>valeur de chaque base</b> (mise, améliorations, pixels payés) et la <b>force des ordres en cours</b> sont rendues à leur propriétaire, dès qu’il est connecté. Les gains déjà en attente sont conservés.</li>
-<li>Les niveaux de colère sont remis à « ${ANG[0].n} ». L’autre joueur est prévenu par un message.</li>
-</ul>
-
-<h3>12. Paix entre deux bases</h3>
-<p>Une de vos bases et une base ennemie, <b>où qu’elles soient sur la carte</b>, peuvent conclure un accord de paix. L’accord ne lie que <b>ces deux bases</b> : vos autres bases attaquent et sont attaquées comme avant.</p>
-<ul>
-<li>Ouvrez le bouton « Paix » du menu principal (ou « Paix » dans le menu d’une de vos bases), choisissez votre base et la base ennemie dans les listes ou en les touchant sur la carte, puis « Proposer la paix ».</li>
-<li>L’adversaire doit <b>accepter</b> (liste « Accords de paix » du menu). Tant qu’il n’a pas répondu, rien ne change ; il peut refuser, et vous pouvez retirer votre proposition.</li>
-<li>Tant que la paix est en vigueur, ces deux bases <b>ne peuvent plus s’attaquer</b>, dans aucun sens. Un assaut déjà en cours entre elles s’arrête et sa force restante est rendue.</li>
-<li>Un <b>trait continu</b> relie les deux bases sur la carte ; touchez la pastille au milieu pour gérer l’accord.</li>
-<li>L’un ou l’autre peut <b>rompre la paix à tout moment</b>, mais la rupture ne prend effet qu’au bout de <b>${BRKS} secondes</b> (le trait passe en pointillés et l’adversaire est prévenu). Elle prend fin aussi si l’une des deux bases tombe ou est supprimée.</li>
-<li>La paix ne change ni les niveaux de colère, ni les prix, ni les relations avec les autres bases.</li>
-</ul>
-
-<h3>13. Base principale</h3>
-<p>Vous pouvez désigner <b>une</b> de vos bases comme <b>base principale</b> (menu de la base, « Désigner comme base principale »). C’est purement visuel : son emblème est agrandi et porte une <b>couronne</b> et un <b>anneau doré</b>, pour que chacun la repère d’un coup d’œil. Redésignez-la pour retirer le rang ; une seule base principale par joueur.</p>
-
-<h3>14. Lier deux de vos bases</h3>
-<p>Un <b>lien</b> (« Relier deux bases » du menu, ou « Lien » dans le menu d’une base) unit deux de vos bases par un trait violet en pointillés. Son prix dépend de <b>chacune des deux bases</b> : ${Math.round(LKC*100)} % de l’argent investi (mise, améliorations, pixels payés) <b>plus</b> ${Math.round(LKP*100)} % de la valeur du territoire (nombre de pixels non nuls × prix du pixel de la base), additionnés pour les deux. Plus les bases sont riches et étendues, plus le lien coûte cher (au moins ${f(MIN)}). Chaque base peut avoir jusqu’à <b>${MAXLK} liens</b> (avec ${MAXLK} autres de vos bases au plus), pas un de plus.</p>
-<ul>
-<li>Si l’une des bases reliées <b>tombe</b> (son centre est pris), <b>chacune</b> des bases qui lui étaient reliées reçoit <b>le quart</b> des pixels que la base tombée tenait encore à ce moment-là (pixels nuls non comptés), en terrain libre autour de son territoire (moins s’il n’y a pas assez de place). Ces pixels <b>s’ajoutent à la valeur</b> de la base comme si elle les avait achetés, au plus à hauteur du quart de la valeur de la base tombée.</li>
-<li>Rompre un lien ne rembourse rien. Supprimer une base rompt ses liens et rembourse la base, pas ses liens.</li>
-</ul>
-
-<h3>15. Retirer des pixels</h3>
-<p>Dans le menu d’une de vos bases, « Retirer des pixels » vous laisse <b>choisir précisément</b> quels pixels de son territoire rendre au terrain libre, donc aussi <b>combien</b>.</p>
-<ul>
-<li>Touchez les pixels de la base sur la carte : ils passent en rouge. Le <b>pinceau</b> (${BR.map(r=>brushCells(50,50,r).length).join(', ')} px) règle le nombre de pixels choisis à chaque toucher ; retoucher un pixel choisi le désélectionne. Zoomez pour viser juste.</li>
-<li>Le <b>centre</b> de la base ne peut jamais être retiré.</li>
-<li><b>Remboursement : ${Math.round(RMREF*100)} %</b> du prix payé. Le prix d’un pixel est le « coût/pixel » de la base ; retirer un pixel <b>payé</b> en rend ${Math.round(RMREF*100)} %. Sont « payés » les pixels obtenus par expansion ou agrandissement et encore comptés dans la valeur de la base (le menu de la base en donne le nombre). Les autres pixels (disque de départ, pixels conquis) se retirent sans remboursement s’il n’y a plus de pixels payés. Retirer un pixel <b>nul</b> (annexé) ne rapporte jamais rien et ne change pas la valeur de la base.</li>
-<li>La valeur de la base baisse du prix payé pour ces pixels : ils ne seront pas remboursés une seconde fois à la suppression de la base.</li>
-<li>Attention : les pixels qui se retrouvent <b>coupés du centre</b> par ce retrait meurent sans remboursement (voir « La chute d’une base »).</li>
-<li>Impossible tant que la base est attaquée ou en démantèlement.</li>
-</ul>
-
-<h3>16. Assaut automatique</h3>
-<p>Plutôt que de viser vous-même une zone, vous pouvez laisser le jeu mener l’attaque. Choisissez <b>une de vos bases qui touche une base ennemie</b>, puis la <b>base ennemie à attaquer</b>, fixez la somme engagée et lancez : il n’y a plus rien à faire ensuite.</p>
-<ul>
-<li>Menu : « Attaque automatique » (menu principal ou menu d’une de vos bases). Trois étapes : base qui attaque, base ennemie, montant. Vous pouvez aussi toucher directement les deux bases sur la carte. Les puces proposent la somme pour ≈ 10, 25, 60, 150 ou 400 pixels conquis ; le menu affiche la chance de capture par pixel et le nombre moyen de pixels que votre somme permet de prendre.</li>
-<li>L’ordre avance <b>tout seul</b>, pixel par pixel, comme un assaut ordinaire : mêmes probabilités (<b>r / (1 + r)</b>), mêmes prix de tentative, même limite de ${MAXQ} assauts simultanés, même rappel possible (✕ de la pastille « Auto »). Seul le choix de la direction est automatique.</li>
-<li>La conquête est <b>progressive</b>, couche après couche, le long de toute la frontière de contact : aucune direction vers le centre. Les pixels renforcés sont pris en dernier.</li>
-<li>Force minimale : ${FMIN} tentatives sur un pixel ordinaire de la cible (et au moins ${f(MIN)}).</li>
-<li>Le <b>centre n’est jamais attaqué</b> : pour faire tomber une base, utilisez « Attaquer » et visez son centre. La force non utilisée vous est rendue.</li>
-<li>L’assaut s’arrête aussi si la cible n’est plus accessible ou si une <b>paix</b> est conclue entre les deux bases. Pour viser une zone précise, utilisez toujours « Attaquer ».</li>
-</ul>
-
-<h3>17. Pixels renforcés</h3>
-<p>Dans le menu d’une de vos bases, « Renforcer des pixels » vous laisse <b>choisir précisément</b> des pixels de son territoire qui deviennent <b>${RFX} fois plus résistants</b> : l’ennemi dépense <b>${RFX} fois plus de force</b> à chaque tentative sur un pixel renforcé, donc ${RFX} fois plus pour le conquérir qu’un pixel normal.</p>
-<ul>
-<li>Touchez les pixels de la base sur la carte : ils passent en bleu clair. Le <b>pinceau</b> (${BR.map(r=>brushCells(50,50,r).length).join(', ')} px) règle le nombre de pixels choisis à chaque toucher ; retoucher un pixel choisi le désélectionne. Validez avec le bouton du menu.</li>
-<li><b>Prix</b> : ${Math.round(RFC*100)} % du prix d’un pixel de la base, par pixel renforcé (il dépend donc de l’argent investi dans la base). Cet argent n’est <b>jamais remboursé</b>, et il n’entre pas dans la valeur de la base.</li>
-<li>Le <b>centre</b> ne se renforce pas : il est déjà le point le plus résistant de la base. Un pixel déjà renforcé ne se renforce pas deux fois.</li>
-<li>Un pixel renforcé qui est <b>pris par l’ennemi</b> ou qui redevient libre (retrait de pixels, démantèlement, chute de la base) perd son renforcement.</li>
-<li><b>Périmètre en un toucher</b> : « Tout le contour » du territoire, « Côté ennemi » (le contour à 4 cases ou moins d’un pixel adverse) ou « Cercle au choix » (touchez la carte : l’anneau autour du centre qui passe par ce point). Ajustez ensuite au pinceau, puis validez.</li>
-<li>Les pixels renforcés sont <b>visibles des deux camps</b> (petit point clair). Le menu d’un assaut ordinaire signale un pixel visé renforcé. Renforcer reste possible pendant une attaque : c’est le bon moment pour réagir.</li>
-</ul>
-
-<h3>18. Créer des pixels un par un</h3>
-<p>Dans le menu d’une de vos bases, « Créer des pixels » : chaque toucher choisit <b>un</b> pixel libre, qui doit toucher par un côté le territoire de la base (ou un pixel déjà choisi). Aucun pixel isolé. Chaque pixel coûte le « coût/pixel » de la base, s’ajoute à sa valeur et apparaît dès le paiement.</p>
-
-<h3>Récapitulatif des limites</h3>
-<ul>
-<li>${MAX} bases par joueur, ${DMIN} cases minimum entre deux bases, ${ECART} pixels libres entre une nouvelle base et tout territoire, mise minimale ${f(MIN)}.</li>
-<li>${MAXQ} assauts et ${MAXQ} expansions simultanés (expansions ciblées et agrandissements confondus).</li>
-<li>Aucune limite de distance pour s’étendre, mais le chemin doit être libre.</li>
-<li>${MAXLK} liens au maximum par base.</li>
-<li>Assaut automatique : base attaquante au contact de la cible, au moins ${FMIN} tentatives sur un pixel ordinaire ; compte dans les ${MAXQ} assauts simultanés.</li>
-<li>Pixels renforcés : jamais le centre, ${Math.round(RFC*100)} % du prix d’un pixel par pixel, ×${RFX} pour l’attaquant, non remboursé.</li>
-<li>Une base en démantèlement ne peut plus être améliorée.</li>
-</ul>
-
-<div class="tip"><b>Conseils.</b> Les petites bases étendent à bas prix, mais leurs pixels sont faciles à prendre ; une grosse mise donne une base puissante, rapide et chère à détruire. Montez l’attaque des bases de première ligne et choisissez-les pour vos assauts : sans net avantage, attaquer coûte plus que cela ne rapporte. Pour détruire une base ennemie, visez son centre exact (touchez son emblème) : conquérir ses autres pixels ne la fait pas tomber. Pour atteindre un point lointain, partez de la base la plus proche : le chemin est la partie la plus chère. Rappelez un assaut qui s’enlise pour récupérer la force restante, et gardez toujours un peu de solde pour réagir à une attaque.</div>`};
+const helpHTML=()=>`<h3>Les soldats</h3><p>L’argent ne sert qu’à <b>recruter des soldats</b> (${SOL} par soldat). Chaque base a sa garnison, affichée sur la carte. Vous pouvez en ajouter ou en retirer à volonté (pas de retrait sous attaque).</p>
+<h3>Ce que coûtent les actions, en soldats</h3><ul><li>Construire : au moins ${TMIN} soldats, qui forment la garnison.</li><li>Étendre, agrandir, créer des pixels : 1 soldat par pixel.</li><li>Renforcer : 1 soldat par pixel. Liens et niveaux d’attaque ou de défense : en soldats de la base.</li></ul>
+<h3>Combats</h3><p>Vous envoyez des soldats ; vos pixels avancent un par un. La base visée <b>se défend automatiquement</b> avec sa garnison : plus elle a de soldats face aux vôtres, plus vous en perdez. Les niveaux et les pixels renforcés comptent aussi. Le <b>centre</b> ne tombe que lorsque la garnison est à zéro. Les survivants rentrent à leur base.</p>`;
 $('#hb').innerHTML=helpHTML();
 const showHelp=on=>{$('#help').hidden=!on;if(on)$('#hb').scrollTop=0};
 $('#hq').onclick=()=>showHelp(1);$('#hx').onclick=()=>showHelp(0);
@@ -2123,7 +1853,7 @@ function draw(){
   if(a.o===me||v.o===me)PB.push({m:a.o===me?ia:ib,e:a.o===me?ib:ia,x:mx,y:my})}
 
  /* aperçu de construction : le petit disque de départ, tel qu’il apparaîtra */
- if(tgt&&tgt.k==='new'){const n=Math.max(amt(),MIN),ok=!tgt.err,x=X(tgt.x+.5),y=Y(tgt.y+.5);
+ if(tgt&&tgt.k==='new'){const n=Math.max(amt()*SOL,MIN),ok=!tgt.err,x=X(tgt.x+.5),y=Y(tgt.y+.5);
   c.beginPath();c.arc(x,y,rb(n)*s,0,TAU);c.fillStyle=ok?PAL[m].g:'rgba(255,107,107,.14)';c.fill();
   c.setLineDash([6,5]);c.lineWidth=1.5;c.strokeStyle=ok?PAL[m].l:'#ff6b6b';c.stroke();c.setLineDash([]);
   emblem({o:me,c:m,x:tgt.x,y:tgt.y,i:n,a:0,d:0},{ghost:1})}
@@ -2142,7 +1872,7 @@ function draw(){
  /* survol (souris) : où vous allez toucher */
  if(hv&&tgt&&((tgt.k==='aim'&&tgt.act==='grow')||tgt.k==='grow'||tgt.k==='bpick'||tgt.k==='new')){
   const x=X(hv.x+.5),y=Y(hv.y+.5);
-  if(tgt.k==='bpick'||tgt.k==='new'){c.beginPath();c.arc(x,y,rb(Math.max(amt(),MIN))*s,0,TAU);c.fillStyle='rgba(255,255,255,.07)';c.fill();c.setLineDash([4,4]);c.lineWidth=1.2;c.strokeStyle='rgba(255,255,255,.5)';c.stroke();c.setLineDash([])}
+  if(tgt.k==='bpick'||tgt.k==='new'){c.beginPath();c.arc(x,y,rb(Math.max(amt()*SOL,MIN))*s,0,TAU);c.fillStyle='rgba(255,255,255,.07)';c.fill();c.setLineDash([4,4]);c.lineWidth=1.2;c.strokeStyle='rgba(255,255,255,.5)';c.stroke();c.setLineDash([])}
   else{c.beginPath();c.arc(x,y,5*u,0,TAU);c.lineWidth=1.5;c.strokeStyle='rgba(255,255,255,.6)';c.stroke()}}
 
  /* pastilles de relation sur les frontières : un disque coupé en deux, la moitié tournée vers ma base = ma colère, l’autre = la sienne */
@@ -2153,6 +1883,9 @@ function draw(){
   c.beginPath();c.arc(x,y,r,th-Math.PI/2,th+Math.PI/2);c.closePath();c.fillStyle=ANG[RL(q.e,q.m)].c;c.fill();
   c.beginPath();c.arc(x,y,r,0,TAU);c.lineWidth=on?2.4:1.2;c.strokeStyle=on?'#fff':'rgba(255,255,255,.75)';c.stroke()}
  for(const id in B)emblem(B[id],{sel:sel.has(id),cand:cand.has(id),dying:!!B[id].dm,main:(G.mn||{})[B[id].o]===id});
+ for(const id in B){const b=B[id];if(b.dm)continue;const hit=G.att.some(q=>isA(q)&&q.t===id),t=(hit?'⚔ ':'🪖 ')+f(b.t|0),x=X(b.x+.5),y=Y(b.y+.5)+(17+tier(b.i)*3)*u+11;
+  c.font='700 12px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';const tw=c.measureText(t).width+12;
+  rr(x-tw/2,y-9,tw,18,9);c.fillStyle='rgba(6,10,22,.9)';c.fill();c.lineWidth=1.5;c.strokeStyle=hit?'#ffd972':PAL[b.c].m;c.stroke();c.fillStyle='#fff';c.fillText(t,x,y+.5)}
  /* compte à rebours de chaque zone coupée (visible des deux camps) */
  if(OZ.length&&s>=2.2){const fs=Math.max(9,Math.min(15,s*1.6));c.font=`700 ${fs}px system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';
   for(const z of OZ){if(!B[z.id])continue;
