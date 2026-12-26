@@ -157,11 +157,11 @@ fresh=()=>({ct:{},g:BLANK,ac:'0'.repeat(N),rn:'0'.repeat(N),cu:'0'.repeat(N),b:{
 /* sauvegarde compacte : les trois grandes grilles sont écrites par plages « caractère + longueur », pour que la grande carte reste légère dans Firebase */
 rle=s=>{const o=[];for(let i=0,j;i<s.length;i=j){for(j=i+1;j<s.length&&s[j]===s[i];j++);o.push(s[i]+(j-i).toString(36))}return o.join(' ')},
 unrle=s=>s?s.split(' ').map(p=>p[0].repeat(parseInt(p.slice(1),36))).join(''):'',
-pack=d=>Object.assign({},d,{g:rle(d.g),rn:rle(d.rn),cu:rle(d.cu),ac:rle(d.ac),z:1}),
+pack=d=>(purger(d),Object.assign({},d,{g:rle(d.g),rn:rle(d.rn),cu:rle(d.cu),ac:rle(d.ac),z:1})),
 /* une sauvegarde d’une autre version des règles (autre carte, autres prix) est remplacée par une carte vierge :
    la valeur de chaque base et la force des ordres en cours sont remboursées à leur propriétaire */
 norm=d=>{if(d.z){d.g=unrle(d.g);d.rn=unrle(d.rn);d.cu=unrle(d.cu);d.ac=unrle(d.ac);delete d.z}
- d.ct=d.ct||{};d.b=d.b||{};d.w=d.w||{};d.e=d.e||{};d.rf=d.rf||{};d.att=d.att||[];d.rel=d.rel||{};d.pc=d.pc||{};d.mn=d.mn||{};d.lk=d.lk||{};d.tb=d.tb||{};
+ d.ct=d.ct||{};d.b=d.b||{};d.w=d.w||{};d.e=d.e||{};d.rf=d.rf||{};d.att=d.att||[];d.rel=d.rel||{};d.pc=d.pc||{};d.mn=d.mn||{};d.lk=d.lk||{};d.tb=d.tb||{};d.ms=d.ms||{};
  d.eq=1;
  if(d.v===7&&(d.g||'').length===N)assecher(d);   // partie en cours : elle est conservée, seule l’eau est vidée
  if(d.v===8&&(d.g||'').length===N)d.v=9;   // v9 : rien à convertir
@@ -178,11 +178,12 @@ norm=d=>{if(d.z){d.g=unrle(d.g);d.rn=unrle(d.rn);d.cu=unrle(d.cu);d.ac=unrle(d.a
  if(d.v!==VER||(d.g||'').length!==N){
   for(const id in d.b){const b=d.b[id];if(!b.dm)d.e[b.o]=(d.e[b.o]||0)+Math.floor(b.s||b.i||0)}   // une base en démantèlement a déjà été remboursée à sa suppression
   for(const q of d.att)d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f||0);
-  d.g=BLANK;d.b={};d.att=[];d.rel={};d.pc={};d.mn={};d.lk={};d.tb={};d.rn='0'.repeat(N);d.cu='0'.repeat(N);d.n=0;d.h='';d.v=VER}
+  d.g=BLANK;d.b={};d.att=[];d.rel={};d.pc={};d.mn={};d.lk={};d.tb={};d.ms={};d.rn='0'.repeat(N);d.cu='0'.repeat(N);d.n=0;d.h='';d.v=VER}
  if((d.rn||'').length!==N)d.rn='0'.repeat(N);   // anciennes sauvegardes : aucun pixel renforcé
  delete d.nl;   // grille devenue inutile
  if((d.cu||'').length!==N)d.cu='0'.repeat(N);   // anciennes sauvegardes : aucune zone coupée en sursis
  if((d.ac||'').length!==N)d.ac=devine(d);
+ purger(d);
  return d};
 
 /* Passage de la version 7 à la 8 (l’eau devient infranchissable) sans remettre la partie à zéro :
@@ -213,7 +214,7 @@ function resetGame(d,owner){
  if(owner!==true)return'Seul le propriétaire peut réinitialiser la partie.';
  for(const id in d.b){const b=d.b[id];if(!b.dm)d.e[b.o]=(d.e[b.o]||0)+(b.t|0)*SOL}
  for(const q of d.att)d.e[q.o]=(d.e[q.o]||0)+Math.floor(q.f||0)*SOL;
- d.g=BLANK;d.b={};d.att=[];d.rel={};d.pc={};d.mn={};d.lk={};d.tb={};d.rn='0'.repeat(N);d.cu='0'.repeat(N);d.h='';d.n=(d.n|0)+1;d.rs=(d.rs|0)+1;   // rs : compteur de réinitialisations (prévient l’autre joueur)
+ d.g=BLANK;d.b={};d.att=[];d.rel={};d.pc={};d.mn={};d.lk={};d.tb={};d.ms={};d.rn='0'.repeat(N);d.cu='0'.repeat(N);d.h='';d.n=(d.n|0)+1;d.rs=(d.rs|0)+1;   // rs : compteur de réinitialisations (prévient l’autre joueur)
  return''}
 
 /* ───── SOLDATS ───── */
@@ -668,6 +669,39 @@ function verser(d,k){
  const q=Math.min(p.n,A.t|0,marge(d,p.r));
  if(q>0){A.t-=q;V.t=(V.t|0)+q}
  return q}
+/* ───── MESSAGES PRIVÉS entre une base et une base adverse ─────
+   d.ms : clé de discussion → {p : {id de base : propriétaire}, l : messages {i, de, t, h, k, q}}. La clé contient la position des deux bases :
+   une nouvelle base qui réutilise une lettre n’hérite pas des anciennes discussions. d.mi : numéro du dernier message. */
+const MSGL=200,MSGF=50,MSGT=300,   // caractères par message, messages gardés par discussion, et au total
+net=t=>Array.from(String(t||'').replace(/[\x00-\x1f\x7f]+/g,' ').trim()).slice(0,MSGL).join(''),
+tag=(id,b)=>id+b.x+'_'+b.y,
+cle=(d,a,b)=>pk(tag(a,d.b[a]),tag(b,d.b[b])),
+debout=(d,key,id)=>{const b=d.b[id];return!!b&&!b.dm&&key.split('-').includes(tag(id,b))};
+/* une base morte (détruite ou supprimée) emporte ses discussions */
+/* suppression à la main, pour les deux joueurs ; les messages joints au tribut en cours partent avec */
+function effacer(d,o,key){const t=(d.ms||{})[key];
+ if(!t||!Object.values(t.p).includes(o))return'Discussion introuvable.';
+ const[a,b]=Object.keys(t.p),p=(d.tb||{})[pk(a,b)];if(p){delete p.md;delete p.mo}
+ delete d.ms[key];return''}
+function purger(d){for(const key in d.ms||{})if(!Object.keys(d.ms[key].p).every(id=>debout(d,key,id)))delete d.ms[key]}
+function ecrire(d,o,a,b,txt,k,q){
+ const A=d.b[a],V=d.b[b];
+ if(!A||A.o!==o)return'Base introuvable.';
+ if(!V||V.o===o)return'Base adverse introuvable.';
+ if(A.dm||V.dm)return'Cette base est en cours de démantèlement.';
+ txt=net(txt);if(!txt)return'Écrivez un message.';
+ d.ms=d.ms||{};const key=cle(d,a,b),th=d.ms[key]||(d.ms[key]={p:{[a]:A.o,[b]:V.o},l:[]});
+ d.mi=(d.mi|0)+1;const m={i:d.mi,de:a,t:txt,h:Date.now()};if(k){m.k=k;m.q=q|0}
+ th.l=[...th.l,m].slice(-MSGF);
+ const tous=Object.values(d.ms).flatMap(t=>t.l).sort((x,y)=>x.i-y.i);
+ if(tous.length>MSGT){const min=tous[tous.length-MSGT].i;for(const c in d.ms){d.ms[c].l=d.ms[c].l.filter(x=>x.i>=min);if(!d.ms[c].l.length)delete d.ms[c]}}
+ return''}
+/* action de tribut accompagnée d’un message facultatif */
+function tribut(d,o,a,b,op,n,txt){
+ const e=tribSet(d,o,a,b,op,n);if(e)return e;
+ txt=net(txt);if(!txt)return'';
+ const p=d.tb[pk(a,b)];if(p&&(op==='d'||op==='o'))p[op==='d'?'md':'mo']=txt;
+ return ecrire(d,o,a,b,txt,op,op==='x'?0:n)}
 /* ───── BASE PRINCIPALE et LIENS entre deux de mes bases ───── */
 const LKC=.05,  // un lien coûte 5 % de l’argent investi dans chacune des deux bases (valeur : mise + améliorations + pixels payés)…
 LKP=.1;         // …plus 10 % de la valeur de leur territoire (nombre de pixels × prix du pixel de la base) ; au moins la mise minimale
@@ -902,23 +936,34 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 .hp th,.hp td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line)}.hp th:first-child,.hp td:first-child{text-align:left}.hp th{color:var(--mute);font-weight:600}
 .hp .tip{background:rgba(243,201,105,.1);border:1px solid rgba(243,201,105,.3);border-radius:10px;padding:8px 12px;margin:10px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:430px){.brand b{display:none}.logo{flex:none}.top{gap:7px;padding-left:10px;padding-right:10px}}
+#mb{position:relative}#nl{position:absolute;top:-4px;right:-4px;min-width:17px;padding:0 4px;border-radius:9px;background:#e0243f;font:700 11px/17px system-ui}
+#chat{flex:none;display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow-y:auto;overscroll-behavior:contain}
+.bm{align-self:flex-start;max-width:85%;padding:7px 11px;border-radius:14px;background:rgba(255,255,255,.08);overflow-wrap:anywhere}
+.bm.moi{align-self:flex-end;background:rgba(61,139,255,.28)}.bm em{display:block;color:var(--gold);font-size:12px}.bm small{display:block;font-size:10.5px}
+#mrow{flex:none;display:flex;flex-direction:column;gap:6px}#mrow>div{display:flex;gap:8px}
+#mtxt{flex:1;min-width:0;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06)}
+.sheet.msg #mrow,.sheet.msg #card{padding-bottom:12px}
+@media(max-width:899px){.sheet.msg{max-height:72%}}
 </style>
 <div class="o">
  <header class="top"><div class="brand"><i class="logo">⚔</i><div><b>Empires</b></div></div>
   <div class="bal" title="Solde"><i class="coin"></i><b id="bal">0</b></div>
+  <button id="mb" class="ico" aria-label="Messages">💬<i id="nl" hidden></i></button>
   <button id="hq" class="ico" aria-label="Comment jouer">?</button><button id="x" class="ico" aria-label="Quitter le jeu">${I.x}</button></header>
  <div class="score" id="sc"></div>
  <div class="mid"><div class="stage"><canvas></canvas>
    <div class="zc"><button class="ico sm" data-z="1" aria-label="Zoom avant">+</button><button class="ico sm" data-z="-1" aria-label="Zoom arrière">−</button><button class="ico sm" data-z="0" aria-label="Voir toute la carte">⤢</button></div>
    <div id="hint" hidden><i class="pulse"></i><span id="ht"></span><button class="ico sm" data-a="x" aria-label="Annuler">${I.x}</button></div>
    <div id="toast" role="status"></div></div>
-  <aside class="sheet"><div id="ops"></div><div id="card" class="cd"></div>
+  <aside class="sheet"><div id="ops"></div><div id="card" class="cd"></div><div id="chat" hidden></div>
    <div class="amt" id="brow" hidden><label for="br">Pinceau · <span id="brtxt"></span></label>
     <input id="br" type="range" min="0" max="4" step="1" aria-label="Taille du pinceau"></div>
    <div class="amt" id="amrow" hidden><label id="amlab" for="am">Montant</label>
     <div class="field"><i class="coin"></i><input id="am" type="number" min="1" step="1" value="100" inputmode="numeric"></div>
     <input id="sl" type="range" step="1" aria-label="Quantité">
     <div class="ends"><small id="smin"></small><small id="smax"></small></div></div>
+   <div id="mrow" hidden><label id="mlab" class="lab" for="mtxt">Message</label><div><input id="mtxt" type="text" maxlength="200" autocomplete="off" placeholder="Votre message…"><button id="msend" data-a="msend">Envoyer</button></div></div>
    <div id="cta"></div>
   </aside></div>
  <div class="help" id="help" hidden role="dialog" aria-label="Comment jouer"><div class="hp">
@@ -931,6 +976,30 @@ let G=fresh(),tgt=null,rsAsk=0,seen=Date.now(),busy=0,sub=null,claim=0,dirty=1,m
 /* niveau de colère de la base a envers la base b (0 = entente pacifique) ; BD = pastilles de frontière affichées (cliquables) */
 const RL=(a,b)=>Math.max(0,Math.min(NANG-1,((G.rel||{})[a+'-'+b])|0)),
 PC=(a,b)=>(G.pc||{})[pk(a,b)]||null;   /* accord (ou proposition) de paix entre deux bases */
+const esc=t=>String(t).replace(/[&<>"']/g,q=>'&#'+q.charCodeAt(0)+';'),
+etiq=m=>m.k==='x'?'💰 Tribut refusé ou arrêté':m.k?'💰 '+({d:'Demande',o:'Proposition',y:'Tribut accepté'})[m.k]+' : '+f(m.q)+' soldats / '+TRIB/1000+' s':'';
+/* messages lus : mémorisés sur cet appareil */
+let lu={},luQui;
+const lus=()=>{const me=ME_();if(me!==luQui){luQui=me;try{lu=JSON.parse(localStorage.getItem('emp-lu@'+me))||{}}catch(e){lu={}}}return lu},
+mesDisc=me=>Object.entries(G.ms||{}).filter(([,t])=>Object.values(t.p).includes(me)).sort((x,y)=>y[1].l[y[1].l.length-1].i-x[1].l[x[1].l.length-1].i),
+nonLus=(key,t,me)=>t.l.filter(q=>t.p[q.de]!==me&&q.i>(lus()[key]|0)).length,
+nomD=id=>nom(G.b[id],id);
+const openChat=(a,b)=>{const me=ME_(),B=G.b,ok=id=>B[id]&&!B[id].dm,mien=Object.keys(B).filter(id=>B[id].o===me&&ok(id)),adv=Object.keys(B).filter(id=>B[id].o!==me&&ok(id));
+ a=a||null;b=b||null;
+ if(!a&&b){const d=mesDisc(me).find(([key,t])=>debout(G,key,b)&&mien.some(id=>t.p[id]&&debout(G,key,id)));
+  a=d?mien.find(id=>d[1].p[id]&&debout(G,d[0],id)):mien.length===1?mien[0]:null}
+ if(a&&!b&&adv.length===1)b=adv[0];
+ tgt={k:'chat',a,b};hud()};
+/* la zone de saisie reste hors du menu redessiné : ce qu’on tape n’est jamais effacé ; un brouillon par discussion */
+let mctx='',envoi=0;const brouillons={},supprimees=new Set();
+const saisie=z=>{const i=$('#mtxt'),ctx=z?z.ctx:'';
+ if(ctx!==mctx){if(mctx)brouillons[mctx]=i.value;i.value=(ctx&&brouillons[ctx])||'';mctx=ctx}
+ $('#mrow').hidden=!z;if(z){$('#mlab').textContent=z.lab;$('#msend').hidden=!z.send}},
+vider=(ctx,txt)=>{if(mctx!==ctx){delete brouillons[ctx];return}const i=$('#mtxt');if(i.value===txt)i.value=''},
+envoyer=()=>{if(!tgt||tgt.k!=='chat'||!tgt.a||!tgt.b||envoi)return;const{a,b}=tgt,ctx=mctx,txt=$('#mtxt').value;
+ if(!net(txt))return;if(!ready())return msg('Connectez-vous pour jouer.','err');
+ envoi=1;tx(d=>{const er=ecrire(d,ME_(),a,b,txt);if(er){msg(er,'err');return false}})
+  .then(r=>{if(r){vider(ctx,txt);hud()}}).catch(fail).finally(()=>envoi=0)};
 const TB=(a,b)=>(G.tb||{})[pk(a,b)]||null,   /* tribut (demandé, proposé ou actif) entre deux bases */
 tribTxt=(p,moi)=>p.s===3?(p.r===moi?'💰 +':'💰 −')+f(p.n)+' / '+TRIB/1000+' s':p.s===1?(p.r===moi?'Demande envoyée':'Demande reçue'):(p.r===moi?'Proposition reçue':'Proposition envoyée');
 /* pinceau du retrait de pixels : les cases à r cases ou moins du point touché (r = 0 : une seule case) */
@@ -1066,6 +1135,12 @@ function listen(){
     else if(p.s===2&&Q.o===me)msg('💰 '+nom(P,de)+' vous propose '+f(p.n)+' soldats toutes les '+TRIB/1000+' s : à vous d’accepter ou non.','ok');
     else if(p.s===3&&P.o===me)msg('💰 Proposition acceptée : vous versez '+f(p.n)+' soldats toutes les '+TRIB/1000+' s.','ok')}
    for(const k in T0){const[x,y]=k.split('-'),X_=d.b[x],Y_=d.b[y];if(!d.tb[k]&&X_&&Y_&&(X_.o===me||Y_.o===me))msg('💰 Tribut annulé : '+nom(X_,x)+' ↔ '+nom(Y_,y)+'.')}}
+  if(!f0&&me)for(const[key,t]of Object.entries(old.ms||{})){const ids=Object.keys(t.p),lui=ids.find(i=>t.p[i]!==me);
+   if((d.ms||{})[key]||!Object.values(t.p).includes(me)||!ids.every(i=>debout(d,key,i))||supprimees.delete(key))continue;
+   if(tgt&&tgt.k==='chat'&&tgt.key===key){saisie(null);tgt={k:'msgs'}}
+   delete brouillons['c'+key];msg('💬 La discussion avec '+nom(d.b[lui],lui)+' a été supprimée.')}
+  if(!f0&&me)for(const[key,t]of mesDisc(me).slice().reverse())for(const q of t.l)if(q.i>(old.mi|0)&&t.p[q.de]!==me)
+   msg('💬 '+nomD(q.de)+' : '+(q.k?etiq(q)+(q.k==='d'||q.k==='o'?' (voir « Tribut »)':'')+' — ':'')+q.t,'ok');
   encaisser();
   hud();
  },e=>{sub=null;fail(e)});
@@ -1093,6 +1168,8 @@ function hud(){
  const alive=id=>!!(B[id]&&B[id].o===me&&!B[id].dm);
  if(tgt&&tgt.k==='link'){if(tgt.a&&!alive(tgt.a))tgt.a=null;if(tgt.b&&!alive(tgt.b))tgt.b=null}
  if(tgt&&(tgt.k==='peace'||tgt.k==='trib')){if(tgt.a&&!alive(tgt.a))tgt.a=null;const e0=B[tgt.b];if(tgt.b&&!(e0&&e0.o!==me&&!e0.dm))tgt.b=null}
+ if(tgt&&tgt.k==='chat'){if(tgt.a&&!alive(tgt.a))tgt.a=null;const e1=B[tgt.b];if(tgt.b&&!(e1&&e1.o!==me&&!e1.dm))tgt.b=null;
+  if(tgt.key&&!(tgt.a&&tgt.b&&cle(G,tgt.a,tgt.b)===tgt.key)){tgt={k:'msgs'};msg('💬 Discussion effacée : une des deux bases a disparu.')}}
  if(tgt){const k=tgt.k;
   if((k==='own'&&!(B[tgt.id]&&B[tgt.id].o===me))||(k==='aim'&&!alive(tgt.id))||(k==='grow'&&!alive(tgt.src))||(k==='ring'&&!alive(tgt.src))||(k==='foe'&&!(B[tgt.id]&&B[tgt.id].o!==me))
   ||((k==='trim'||k==='fort'||k==='add'||k==='auto'||k==='sol'||k==='give')&&!alive(tgt.src))
@@ -1119,7 +1196,7 @@ function hud(){
  pickb=(id,sel,a,info,dis)=>{const b=B[id];return`<button class="pick${sel?' on':''}" data-a="${a}" data-id="${id}"${dis?' disabled':''}>${dot(PAL[b.c].m)}<b>${nom(b,id)}</b>${info?`<small>${info}</small>`:''}</button>`},
  /* ligne « relation » : les deux moitiés de la barre = ma colère | la sienne */
  relRow=(a,b,full)=>`<button class="pick" data-a="rel" data-src="${a}" data-id="${b}">${dot(PAL[B[b].c].m)}<b>${full?nom(B[a],a)+' ↔ ':''}${nom(B[b],b)}</b><span class="rp" title="Votre colère · la sienne"><i style="background:${ANG[RL(a,b)].c}"></i><i style="background:${ANG[RL(b,a)].c}"></i></span></button>`;
- let head='',body='',cta='',am=null,hint='';
+ let head='',body='',cta='',am=null,hint='';let sai=null,chat='';
 
  if(k==='own'){
   const id=tgt.id,b=B[id],dying=!!b.dm,hit=attaquee(G,id),foes=touching(G,me,id),nl=linksOf(G,id).length,rend=dying?0:scrapGain(G,id),main=(G.mn||{})[me]===id;
@@ -1139,6 +1216,7 @@ function hud(){
     ${tile('rng','data-a="give"','🎁','Donner',dying||!nl)}
     ${tile('rng',`data-a="peace" data-id="${id}"`,'🕊','Paix',dying)}
     ${tile('exp',`data-a="link" data-id="${id}"`,'🔗',nl?`Liens ${nl}/${MAXLK}`:'Relier',dying||ownIds.length<2)}
+    ${tile('exp wide',`data-a="mbase" data-id="${id}"`,'💬','Messages',dying)}
     ${tile('bld wide',`data-a="trib" data-id="${id}"`,'💰','Tribut',dying)}
     ${tile('bld wide',`data-a="main" data-id="${id}"`,'👑',main?'Retirer la base principale':'Base principale',dying)}</div>
    ${foes.length?sec('Relations',foes.map(x=>relRow(id,x,0)).join(''),' one'):''}
@@ -1185,6 +1263,7 @@ function hud(){
   head=hd(nom(v,tgt.id),'Ennemi',PAL[v.c].m);
   body=`${ids.length?sec('Depuis',ids.map(id=>pickb(id,tgt.src===id,'src',sol(B[id]))).join('')):''}
    ${a?vsHTML(v,n):''}
+   ${v.dm?'':`<button data-a="mfoe" data-id="${tgt.id}">💬 Écrire un message</button>`}
    ${isCenter(v,tgt.y*W+tgt.x)?'<small>Centre visé : il tombe quand la garnison est à zéro.</small>':''}`;
   am=a?{lab:'Soldats envoyés',min:10,max:a.t|0}:null;
   cta=`${warn(err)}${go('atk',a?'Attaquer avec '+f(n)+' soldats':'Choisissez une base',!a||err,' atk')}`;
@@ -1272,12 +1351,15 @@ function hud(){
    ${sec('Base ennemie',foeIds.length?foeIds.map(id=>pickb(id,tgt.b===id,'tdst',(a&&inf(tgt.a,id,tgt.a))||sol(B[id]))).join(''):none)}`;
   if(a&&v){
    const recoit=!!p&&p.r===tgt.a,off=!(n>=1&&n<=CAP),non=t=>`<button data-a="tbx">${t}</button>`,note=t=>`<div class="note">${t}</div>`;
+   const cit=t=>t?note('💬 « '+esc(t)+' »'):'';
+   if(!p||(p.s===1&&!recoit)||(p.s===2&&recoit))sai={ctx:'t'+cle(G,tgt.a,tgt.b),lab:'Message joint (facultatif)'};
+   body+='<button data-a="mpair">💬 Ouvrir la discussion</button>';
    if(!p){am={lab:'Soldats demandés toutes les '+TRIB/1000+' s',min:1,max:Math.max(10,v.t|0)};
     cta=go('tbd','Demander '+f(n)+par,off)}
    else if(p.s===1&&recoit)cta=note('Demande envoyée : <b>'+f(p.q)+'</b>'+par+'. En attente de sa proposition.')+non('Retirer ma demande');
    else if(p.s===1){am={lab:'Soldats que vous proposez',min:1,max:Math.max(1,a.t|0)};
-    cta=note(nom(v,tgt.b)+' vous demande <b>'+f(p.q)+'</b>'+par+'.')+go('tbo','Proposer '+f(n)+par,off)+non('Refuser')}
-   else if(p.s===2&&recoit)cta=note(nom(v,tgt.b)+' vous propose <b>'+f(p.n)+'</b>'+par+' (vous demandiez '+f(p.q)+').')+`<div class="two"><button class="go" data-a="tby" data-v="${p.n}">Accepter</button>${non('Refuser')}</div>`;
+    cta=note(nom(v,tgt.b)+' vous demande <b>'+f(p.q)+'</b>'+par+'.')+cit(p.md)+go('tbo','Proposer '+f(n)+par,off)+non('Refuser')}
+   else if(p.s===2&&recoit)cta=note(nom(v,tgt.b)+' vous propose <b>'+f(p.n)+'</b>'+par+' (vous demandiez '+f(p.q)+').')+cit(p.mo)+`<div class="two"><button class="go" data-a="tby" data-v="${p.n}">Accepter</button>${non('Refuser')}</div>`;
    else if(p.s===2)cta=note('Proposition envoyée : <b>'+f(p.n)+'</b>'+par+'. En attente de sa réponse.')+non('Retirer ma proposition');
    else{const paie=recoit?v:a;
     cta=note('💰 '+(recoit?'Vous recevez':'Vous donnez')+' <b>'+f(p.n)+'</b>'+par+'.')+((paie.t|0)<p.n?warn('La base qui paie n’a plus assez de soldats : elle ne verse que ce qui lui reste.'):'')+'<button class="dng" data-a="tbx">Arrêter le tribut</button>'}}
@@ -1289,6 +1371,26 @@ function hud(){
   am={lab:'Soldats de départ',min:TMIN,max:Math.min(CAP,Math.floor(S.bal/SOL))};
   cta=`${warn(err)}${go('build',placed?'Construire · coût '+f(n*SOL):'Choisissez un emplacement',!placed||err)}`;
   hint=placed?'Touchez ailleurs pour déplacer':'Touchez la carte';
+ }else if(k==='msgs'){
+  const L_=mesDisc(me),peut=ownIds.length&&Object.values(B).some(b=>b.o!==me&&!b.dm);
+  head=hd('Messages','Discussions privées entre deux bases');
+  body=go('mnew','＋ Nouvelle discussion',!peut)+(L_.length?`<div class="picks one">${L_.map(([key,t])=>{const ids=Object.keys(t.p),moi=ids.find(i=>t.p[i]===me),lui=ids.find(i=>i!==moi),q=t.l[t.l.length-1],nl=nonLus(key,t,me);
+   return`<button class="pick${nl?' on':''}" data-a="mopen" data-key="${key}">${dot(PAL[1-m].m)}<b>${nomD(lui)} ↔ ${nomD(moi)}${nl?' · '+nl+' non lu'+(nl>1?'s':''):''}</b><small>${q.de===moi?'Vous : ':''}${esc(q.t)}</small></button>`}).join('')}</div>`:'<div class="note">Aucune discussion pour l’instant.</div>');
+ }else if(k==='chat'){
+  const a=tgt.a,b=tgt.b,back='<button data-a="msgs">‹ Toutes les discussions</button>';
+  if(a&&b){
+   tgt.key=cle(G,a,b);const th=(G.ms||{})[tgt.key];
+   head=hd(nom(B[b],b),'Discussion privée avec '+nom(B[a],a),PAL[1-m].m);
+   body=!th?back:tgt.sup?`<div class="warn">Supprimer cette discussion <b>pour les deux joueurs</b> ?</div><div class="two"><button class="dng" data-a="mdel2">Supprimer</button><button data-a="mdel0">Annuler</button></div>`
+    :`<div class="two">${back}<button class="dng" data-a="mdel">${I.bin} Supprimer</button></div>`;
+   chat=th?th.l.map(q=>`<div class="bm${q.de===a?' moi':''}">${q.k?`<em>${etiq(q)}</em>`:''}${esc(q.t)}<small>${new Date(q.h).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div>`).join(''):'<div class="note">Aucun message : écrivez le premier.</div>';
+   sai={ctx:'c'+tgt.key,lab:'Message',send:true};
+  }else{
+   const adv=Object.keys(B).filter(id=>B[id].o!==me&&!B[id].dm).sort();
+   head=hd('Nouvelle discussion');
+   body=back+sec('Votre base',ownIds.length?ownIds.map(id=>pickb(id,a===id,'msrc',sol(B[id]))).join(''):none)+sec('Base ennemie',adv.length?adv.map(id=>pickb(id,b===id,'mdst',sol(B[id]))).join(''):none);
+   hint=!a?'Touchez une de vos bases':'Touchez une base ennemie';
+  }
  }else{
   const has=ownIds.length>0,rels=[],pcs=[],lks=Object.keys(G.lk||{}).map(kk=>kk.split('-')).filter(p=>B[p[0]]&&B[p[1]]&&B[p[0]].o===me);
   for(const kk in G.pc||{}){const[x_,y_]=kk.split('-'),p_=G.pc[kk],X_=B[x_],Y_=B[y_];if(!X_||!Y_)continue;
@@ -1307,7 +1409,8 @@ function hud(){
     ${tile('atk','data-a="start" data-v="auto"',I.aut,'Attaque auto',!has)}
     ${tile('rng','data-a="peace"','🕊','Paix',!has)}
     ${tile('exp','data-a="link"','🔗','Relier',ownIds.length<2)}
-    ${tile('bld wide','data-a="trib"','💰','Tribut',!has)}</div>
+    ${tile('bld wide','data-a="trib"','💰','Tribut',!has)}
+    ${tile('exp wide','data-a="msgs"','💬','Messages')}</div>
    ${tbs.length?sec('Tributs',tbs.map(([a_,b_,p_,moi_])=>`<button class="pick${moi_?' on':''}" data-a="tpair" data-src="${a_}" data-id="${b_}">${dot(PAL[B[b_].c].m)}<b>${nom(B[a_],a_)} ↔ ${nom(B[b_],b_)}</b><small>${tribTxt(p_,a_)}${moi_?' · à vous de répondre':''}</small></button>`).join(''),' one'):''}
    ${has?sec('Mes bases',ownIds.map(id=>pickb(id,0,'sel',((G.mn||{})[me]===id?'👑 ':'')+sol(B[id])+' · '+f(pxc[id]|0)+' px')).join('')):''}
    ${lks.length?sec('Liens',lks.map(([a_,b_])=>`<button class="pick" data-a="lpair" data-src="${a_}" data-id="${b_}">🔗 <b>${nom(B[a_],a_)} ↔ ${nom(B[b_],b_)}</b></button>`).join(''),' one'):''}
@@ -1325,6 +1428,14 @@ function hud(){
  const brsh=k==='trim'||k==='fort';$('#brow').hidden=!brsh||tgt.brush===-1;
  if(brsh){const r=tgt.brush|0;$('#br').value=Math.max(0,BR.indexOf(r));$('#brtxt').textContent=r<0?'cercle':brushCells(50,50,r).length+' px'}
  const hb=$('#hint');hb.hidden=!hint;if(hint)$('#ht').textContent=hint;
+ saisie(sai);R.querySelector('.sheet').classList.toggle('msg',k==='msgs'||k==='chat');
+ const lg=$('#chat');lg.hidden=!chat;
+ if(!chat)lg._h=null;
+ else if(lg._h!==chat){const bas=!lg._h||lg._k!==tgt.key||lg.scrollHeight-lg.scrollTop-lg.clientHeight<40,st=lg.scrollTop;
+  lg._h=chat;lg._k=tgt.key;lg.innerHTML=chat;lg.scrollTop=bas?lg.scrollHeight:st}
+ if(k==='chat'&&box.classList.contains('on')){const th=(G.ms||{})[tgt.key];
+  if(th){const der=th.l[th.l.length-1].i;if((lus()[tgt.key]|0)<der){lu[tgt.key]=der;try{localStorage.setItem('emp-lu@'+me,JSON.stringify(lu))}catch(e){}}}}
+ const tot=mesDisc(me).reduce((t,[key,d])=>t+nonLus(key,d,me),0);$('#nl').hidden=!tot;$('#nl').textContent=tot;
 }
 
 async function act(n,fn,ok){
@@ -1459,6 +1570,11 @@ cv.onclick=ev=>{
   if(kind==='own')tgt.a=cid;else tgt.b=cid;
   return hud()}
 
+ if(k==='chat'||k==='msgs'){
+  if(!base)return msg('Touchez une de vos bases, puis une base ennemie.');
+  if(base.dm)return msg('Cette base est en cours de démantèlement.','err');
+  return kind==='own'?openChat(cid,tgt.b):openChat(tgt.a,cid)}
+
  /* placer une base : n’importe quel point de la carte */
  /* assaut automatique : on touche une de ses bases, puis la base ennemie à attaquer */
  if(k==='auto'){
@@ -1539,6 +1655,24 @@ const onAct=ev=>{
  if(a==='bpick'){if(amt()<TMIN)$('#am').value=TMIN;tgt={k:'bpick'};return hud()}
  if(a==='give'){const src=el.dataset.src||(tgt&&tgt.id);if(!src||!G.b[src])return;
   tgt={k:'give',src,dst:id||null};$('#am').value=Math.floor((G.b[src].t|0)/4);return hud()}
+ if(a==='msgs'){tgt={k:'msgs'};return hud()}
+ if(a==='mnew'){tgt={k:'chat',a:null,b:null};return hud()}
+ if(a==='mopen'){const key=el.dataset.key,t=(G.ms||{})[key];if(!t)return;
+  const ids=Object.keys(t.p),x=ids.find(i=>t.p[i]===me);
+  tgt={k:'chat',a:x,b:ids.find(i=>i!==x),key};return hud()}
+ if(a==='mbase')return openChat(id,null);
+ if(a==='mfoe')return openChat(tgt&&tgt.src,id);
+ if(tgt&&(a==='mdel'||a==='mdel0')){tgt.sup=a==='mdel';return hud()}
+ if(tgt&&a==='mdel2'){const key=tgt.key;if(!key)return;if(!ready())return msg('Connectez-vous pour jouer.','err');
+  supprimees.add(key);
+  return tx(d=>{const er=effacer(d,me,key);if(er){msg(er,'err');return false}})
+   .then(r=>{if(!r)return supprimees.delete(key);
+    if(tgt&&tgt.key===key){saisie(null);tgt={k:'msgs'}}delete brouillons['c'+key];msg('Discussion supprimée.','ok');hud()})
+   .catch(e=>{supprimees.delete(key);return fail(e)})}
+ if(a==='msend')return envoyer();
+ if(tgt&&a==='mpair')return openChat(tgt.a,tgt.b);
+ if(tgt&&a==='msrc')return openChat(id,tgt.b);
+ if(tgt&&a==='mdst')return openChat(tgt.a,id);
  if(!tgt)return;
  if(a==='smode'){tgt.mode=v;return hud()}
  if(tgt.k==='give'){
@@ -1565,10 +1699,10 @@ const onAct=ev=>{
   if(a==='tsrc'){tgt.a=id;return hud()}
   if(a==='tdst'){tgt.b=id;return hud()}
   const op={tbd:'d',tbo:'o',tby:'y',tbx:'x'}[a];
-  if(op){const x=tgt.a,y=tgt.b,n=op==='y'?+v:amt();
+  if(op){const x=tgt.a,y=tgt.b,n=op==='y'?+v:amt(),ctx=mctx,txt=$('#mrow').hidden?'':$('#mtxt').value;
    if(!ready())return msg('Connectez-vous pour jouer.','err');
-   return tx(d=>{const er=tribSet(d,me,x,y,op,n);if(er){msg(er,'err');return false}})
-    .then(r=>{if(r)msg({d:'Demande envoyée.',o:'Proposition envoyée.',y:'Tribut accepté : premier versement dans '+TRIB/1000+' s.',x:'Tribut annulé.'}[op],'ok')}).catch(fail)}}
+   return tx(d=>{const er=tribut(d,me,x,y,op,n,txt);if(er){msg(er,'err');return false}})
+    .then(r=>{if(r&&txt)vider(ctx,txt);if(r)msg({d:'Demande envoyée.',o:'Proposition envoyée.',y:'Tribut accepté : premier versement dans '+TRIB/1000+' s.',x:'Tribut annulé.'}[op],'ok')}).catch(fail)}}
  if(tgt.k==='auto'){
   if(a==='asrc'){openAuto(id,tgt.dst&&touching(G,me,id).includes(tgt.dst)?tgt.dst:null);return hud()}
   if(a==='adst'){if(tgt.dst!==id){tgt.dst=id;defAuto(tgt.src,id)}return hud()}
@@ -1631,6 +1765,8 @@ const onAct=ev=>{
   return spend(src,n,d=>{const er=assault(d,me,m,src,x,y,n);if(er){msg(er,'err');return false}},()=>{tgt=null;msg('Assaut lancé : vos pixels avancent un par un.','ok')})}
 };
 R.querySelector('.sheet').onclick=onAct;$('#hint').onclick=onAct;
+$('#mb').onclick=()=>{tgt={k:'msgs'};hud()};
+$('#mtxt').onkeydown=ev=>{if(ev.key==='Escape')return;ev.stopPropagation();if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();envoyer()}};
 $('#am').oninput=()=>hud();
 let slr=0;$('#sl').oninput=()=>{$('#am').value=$('#sl').value;if(!slr)slr=requestAnimationFrame(()=>{slr=0;hud()})};
 $('#br').oninput=()=>{if(tgt){tgt.brush=BR[+$('#br').value];hud()}};
@@ -1640,6 +1776,7 @@ const helpHTML=()=>`<h3>Les soldats</h3><p>L’argent ne sert qu’à <b>recrute
 <h3>Ce que coûtent les actions, en soldats</h3><ul><li>Construire : au moins ${TMIN} soldats, qui forment la garnison (${MAX} bases maximum).</li><li>Étendre, agrandir ou créer un pixel : 1 soldat, +1 par tranche de ${f(TPX)} pixels possédés par la base concernée : chaque base a son propre prix.</li><li>Retirer des soldats ou supprimer une base rend 80 % de leur prix.</li><li>Renforcer un pixel : le même prix qu’en créer un.</li><li>Liens : en soldats de la base.</li></ul>
 <h3>Don de soldats</h3><p>Deux bases reliées peuvent se donner jusqu’à 50 % de la garnison de la base qui donne, puis celle-ci attend 5 min.</p>
 <h3>Tribut</h3><p>Vous demandez à une base ennemie de vous verser des soldats toutes les ${TRIB/1000} s. Elle répond avec <b>sa propre proposition</b>, que vous acceptez ou refusez. Le tribut continue jusqu’à ce que l’un des deux l’arrête ou qu’une des deux bases disparaisse. Si la base qui paie n’a plus assez de soldats, elle verse ce qui lui reste. Les versements sont suspendus quand personne n’est connecté. Un tribut n’est pas une paix : les attaques restent possibles.</p>
+<h3>Messages</h3><p>Le bouton 💬 ouvre vos discussions privées entre l’une de vos bases et une base ennemie. Vous pouvez aussi joindre un message à une demande de tribut ou à sa réponse. Dès qu’une des deux bases meurt ou est supprimée, la discussion est effacée. Vous pouvez aussi la supprimer depuis son écran : elle disparaît alors pour les deux joueurs. Les plus anciens messages sont effacés quand il y en a trop, et une réinitialisation les efface tous.</p>
 <h3>Les 12 emblèmes</h3><ul>${NOMS.map((x,i)=>`<li><b>${x}</b> : dès ${f(i?SEUILS[i-1]:0)} soldats</li>`).join('')}</ul>
 <h3>Combats</h3><p>Vos pixels avancent toujours à la même vitesse. La base visée <b>se défend automatiquement</b> : plus sa garnison est grande face aux soldats envoyés, plus chaque pixel vous en coûte. Un pixel renforcé demande deux fois plus de temps et de soldats. La défense a un avantage de 10 %. Le <b>centre</b> ne tombe que garnison à zéro. Vous pouvez <b>arrêter une attaque</b> à tout moment ; elle s’arrête aussi d’elle-même quand il n’y a plus rien à prendre, et les survivants rentrent.</p>`;
 $('#hb').innerHTML=helpHTML();
@@ -1787,7 +1924,7 @@ function draw(){
   if(k==='give'){sel.add(tgt.src);hl=tgt.dst}
   if(k==='pick')for(const id in B)if(B[id].o===me&&!B[id].dm)cand.add(id);
   if(k==='link'){if(tgt.a)sel.add(tgt.a);if(tgt.b)sel.add(tgt.b);if(!(tgt.a&&tgt.b))for(const id in B)if(B[id].o===me&&!B[id].dm&&!sel.has(id))cand.add(id)}
-  if(k==='peace'||k==='trib'){if(tgt.a)sel.add(tgt.a);if(tgt.b)hl=tgt.b;for(const id in B)if(!B[id].dm&&(B[id].o===me?!tgt.a:!tgt.b))cand.add(id)}
+  if(k==='peace'||k==='trib'||k==='chat'){if(tgt.a)sel.add(tgt.a);if(tgt.b)hl=tgt.b;for(const id in B)if(!B[id].dm&&(B[id].o===me?!tgt.a:!tgt.b))cand.add(id)}
   if(k==='aim'&&tgt.act==='atk')(tgt.foes||[]).forEach(i=>cand.add(i))}
 
  /* terrain et territoires : couleurs fixes */
